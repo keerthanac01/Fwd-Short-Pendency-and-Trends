@@ -1833,18 +1833,27 @@ header.top{position:static!important}
   }
   // Byte-range access to a base file in Drive, so only the sheet that matters is downloaded.
   var RANGE_MAX = 6 * 1024 * 1024;
+  var RANGE_PAR = 4;   // parallel range reads per file
   function remoteFile(id) {
     return get({ action: 'fmeta', id: id }, true).then(function (m) {
       var fetchRange = function (start, len) {
-        var pieces = [], pos = start, end = start + len;
-        function next() {
-          if (pos >= end) return Promise.resolve();
-          var n = Math.min(RANGE_MAX, end - pos), at = pos; pos += n;
-          return get({ action: 'range', id: id, start: at, len: n }, true).then(function (d) { return b64Bytes(d.data); }).then(function (b) { pieces.push(b); return next(); });
-        }
-        return next().then(function () {
-          var tot = pieces.reduce(function (s, b) { return s + b.byteLength; }, 0), out = new Uint8Array(tot), o = 0;
-          pieces.forEach(function (b) { out.set(new Uint8Array(b), o); o += b.byteLength; });
+        // Pieces of up to RANGE_MAX are fetched RANGE_PAR at a time (was one after another), each retried once.
+        var jobs = [], pos = start, end = start + len;
+        while (pos < end) { var n = Math.min(RANGE_MAX, end - pos); jobs.push({ at: pos, n: n }); pos += n; }
+        var results = new Array(jobs.length), k = 0;
+        var one = function (j) {
+          var go = function () { return get({ action: 'range', id: id, start: j.at, len: j.n }, true).then(function (d) { return b64Bytes(d.data); }); };
+          return go().catch(function () { return new Promise(function (r) { setTimeout(r, 1500); }).then(go); });
+        };
+        var worker = function () {
+          if (k >= jobs.length) return Promise.resolve();
+          var i = k++;
+          return one(jobs[i]).then(function (b) { results[i] = b; return worker(); });
+        };
+        var ws = []; for (var w = 0; w < Math.min(RANGE_PAR, jobs.length); w++) ws.push(worker());
+        return Promise.all(ws).then(function () {
+          var tot = results.reduce(function (s2, b) { return s2 + b.byteLength; }, 0), out = new Uint8Array(tot), o = 0;
+          results.forEach(function (b) { out.set(new Uint8Array(b), o); o += b.byteLength; });
           return out.buffer;
         });
       };
@@ -3121,7 +3130,11 @@ header.top{position:static!important}
         .catch(function () { throw Object.assign(new Error('range read failed'), { rangeFail: true }); })
       : /\.xlsx$/i.test(name) && window.FASTXLSX ? window.FASTXLSX.read(buf, order, tryAoa) : Promise.resolve(null);
     return fast.then(function (hit) {
-      if (!hit && buf && buf.remote) throw Object.assign(new Error('range read failed'), { rangeFail: true });
+      if (!hit && buf && buf.remote) {
+        // The sheet list was read fine but no sheet has the needed columns: a full download would not help, so fail fast.
+        if (tried.length) throw Object.assign(new Error('No sheet has Awb_number, Manifest_Type, Ageing_from_Bag_Rec and Current_location. Checked: ' + tried.join('; ')), { noRetry: true });
+        throw Object.assign(new Error('range read failed'), { rangeFail: true });
+      }
       if (!hit) {
         if (typeof XLSX === 'undefined') throw new Error('The Excel reader is still loading. Try again in a moment.');
         tried = [];
@@ -3230,6 +3243,14 @@ header.top{position:static!important}
         if (stored.has(d) || storedIds.has(fs[0].id)) plan.done.push(fs[0]); else plan.todo.push(fs[0]);
       });
       plan.todo.sort(function (a, b) { return a.day < b.day ? -1 : 1; });
+      // Only the last SYNC_MAX_DAYS days are loaded; older files are listed but skipped. Set SYNC_MAX_DAYS to 0 to load everything.
+      var maxDays = (window.SYNC_MAX_DAYS === undefined ? 90 : window.SYNC_MAX_DAYS);
+      plan.later = [];
+      if (maxDays > 0) {
+        var cd = new Date(Date.now() - maxDays * 86400000), cut = cd.getFullYear() + '-' + String(cd.getMonth() + 1).padStart(2, '0') + '-' + String(cd.getDate()).padStart(2, '0');
+        plan.later = plan.todo.filter(function (f) { return f.day < cut; });
+        plan.todo = plan.todo.filter(function (f) { return f.day >= cut; });
+      }
       state.sync.plan = plan; state.sync.phase = 'ready'; state.sync.msg = '';
       renderSync();
     }).catch(function (e) { state.sync.phase = 'error'; state.sync.msg = e.message; renderSync(); });
@@ -3268,6 +3289,7 @@ header.top{position:static!important}
           .catch(function (e) {
             var msg = String((e && e.message) || e);
             if (/sign in|sign-in|expired|not allowed/i.test(msg)) { e.auth = true; throw e; }   // no point retrying
+            if (e && e.noRetry) throw e;   // wrong columns: retrying will not change anything
             if (n >= 3) throw e;
             s.log.push({ ok: false, text: f.name + ' - ' + msg + ' (retry ' + n + ' of 2)' }); renderSync();
             return new Promise(function (res) { setTimeout(res, 4000 * n); }).then(function () { return attempt(n + 1); });
@@ -3301,6 +3323,7 @@ header.top{position:static!important}
       body += '<div class="synckpis">' + kpi('To load', num(p.todo.length), 'new base dates') + kpi('Already stored', num(p.done.length), 'skipped') +
         kpi('Same date twice', num(p.dup.length), 'first one kept') + kpi('Not used', num(p.loss.length + p.other.length + p.nodate.length), 'Loss / other / no date') + '</div>' +
         list('To load', p.todo, function (f) { return TR.fmtDayLong(f.day); }) +
+        list('Older than 90 days — not loaded (kept in the folder)', p.later || [], function (f) { return TR.fmtDayLong(f.day); }) +
         list('Same date as another file — skipped', p.dup, function (f) { return TR.fmtDayLong(f.day); }) +
         list('Date not found in the name — rename to e.g. "Fwd Short_Dispatched 24-11-2026"', p.nodate) +
         list('Files with "Loss" in the name — ignored', p.loss) + list('Not Excel / CSV — ignored', p.other);
