@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light" />
 <title>DC-LM Dashboard</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
@@ -11,13 +12,14 @@
   --green:#2E8B57; --deep:#1F6F45; --lime:#AACC00; --card:#F6FAF7; --amber:#C77700;
   --bg:#FFFFFF; --surface:#FFFFFF; --ink:#1B2A20; --muted:#5C6B61; --line:#D9E6DD; --hl:#FFF6DC; --red:#A23B2A;
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+@media not all{ :root:not([data-theme="light"]){
   --bg:#0F1914; --surface:#162219; --ink:#E6F2EA; --muted:#9DB3A4; --line:#2A3D31; --card:#1B2B21; --deep:#7FD1A0; --green:#3FA56C; --hl:#3A3316; --amber:#E0A040; --red:#E58A78;
 } }
 :root[data-theme="dark"]{
   --bg:#0F1914; --surface:#162219; --ink:#E6F2EA; --muted:#9DB3A4; --line:#2A3D31; --card:#1B2B21; --deep:#7FD1A0; --green:#3FA56C; --hl:#3A3316; --amber:#E0A040; --red:#E58A78;
 }
 *{box-sizing:border-box}
+:root{color-scheme:light}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 body{padding:0 0 60px}
 header.top{background:var(--bg);border-bottom:3px solid var(--lime);padding:14px 20px 10px;position:sticky;top:0;z-index:20}
@@ -57,7 +59,7 @@ main{padding:12px 20px}
 .frow{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:8px}
 .frow label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
 .frow label.grow{flex:1;min-width:260px}
-.frow input,.frow select,.groupbar select{color-scheme:light dark;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:13px;background:var(--surface);color:var(--ink);min-width:90px}
+.frow input,.frow select,.groupbar select{color-scheme:light;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:13px;background:var(--surface);color:var(--ink);min-width:90px}
 .frow input[type=search]{width:100%}
 .frow input[type=number]{width:95px}
 .chips{gap:6px}
@@ -102,7 +104,7 @@ td.empty{text-align:center;color:var(--muted);padding:14px}
 .cat{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid}
 .cat.confirm{background:#FFF9D6;color:#7A6400;border-color:#F2E38B}
 :root[data-theme="dark"] .cat.confirm{color:#F2E38B;background:#3A3312}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .cat.confirm{color:#F2E38B;background:#3A3312} }
+@media not all{ :root:not([data-theme="light"]) .cat.confirm{color:#F2E38B;background:#3A3312} }
 .cat.possible{background:var(--card);color:var(--amber);border-color:var(--amber)}
 .cat.jit{background:var(--card);color:var(--deep);border-color:var(--green)}
 .cat.none{background:var(--surface);color:var(--muted);border-color:var(--line)}
@@ -151,7 +153,7 @@ tr.flagrow td{background:#FCEFD9}
 /* v3 additions: popup, resize handles, grand totals, lane tree */
 :root{--laneBg:#E4F2C2;--laneInk:#1B2A20;--tertBg:#EEF6F0}
 :root[data-theme="dark"]{--laneBg:#2A3510;--laneInk:#D9EE7A;--tertBg:#1B2B21}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--laneBg:#2A3510;--laneInk:#D9EE7A;--tertBg:#1B2B21} }
+@media not all{ :root:not([data-theme="light"]){--laneBg:#2A3510;--laneInk:#D9EE7A;--tertBg:#1B2B21} }
 table.grid th .rz{position:absolute;right:0;top:0;bottom:0;width:7px;cursor:col-resize;border-right:2px solid transparent}
 table.grid th .rz:hover{border-right-color:var(--lime)}
 table.grid th{position:sticky;overflow:visible}
@@ -175,7 +177,7 @@ table.grid td.capfirst, table.grid th.capfirst{max-width:300px}
 .metric{display:inline-flex;align-items:center;gap:6px}
 .metric .seg{border:1px solid var(--line);background:var(--surface);color:var(--deep);padding:7px 12px;border-radius:999px;font-weight:600;cursor:pointer;font-size:12px}
 .metric .seg.on{background:#1F6F45;color:#fff;border-color:#1F6F45}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .metric .seg.on{background:#AACC00;color:#0F1A00;border-color:#AACC00} }
+@media not all{ :root:not([data-theme="light"]) .metric .seg.on{background:#AACC00;color:#0F1A00;border-color:#AACC00} }
 :root[data-theme="dark"] .metric .seg.on{background:#AACC00;color:#0F1A00;border-color:#AACC00}
 .cellw{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 table.grid td,table.grid th{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -190,7 +192,7 @@ nav.side{flex:0 0 212px;position:sticky;top:84px;align-self:flex-start;display:f
 nav.side .tab{width:100%;text-align:left;border-radius:9px;padding:11px 13px;font-size:13px;line-height:1.25;border:1px solid transparent;background:transparent;color:var(--deep)}
 nav.side .tab:hover{background:var(--card)}
 nav.side .tab.on{background:#1F6F45;color:#fff;border-color:#1F6F45;font-weight:700}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) nav.side .tab.on{background:#AACC00;color:#0F1A00;border-color:#AACC00} }
+@media not all{ :root:not([data-theme="light"]) nav.side .tab.on{background:#AACC00;color:#0F1A00;border-color:#AACC00} }
 :root[data-theme="dark"] nav.side .tab.on{background:#AACC00;color:#0F1A00;border-color:#AACC00}
 nav.side .railhead{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:0 13px 4px}
 .shell main{flex:1;min-width:0}
@@ -212,7 +214,7 @@ td.spk2{box-shadow:inset 0 -3px 0 #1F6F45;outline:2px solid #1F6F45;outline-offs
 .legend i.sw.h1{background:#F1F8E6}.legend i.sw.h2{background:#DCEEBB}
 .legend i.sw.h3{background:#BFDD7A}.legend i.sw.h4{background:#9ABF00}
 .legend i.sw.spk2{background:#fff;outline:2px solid #1F6F45;outline-offset:-2px}
-@media (prefers-color-scheme: dark){
+@media not all{
   :root:not([data-theme="light"]) td.h1{background:#1C280C;color:#CFE6A4}
   :root:not([data-theme="light"]) td.h2{background:#2A3B10;color:#DCEFB4}
   :root:not([data-theme="light"]) td.h3{background:#44600F;color:#EDF8D6}
@@ -241,7 +243,7 @@ td.spk2{box-shadow:inset 0 -3px 0 #1F6F45;outline:2px solid #1F6F45;outline-offs
 table.grid tr.lanetop td{background:#FFFBEA}
 table.grid tr.lanetop td:first-child{box-shadow:inset 3px 0 0 #F2E38B}
 :root[data-theme="dark"] table.grid tr.lanetop td{background:#3A3312}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) table.grid tr.lanetop td{background:#3A3312} }
+@media not all{ :root:not([data-theme="light"]) table.grid tr.lanetop td{background:#3A3312} }
 .rank{display:inline-block;background:var(--deep);color:#fff;border-radius:999px;padding:0 7px;font-size:10.5px;font-weight:700}
 body.resizing table.grid th{cursor:col-resize}
 textarea.remark.rca{width:170px;min-height:26px;font-size:11.5px}
@@ -257,7 +259,7 @@ table.grid tr.totrow td:first-child{color:var(--deep)}
   --rail:#FFFFFF; --chip:#FFFFFF; --thead:#FAFBFA;
   --heat1:#E8F5EF; --heat2:#CDEADD; --heat3:#A5D9C4; --heat4:#5FBD9B;
 }
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+@media not all{ :root:not([data-theme="light"]){
   --green:#4FC79D; --deep:#A7E8CC; --lime:#C4D82E; --card:#16211C; --bg:#0E1714; --surface:#16211C;
   --ink:#E7F2EC; --muted:#9AB0A5; --line:#25362E; --rail:#111B17; --chip:#16211C; --thead:#13201A;
   --heat1:#15291F; --heat2:#1D3A2B; --heat3:#2C5A42; --heat4:#3E8763;
@@ -307,7 +309,7 @@ nav.side .railhead{font-size:10.5px;font-weight:700;letter-spacing:.13em;color:v
 nav.side .tab{border-radius:10px;padding:12px 14px;font-size:13.5px;font-weight:600;color:var(--ink);border:1px solid transparent}
 nav.side .tab:hover{background:var(--bg)}
 nav.side .tab.on{background:var(--deep);color:#fff;border-color:var(--deep);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) nav.side .tab.on{background:#1C6B4D;color:#EAF7F0;border-color:#1C6B4D} }
+@media not all{ :root:not([data-theme="light"]) nav.side .tab.on{background:#1C6B4D;color:#EAF7F0;border-color:#1C6B4D} }
 :root[data-theme="dark"] nav.side .tab.on{background:#1C6B4D;color:#EAF7F0;border-color:#1C6B4D}
 .shell main{padding:0 30px 50px}
 
@@ -319,7 +321,7 @@ nav.side .tab.on{background:var(--deep);color:#fff;border-color:var(--deep);box-
 .chip{border:1px solid var(--line);background:var(--chip);border-radius:10px;padding:9px 14px;font-size:12.5px;font-weight:600;color:var(--ink)}
 .chip:hover{border-color:var(--green)}
 .chip.on{border-color:var(--deep);background:#E8F5EF;color:var(--deep)}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .chip.on{background:#19392C;color:#A7E8CC} }
+@media not all{ :root:not([data-theme="light"]) .chip.on{background:#19392C;color:#A7E8CC} }
 :root[data-theme="dark"] .chip.on{background:#19392C;color:#A7E8CC}
 
 /* cards */
@@ -345,7 +347,7 @@ table.grid th{background:var(--thead);color:var(--muted);font-weight:600;font-si
 table.grid td{padding:10px 12px;border-bottom:1px solid var(--line);color:var(--ink)}
 table.grid tbody tr:last-child td{border-bottom:0}
 table.grid tr.click:hover td{background:#F2F8F5}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) table.grid tr.click:hover td{background:#1A2A22} }
+@media not all{ :root:not([data-theme="light"]) table.grid tr.click:hover td{background:#1A2A22} }
 :root[data-theme="dark"] table.grid tr.click:hover td{background:#1A2A22}
 table.grid tr.totrow td{background:var(--thead);color:var(--ink);border-bottom:2px solid var(--green);font-weight:700}
 .zero{color:#C3CEC8}
@@ -355,7 +357,7 @@ td.h1{background:var(--heat1);color:var(--ink)}
 td.h2{background:var(--heat2);color:#0F2B20}
 td.h3{background:var(--heat3);color:#0C2419;font-weight:600}
 td.h4{background:var(--heat4);color:#06180F;font-weight:700}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+@media not all{ :root:not([data-theme="light"]){
   td.h2{color:#CFEADD} td.h3{color:#E4F5EC} td.h4{color:#07150F} }}
 :root[data-theme="dark"] td.h2{color:#CFEADD}
 :root[data-theme="dark"] td.h3{color:#E4F5EC}
@@ -371,7 +373,7 @@ td.spk2{box-shadow:inset 0 -3px 0 var(--deep);outline:2px solid var(--deep);outl
 .tmetric .seg{border:1px solid var(--line);background:var(--surface);color:var(--ink);
   padding:6px 13px;border-radius:999px;font-weight:600;cursor:pointer;font-size:12px;font-family:inherit}
 .tmetric .seg.on{background:var(--deep);color:#fff;border-color:var(--deep)}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .tmetric .seg.on{background:#1C6B4D;color:#EAF7F0;border-color:#1C6B4D} }
+@media not all{ :root:not([data-theme="light"]) .tmetric .seg.on{background:#1C6B4D;color:#EAF7F0;border-color:#1C6B4D} }
 :root[data-theme="dark"] .tmetric .seg.on{background:#1C6B4D;color:#EAF7F0;border-color:#1C6B4D}
 .subbox{gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
 .subopt{font-size:12.5px;color:var(--ink)}
@@ -386,7 +388,7 @@ td.spk2{box-shadow:inset 0 -3px 0 var(--deep);outline:2px solid var(--deep);outl
 .sev.t{background:#F8D7D2;color:#7A2318}
 .sev.w{background:#FDF0D5;color:#7A5200}
 .sev.v{background:#E8F5EF;color:#0F5132}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+@media not all{ :root:not([data-theme="light"]){
   .sev.t{background:#4A1A13;color:#F6C7BF} .sev.w{background:#43340C;color:#F2DEA8} .sev.v{background:#17382A;color:#A7E8CC} }}
 :root[data-theme="dark"] .sev.t{background:#4A1A13;color:#F6C7BF}
 :root[data-theme="dark"] .sev.w{background:#43340C;color:#F2DEA8}
@@ -500,7 +502,7 @@ select.dayselect{appearance:auto;-webkit-appearance:auto;padding-right:8px;max-w
 /* v18: trends */
 :root{--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--s5:#e87ba4;--s6:#008300;--s7:#6250d6;--s8:#e34948;
   --cl1:#F7D4CF;--cl2:#FBE3C4;--cl3:#FDF1C2;--cl4:#E3F1C8;--cl5:#BFE3C9}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#0ca30c;--s7:#9085e9;--s8:#e66767;
+@media not all{ :root:not([data-theme="light"]){--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#0ca30c;--s7:#9085e9;--s8:#e66767;
   --cl1:#4A2622;--cl2:#4A3618;--cl3:#45401A;--cl4:#2E4220;--cl5:#1E4630} }
 :root[data-theme="dark"]{--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#0ca30c;--s7:#9085e9;--s8:#e66767;
   --cl1:#4A2622;--cl2:#4A3618;--cl3:#45401A;--cl4:#2E4220;--cl5:#1E4630}
@@ -567,9 +569,15 @@ header.top{position:static!important}
 .subtabs{display:flex;gap:6px;margin:14px 0 2px}
 .subtabs .tab{padding:7px 18px}
 .card,.filterbar{border-radius:12px}
+nav.side{flex:0 0 232px;max-height:calc(100vh - 84px);overflow-y:auto}
+nav.side .railhead{margin-top:10px}
+.frow label.myview{flex-direction:row;align-items:center}
+.myview{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--green);background:var(--card);border-radius:999px;padding:3px 6px 3px 12px;font-weight:600;color:var(--deep)}
+.myview select{border:0;background:transparent;font-weight:700;color:var(--deep);font-size:13px;padding:4px 6px}
 </style>
 </head>
 <body>
+<script>try{document.documentElement.setAttribute("data-theme","light");localStorage.removeItem("sfx-theme")}catch(e){}</script>
 <header class="top"><div id="hdr"></div></header>
 <div class="shell">
   <nav class="side" id="nav"></nav>
@@ -891,10 +899,13 @@ header.top{position:static!important}
     sheetPriority: ['Base', 'Short_Dispatched'],
     tabs: {
       overall: { label: 'DCH Overall Pendency', manifestType: 'DCH2',  ageMin: 3, ageMax: 15 },
-      fwd:  { label: 'Forward Short Shipment Pendency', manifestType: 'ALL', ageMin: 3, ageMax: 15 },
+      fwd:  { label: 'Forward Short Shipment Pendency', manifestType: 'DCH2', ageMin: 3, ageMax: 15 },
       mm:   { label: 'MM Liability',        manifestType: 'DCH2',  ageMin: 3, ageMax: 15 },
       lh:   { label: 'LH Liability',        manifestType: 'DCH2',  ageMin: 3, ageMax: 30 },
       lm:   { label: 'LM Liability',        manifestType: 'DCH2',  ageMin: 3, ageMax: 15 },
+      pend: { label: 'Pendency',            manifestType: 'ALL',   ageMin: 3, ageMax: 15 },
+      hov:  { label: 'HOV',                 manifestType: 'DCH2',  ageMin: 3, ageMax: 15 },
+      top:  { label: 'Top 10',              manifestType: 'DCH2',  ageMin: 3, ageMax: 15 },
       dcdc: { label: 'DC-DC Short',         manifestType: 'DC-DC', ageMin: 3, ageMax: 15 }
     },
     laneValueThreshold: 30000,   // lane exposure strictly greater than this is flagged
@@ -1228,6 +1239,7 @@ header.top{position:static!important}
       case 'dcdc': return pop;
       case 'overall': return pop;
       case 'fwd': return pop;
+      case 'pend': case 'hov': case 'top': return pop;
     }
     return [];
   }
@@ -1241,7 +1253,7 @@ header.top{position:static!important}
       case 'lm': return pop.filter(function (r) { return r.lmCls === 'REVIEW' || (r.lmCls === 'LM_LIABILITY' && r.mmCls === 'REVIEW'); });
       case 'dcdc': return pop.filter(function (r) { return !r.origin || !r.dest || !r.valueOk; });
       case 'overall': return pop.filter(function (r) { return !r.loc; });
-      case 'fwd': return pop.filter(function (r) { return !r.loc; });
+      case 'fwd': case 'pend': case 'hov': case 'top': return pop.filter(function (r) { return !r.loc; });
     }
     return [];
   }
@@ -1453,6 +1465,17 @@ header.top{position:static!important}
     return '﻿' + [head].concat(body).join('\r\n');
   }
   // Every column of the uploaded base, in sheet order, read straight off the stored source row.
+  var DATE_HEAD = /time|date|creation|created|timestamp/i;
+  function fmtDT(v) {
+    var d = null, p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    if (typeof v === 'number' && v > 30000 && v < 80000) d = new Date(Math.round((v - 25569) * 86400) * 1000);
+    else if (typeof v === 'string') {
+      var m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(v.trim());
+      if (m) d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)));
+    }
+    if (!d || isNaN(d.getTime())) return v;
+    return p2(d.getUTCDate()) + '-' + p2(d.getUTCMonth() + 1) + '-' + String(d.getUTCFullYear()).slice(-2) + ' ' + p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()) + ':' + p2(d.getUTCSeconds());
+  }
   function baseColumns(headers) {
     if (!headers || !headers.length) return [];
     var seen = {};
@@ -1460,7 +1483,8 @@ header.top{position:static!important}
       var name = txt(h) || ('Column ' + (i + 1));
       seen[name] = (seen[name] || 0) + 1;
       if (seen[name] > 1) name = name + ' (' + seen[name] + ')';
-      return { h: name, get: function (r) { return r.raw && r.raw[i] !== undefined && r.raw[i] !== null ? r.raw[i] : ''; } };
+      var isDate = DATE_HEAD.test(name);
+      return { h: name, get: function (r) { var v = r.raw && r.raw[i] !== undefined && r.raw[i] !== null ? r.raw[i] : ''; return isDate ? fmtDT(v) : v; } };
     });
   }
   function derivedColumns() {
@@ -1711,8 +1735,9 @@ header.top{position:static!important}
   var VALUE_COL = 'Product_Value2';
   var hk = function (h) { return String(h === null || h === undefined ? '' : h).toLowerCase().replace(/[^a-z0-9]/g, ''); };
 
-  var token = '';
+  var token = '', pocPass = '';
   function setToken(t) { token = t || ''; }
+  function setPocPass(p) { pocPass = p || ''; }
   function url() { try { return localStorage.getItem('dclm_api_url') || API_URL; } catch (e) { return API_URL; } }
   function setUrl(u) { try { localStorage.setItem('dclm_api_url', String(u || '').trim()); } catch (e) {} }
   function configured() { return !!url(); }
@@ -1720,12 +1745,18 @@ header.top{position:static!important}
   function get(params, auth) {
     var u = url(); if (!u) return Promise.reject(new Error('No backend URL set.'));
     if (auth) params.token = token;
+    if (params.action !== 'ping' && params.action !== 'pocLogin' && params.action !== 'pocWho') params.tok = pocPass || token;   // every data read carries a login; the backend filters by it
     var q = Object.keys(params).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
-    return fetch(u + (u.indexOf('?') >= 0 ? '&' : '?') + q, { method: 'GET', redirect: 'follow' }).then(readJson);
+    var opt = { method: 'GET', redirect: 'follow' }, timer = null;
+    if (params.action === 'range' && window.AbortController) {   // a hanging range read is dropped after 90 s instead of blocking the file
+      var ac = new AbortController(); opt.signal = ac.signal; timer = setTimeout(function () { ac.abort(); }, 90000);
+    }
+    return fetch(u + (u.indexOf('?') >= 0 ? '&' : '?') + q, opt).then(readJson).then(function (d) { if (timer) clearTimeout(timer); return d; },
+      function (e) { if (timer) clearTimeout(timer); if (e && e.name === 'AbortError') throw Object.assign(new Error('read timed out after 90 s'), { timedOut: true }); throw e; });
   }
   function post(body) {
     var u = url(); if (!u) return Promise.reject(new Error('No backend URL set.'));
-    body.token = token;
+    body.token = token || pocPass;
     // text/plain avoids a CORS preflight, which Apps Script web apps do not answer.
     return fetch(u, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(readJson);
   }
@@ -1764,6 +1795,11 @@ header.top{position:static!important}
   /* ---------- reads (anyone) ---------- */
   function ping() { return get({ action: 'ping' }); }
   function whoami() { return get({ action: 'whoami' }, true); }
+  function pocLogin(email, code) { return get({ action: 'pocLogin', email: email, code: code }); }
+  function pocWho(pass) { return get({ action: 'pocWho', poc: pass }); }
+  function pocList() { return get({ action: 'pocList' }, true); }
+  function pocSync() { return post({ action: 'pocSync' }); }
+  function pocReset(email) { return post({ action: 'pocReset', email: email }); }
   function days() { return get({ action: 'days' }).then(function (d) { return { days: d.days || [], snaps: d.snaps || [] }; }); }
   function monthsOf(list) { var s = {}; list.forEach(function (x) { s[x.day.slice(0, 7)] = 1; }); return Object.keys(s).sort(); }
   function trendFile(which, month) { return get({ action: 'trends', which: which, month: month || '' }).then(function (d) { return gunzipB64(d.data); }).then(lines); }
@@ -1911,7 +1947,7 @@ header.top{position:static!important}
   }
 
   window.SYNC = {
-    url: url, setUrl: setUrl, configured: configured, setToken: setToken, ping: ping, whoami: whoami,
+    url: url, setUrl: setUrl, configured: configured, setToken: setToken, ping: ping, whoami: whoami, pocLogin: pocLogin, pocWho: pocWho, pocList: pocList, pocSync: pocSync, pocReset: pocReset, setPocPass: setPocPass,
     days: days, trends: trends, hub: hub, boot: boot, snapshot: snapshot, files: files, download: download, remoteFile: remoteFile, awb: awb,
     commitDay: commitDay, loadRca: loadRca, saveRca: saveRca, monthsOf: monthsOf
   };
@@ -1921,11 +1957,14 @@ header.top{position:static!important}
 (function () {
   'use strict';
   var V = window.VIS, C = V.CONFIG;
-  var TABS = ['fwd', 'mm', 'lh', 'lm'];
-  var TAB_SHORT = { fwd: 'FWD', mm: 'MM', lh: 'LH', lm: 'LM', liab: 'LIAB', trend: 'TREND' };
-  var TAB_TITLE = { fwd: 'Forward DCLM pendency', mm: 'MM Liability', lh: 'LH Liability', lm: 'LM Liability', liab: 'Liability', trend: 'Forward short trends' };
+  var TABS = ['fwd', 'pend', 'lh', 'hov', 'top', 'mm', 'lm'];
+  var TAB_SHORT = { pend: 'PEND', hov: 'HOV', top: 'TOP', fwd: 'FWD', mm: 'MM', lh: 'LH', lm: 'LM', liab: 'LIAB', trend: 'TREND' };
+  var TAB_TITLE = { fwd: 'Forward DCLM pendency', pend: 'Pendency', hov: 'HOV', top: 'Top 10 LM hubs and PODs', mm: 'MM Liability', lh: 'Lane level (LH liability)', lm: 'LM Liability', liab: 'Liability', trend: 'Forward short trends', poc: 'POC access' };
   var TAB_FIELDS = {
     fwd: ['loc', 'region', 'dest', 'lane', 'pod', 'podZone', 'origin', 'seller', 'mainCat', 'mmColl', 'lmColl', 'hov2', 'mcode'],
+    pend: ['loc', 'region', 'dest', 'lane', 'pod', 'podZone', 'origin', 'seller', 'mainCat', 'mmColl', 'lmColl', 'hov2', 'mcode'],
+    hov: ['loc', 'region', 'dest', 'lane', 'pod', 'podZone', 'origin', 'seller', 'mainCat', 'mmColl', 'lmColl', 'hov2', 'mcode'],
+    top: ['loc', 'region', 'dest', 'lane', 'pod', 'podZone', 'origin', 'seller', 'mainCat', 'mmColl', 'lmColl', 'hov2', 'mcode'],
     mm: ['loc', 'region', 'dest', 'lane', 'mcode', 'wrongDest', 'landroval', 'mmColl', 'lmColl', 'seller', 'hov2', 'actionUser'],
     lh: ['loc', 'region', 'dest', 'lane', 'tert', 'bag', 'category', 'mmColl', 'lmColl', 'pod', 'podZone'],
     lm: ['loc', 'region', 'dest', 'lane', 'pod', 'podZone', 'seller', 'mmColl', 'lmColl', 'landroval', 'hov2', 'mcode'],
@@ -1956,10 +1995,10 @@ header.top{position:static!important}
 
   var state = {
     tab: 'fwd', ds: null, records: [], expiredAt: null, lastUploadAt: null,
-    remarks: new Map(), snaps: [], navMini: (function () { try { return localStorage.getItem('dclm-navmini') !== '0'; } catch (e) { return true; } })(), sort: {}, colW: {}, openFilter: null, filterSearch: '',
+    remarks: new Map(), snaps: [], navMini: false, sort: {}, colW: {}, openFilter: null, filterSearch: '',
     mmSub: {}, mmBk: {}, podSel: {}, prodDim: 'pcat', missDim: 'loc', openSec: {}, tblMT: {}, tblMetric: {}, showFields: false, podOpen: {}, catOpen: {}, podPick: null,
     pivot: { scope: 'fwd', rows: ['Current_location'], cols: ['Ageing band (20+)'], filters: [], vals: ['awb'], fsel: {}, search: '' },
-    fwdRegion: '', fwdLoc: null, backend: '', backendErr: '', showBackend: false, storageWarning: '', busy: '', error: '', notice: '', popup: null, view: null,
+    poc: null, pocForm: false, pocErr: '', pocAdmin: { rows: null, msg: '', busy: false }, fwdRegion: '', fwdLoc: null, myRegion: (function () { try { return localStorage.getItem('dclm-myregion') || ''; } catch (e) { return ''; } })(), backend: '', backendErr: '', showBackend: false, storageWarning: '', busy: '', error: '', notice: '', popup: null, view: null,
     tabs: {},
     me: null, pending: null, sync: null, clientId: '',
     tr: { loaded: false, loading: '', err: '', days: [], snaps: [], main: [], closure: [], hubByDay: {}, hubLoading: false,
@@ -1967,6 +2006,7 @@ header.top{position:static!important}
           cfg: { 'tr-dc': { lo: 3, hi: 20 }, 'tr-pod': { lo: 3, hi: 20, mt: 'D' }, 'tr-hub': { lo: 3, hi: 20, mt: 'D' },
                  'tr-client': { lo: 3, hi: 20, mt: '' }, 'tr-seller': { lo: 3, hi: 20, mt: '' }, 'tr-hov': { lo: 3, hi: 20, mt: '' }, 'tr-clo': { showAge: false, hideSmall: true, pair: '' } } }
   };
+  try { var sp = JSON.parse(localStorage.getItem('dclm-pivot') || 'null'); if (sp && sp.rows) { state.pivot.scope = sp.scope || 'fwd'; state.pivot.rows = sp.rows; state.pivot.cols = sp.cols || []; state.pivot.filters = sp.filters || []; state.pivot.vals = sp.vals || ['awb']; } } catch (e) {}
   TABS.forEach(function (t) {
     state.tabs[t] = { manifestType: C.tabs[t].manifestType, ageMin: C.tabs[t].ageMin, ageMax: C.tabs[t].ageMax, search: '', fields: {}, valueMin: null, valueMax: null };
   });
@@ -2076,9 +2116,30 @@ header.top{position:static!important}
 
   // ---------- view ----------
   function baseFilters(t) { var s = state.tabs[t]; return { manifestType: s.manifestType, ageMin: s.ageMin, ageMax: s.ageMax }; }
+  // ---------- POC access scope ----------
+  function dcNorm(s) { return String(s || '').toLowerCase().replace(/\b(dc|xd|hub|cd)\b/g, '').replace(/[^a-z0-9]/g, ''); }
+  function dcMatch(a, b) { a = dcNorm(a); b = dcNorm(b); return !!a && !!b && (a === b || (a.length >= 4 && b.length >= 4 && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0))); }
+  function pocLocked() { var p = state.poc; return p && (p.role === 'Regional' || p.role === 'Site') ? p : null; }
+  function inScope(r) {
+    var p = pocLocked();
+    if (p) {
+      if (p.role === 'Regional') { if ((p.regions || []).indexOf(String(r.region || '').trim()) < 0) return false; }
+      else if ((p.dcs || []).indexOf(String(r.loc || '').trim()) < 0) return false;
+    }
+    return !state.myRegion || (r.region || '(blank)') === state.myRegion;
+  }
+  function pocScopeText() { var p = state.poc; if (!p) return ''; return p.role === 'Site' ? (p.dcs || []).join(', ') : p.role === 'Regional' ? (p.regions || []).join(', ') : 'all regions'; }
+  function pocSave(p) { state.poc = p; window.SYNC.setPocPass(p ? p.pass : ''); try { if (p) localStorage.setItem('dclm_poc', JSON.stringify(p)); else localStorage.removeItem('dclm_poc'); } catch (e) {} }
+  function wipeCache() { return Promise.all([kvDel('active'), kvDel('tr:boot')]).catch(function () {}); }
+  function pocRestore() {
+    var raw = null; try { raw = JSON.parse(localStorage.getItem('dclm_poc') || 'null'); } catch (e) {}
+    if (!raw || !raw.pass) return;
+    window.SYNC.pocWho(raw.pass).then(function (r) { pocSave(Object.assign({ pass: raw.pass }, r.poc)); renderAll(); startData(); }).catch(function () { pocSave(null); renderAll(); });
+  }
   function computeView(t) {
     var s = state.tabs[t], recs = state.records;
     var base = V.tabRows(recs, t, baseFilters(t));
+    base = base.filter(inScope);
     var noCat = { search: s.search, fields: Object.assign({}, s.fields), valueMin: s.valueMin, valueMax: s.valueMax };
     delete noCat.fields.category;
     if (t === 'lh') { delete noCat.fields.lane; noCat.search = ''; }
@@ -2112,11 +2173,13 @@ header.top{position:static!important}
       (canUpload() ? '<label class="btn primary" for="upload">Upload Daily Base</label><input id="upload" type="file" accept=".xlsx,.xlsm,.xls,.csv" hidden />' : '') +
       (canUpload() && store().remote ? '<button class="btn" data-act="sync">Sync from Drive</button>' : '') +
       (ds ? '<button class="btn" data-act="fields">Field list</button>' : '') + daySelect() +
+      (state.poc ? '<span class="who" title="POC login">' + esc(state.poc.name || state.poc.email) + ' · ' + esc(state.poc.role) + ' · <a href="#" data-act="pocout">Sign out</a></span>' : (store().remote && !state.me ? '<button class="btn ghost" data-act="poclogin">POC login</button>' : '')) +
       (store().remote ? (state.me ? '<span class="who" title="' + esc(state.me.uploader ? 'Can upload' : 'View only') + '">' + esc(state.me.email) + ' · <a href="#" data-act="signout">Sign out</a></span>'
         : (state.loginUrl ? '<a class="btn ghost" href="' + esc(state.loginUrl + (state.loginUrl.indexOf('?') >= 0 ? '&' : '?') + 'action=login') + '">Uploader sign-in</a>'
           : state.clientId ? '<button class="btn ghost" data-act="signin">Uploader sign-in</button>' : '')) : '') +
       (window.SYNC && (!store().remote || canUpload() || !window.SYNC.configured()) ? '<button class="btn ghost" data-act="backend">Backend</button>' : '') +
       '</div></div>' +
+      (state.pocForm && !state.poc ? '<div class="signin"><span class="meta">POC login: your Shadowfax email and the access code you were given.</span> <input id="pocE" type="email" placeholder="email" /> <input id="pocC" type="password" placeholder="access code" /> <button class="btn primary" data-act="pocgo">Log in</button>' + (state.pocErr ? ' <span class="meta" style="color:#b42318">' + esc(state.pocErr) + '</span>' : '') + '</div>' : '') +
       (state.showSignIn && !state.me ? '<div class="signin"><span class="meta">Uploaders only — sign in with your Shadowfax Google account.</span><div id="gsi-btn"></div></div>' : '') +
       (ds || state.tr.main.length ? '' : '<div class="statusbar">' + statusBlock() + '</div>') +
       (state.busy ? '<div class="banner info">' + esc(state.busy) + '</div>' : '') + (state.error ? '<div class="banner err">' + esc(state.error) + '</div>' : '') +
@@ -2146,23 +2209,20 @@ header.top{position:static!important}
   }
 
   function renderNav() {
-    var nav = $('#nav'); nav.classList.toggle('mini', !!state.navMini);
-    var inLiab = state.tab === 'mm' || state.tab === 'lh' || state.tab === 'lm';
-    var items = [['fwd', 'fwd', state.tab === 'fwd', 'fwd'], ['liab', inLiab ? state.tab : 'mm', inLiab, 'liab'], ['trend', 'trend', state.tab === 'trend', 'trend']];
-    nav.innerHTML = '<button class="railtog" data-act="navtog" title="' + (state.navMini ? 'Expand' : 'Collapse') + ' views">' + (state.navMini ? '&#9776;' : '&#10094; Views') + '</button>' + items.map(function (it) {
-      return '<button class="tab ' + (it[2] ? 'on' : '') + '" data-act="tab" data-tab="' + it[1] + '" title="' + esc(TAB_TITLE[it[3]]) + '">' + (state.navMini ? TAB_SHORT[it[3]] : TAB_TITLE[it[3]]) + '</button>';
+    var nav = $('#nav'); nav.classList.remove('mini');
+    var groups = [['Views', ['fwd', 'pend', 'lh', 'hov']], ['Liability and Top 10', ['mm', 'lm', 'top']], ['Trends', ['trend']]].concat(canUpload() ? [['Admin', ['poc']]] : []);
+    nav.innerHTML = groups.map(function (g) {
+      return '<div class="railhead">' + g[0] + '</div>' + g[1].map(function (t) {
+        return '<button class="tab ' + (state.tab === t ? 'on' : '') + '" data-act="tab" data-tab="' + t + '">' + esc(TAB_TITLE[t]) + '</button>';
+      }).join('');
     }).join('');
   }
-  function subTabs() {
-    return '<div class="subtabs">' + ['mm', 'lh', 'lm'].map(function (t) {
-      return '<button class="tab ' + (state.tab === t ? 'on' : '') + '" data-act="tab" data-tab="' + t + '">' + TAB_TITLE[t] + '</button>';
-    }).join('') + '</div>';
-  }
+  function subTabs() { return ''; }
 
   // ---------- filters ----------
   function renderFilters() {
     var t = state.tab, s = state.tabs[t], cfg = C.tabs[t];
-    if (t === 'trend' || !activeDs()) { $('#filters').innerHTML = ''; return; }
+    if (t === 'trend' || t === 'poc' || !activeDs()) { $('#filters').innerHTML = ''; return; }
     var view = computeView(t);
     var chips = TAB_FIELDS[t].map(function (f) {
       var sel = s.fields[f] ? s.fields[f].size : 0, panel = '';
@@ -2178,8 +2238,10 @@ header.top{position:static!important}
       }
       return '<div class="chipwrap"><button class="chip ' + (sel ? 'on' : '') + '" data-act="fopen" data-field="' + f + '">' + esc(keyLabel(f)) + (sel ? ' · ' + sel : '') + ' ▾</button>' + panel + '</div>';
     }).join('');
-    $('#filters').innerHTML = '<div class="filterbar"><div class="frow">' +
-      (t === 'fwd' ? '' : '<label>Manifest_Type <select data-act="mt">' + ['DCH2', 'DC-DC', 'ALL'].map(function (m) { return '<option ' + (s.manifestType === m ? 'selected' : '') + ' value="' + m + '">' + m + '</option>'; }).join('') + '</select></label>') +
+    var regs = Array.from(new Set(state.records.map(function (r) { return r.region || '(blank)'; }))).sort();
+    var myv = pocLocked() ? '<span class="myview">Your view <b>' + esc(pocScopeText()) + '</b> (set by your POC login)</span>' : '<label class="myview">Your view <select data-act="myregion"><option value="">All regions (all DCs)</option>' + regs.map(function (g) { return '<option value="' + esc(g) + '"' + (state.myRegion === g ? ' selected' : '') + '>' + esc(g) + ' (all DCs)</option>'; }).join('') + '</select></label>';
+    $('#filters').innerHTML = '<div class="filterbar"><div class="frow">' + myv +
+      ('<label>Manifest_Type <select data-act="mt">' + ['DCH2', 'DC-DC', 'ALL'].map(function (m) { return '<option ' + (s.manifestType === m ? 'selected' : '') + ' value="' + m + '">' + m + '</option>'; }).join('') + '</select></label>') +
       '<label>Ageing from <input type="number" min="0" data-act="age" data-k="ageMin" placeholder="all" value="' + (s.ageMin === null ? '' : s.ageMin) + '" /></label>' +
       '<label>to <input type="number" min="0" data-act="age" data-k="ageMax" placeholder="all" value="' + (s.ageMax === null ? '' : s.ageMax) + '" /></label>' +
 
@@ -2297,9 +2359,8 @@ header.top{position:static!important}
         cls: function (o) { return (heat(o, c.key) + ' ' + (opts.noSpike ? '' : spikeClass(o, cols, ci, money))).trim(); },
         f: function (o) { var x = cell(o, c.key); return x ? (money ? inr(x) : num(x)) : '<span class="zero">·</span>'; } };
     });
-    var head = opts.freqLabel ? [lab, pend, { h: opts.freqLabel, num: true, v: function (o) { return o.freq; } }, hov] : (opts.hovLast || opts.noHov ? [lab, pend] : [lab, pend, hov]);
+    var head = opts.freqLabel ? [lab, pend, { h: opts.freqLabel, num: true, v: function (o) { return o.freq; } }, hov] : (opts.noHov ? [lab, pend] : [lab, pend, hov]);
     var cdefs = head.concat(ageC);
-    if (opts.hovLast) cdefs.push(hov);
     return metricPicker(id) + tbl(id, cdefs, data, { select: opts.select !== false, rowClass: opts.rowClass, sort: opts.sort, limit: opts.limit || 300, pop: rows, dim: rowDim, mode: opts.mode, rcaDim: rowDim, rcaForce: opts.rcaForce, sortForce: opts.sortForce });
   }
   // Only the ageing values actually present are given a column, so an unfiltered view
@@ -2630,19 +2691,78 @@ header.top{position:static!important}
   function renderFwd(view) {
     var all = view.filtered, t = 'fwd', ag = ageGetFor(t), out = [tabHead(t)];
     if (!activeDs()) return out.join('');
-    out.push('<div class="meta">Base ' + esc(state.ds.reportingDate || state.ds.day || '') + ' · ageing ' + (state.tabs.fwd.ageMin === null ? 'all' : state.tabs.fwd.ageMin) + '–' + (state.tabs.fwd.ageMax === null ? 'all' : state.tabs.fwd.ageMax) + ' · every table is sorted by grand total, high to low</div>');
-    var r1 = mtScope(all, 'DCH2');
-    // 1 — DC wise (Current location), DCH2
+    out.push('<div class="meta">Base ' + esc(state.ds.reportingDate || state.ds.day || '') + ' · ' + (state.myRegion ? 'region ' + esc(state.myRegion) + ' · ' : 'all regions · ') + 'ageing ' + (state.tabs.fwd.ageMin === null ? 'all' : state.tabs.fwd.ageMin) + '–' + (state.tabs.fwd.ageMax === null ? 'all' : state.tabs.fwd.ageMax) + ' · every table is sorted by grand total, high to low</div>');
+    var r1 = mtScope(all, state.tabs.fwd.manifestType === 'ALL' ? '' : 'DCH2');
+    out.push(section('Region wise pendency × ageing', 'Current_Location_Region. Pick a region in Your view above to see only that region.',
+      crossTable('fwd-reg', r1, 'region', ageCols(t, r1), ag, { mode: 'records' }), 'fwd-reg', true));
     out.push(section('Forward DCH2 pendency — Current location (DC) × ageing', '',
-      crossTable('fwd-loc', r1, 'loc', ageCols(t, r1), ag, { mode: 'records', hovLast: true }), 'fwd-loc', true));
-    // 2 — top 10 LM hubs (hub = Manifest_Destination), Short found removed
+      crossTable('fwd-loc', r1, 'loc', ageCols(t, r1), ag, { mode: 'records' }), 'fwd-loc', true));
+    // 3 — category level misses: top destinations under each category, sorted by product value
+    var cg = new Map();
+    r1.forEach(function (r) {
+      var cat = r.mainCat || 'Others', g = cg.get(cat);
+      if (!g) { g = { key: cat, n: 0, value: 0, hov: 0, d: new Map() }; cg.set(cat, g); }
+      g.n++; g.value += r.value; if (r.hov) g.hov++;
+      var dk = r.dest || '(blank)', x = g.d.get(dk);
+      if (!x) { x = { key: dk, g: cat, n: 0, value: 0, hov: 0 }; g.d.set(dk, x); }
+      x.n++; x.value += r.value; if (r.hov) x.hov++;
+    });
+    var catRows = [];
+    Array.from(cg.values()).forEach(function (g) {
+      catRows.push({ key: g.key, g: g.key, parent: true, n: g.n, value: g.value, hov: g.hov });
+      Array.from(g.d.values()).sort(function (a, b) { return b.value - a.value; }).slice(0, 10).forEach(function (x) { catRows.push(x); });
+    });
+    out.push(section('Category level misses — top destinations under each category', 'Categories sorted by product value; the 10 destinations with the most product value sit under each category.',
+      tbl('fwd-cat', [
+        { h: 'Category / destination', v: function (x) { return x.key; }, f: function (x) { return x.parent ? '<b>' + esc(x.key) + '</b>' : '<span class="cellw">&nbsp;&nbsp;&nbsp;&#8627; ' + esc(x.key) + '</span>'; } },
+        { h: 'Pendency (AWB)', num: true, pend: true, v: function (x) { return x.n; } },
+        { h: 'HOV', num: true, v: function (x) { return x.hov; } },
+        { h: 'Product value ₹', num: true, money: true, v: function (x) { return x.value; }, f: function (x) { return inr(x.value); } }
+      ], catRows, { select: false, limit: 400, treeParent: function (x) { return !!x.parent; }, treeGroup: function (x) { return x.g; }, sortForce: { i: 3, dir: -1 },
+        totalFilter: function (x) { return !!x.parent; } }), 'fwd-cat', true));
+    out.push(exportBtns([{ kind: 'fwd_filtered', label: 'Forward short pendency (filtered)', n: all.length }]));
+    return out.join('');
+  }
+  function renderTop(view) {
+    var all = view.filtered, t = 'top', ag = ageGetFor(t), out = [tabHead(t)];
+    if (!activeDs()) return out.join('');
+    var r1 = mtScope(all, 'DCH2');
     var hubRows = r1.filter(function (r) { return r.lmColl !== 'Short found'; });
     out.push(section('Top 10 LM hubs (Manifest_Destination) × ageing', 'LM liability population: LM collated bucket “Short found” removed.',
-      crossTable('fwd-hub', top(hubRows, 'dest', 10), 'dest', ageCols(t, hubRows), ag, { mode: 'records', hovLast: true }), 'fwd-hub', true));
-    // 3 — top 10 PODs (POD_Mapping)
+      crossTable('top-hub', top(hubRows, 'dest', 10), 'dest', ageCols(t, hubRows), ag, { mode: 'records' }), 'top-hub', true));
     out.push(section('Top 10 PODs (POD_Mapping) × ageing', '',
-      crossTable('fwd-pod', top(r1, 'pod', 10), 'pod', ageCols(t, r1), ag, { mode: 'records', hovLast: true }), 'fwd-pod', true));
-    out.push(exportBtns([{ kind: 'fwd_filtered', label: 'Forward short pendency (filtered)', n: all.length }]));
+      crossTable('top-pod', top(r1, 'pod', 10), 'pod', ageCols(t, r1), ag, { mode: 'records' }), 'top-pod', true));
+    return out.join('');
+  }
+  function renderPend(view) {
+    var all = view.filtered, t = 'pend', ag = ageGetFor(t), out = [tabHead(t), kpiRow(view)];
+    if (!activeDs()) return out.join('');
+    var a = mtScope(all, state.tblMT['pend-loc'] || '');
+    out.push(section('Overall pendency — Current location × ageing', 'Pick DCH2, DC-DC or overall under the heading.',
+      mtPicker('pend-loc') + crossTable('pend-loc', a, 'loc', ageCols(t, a), ag, { mode: 'records' }), 'pend-loc', true));
+    var r2 = mtScope(all, 'DC-DC');
+    out.push(section('DC-DC Manifest Origin × ageing wise pendency', '', crossTable('pend-origin', r2, 'origin', ageCols(t, r2), ag, { mode: 'records' }), 'pend-origin', true));
+    out.push(section('DC-DC Manifest Destination × ageing wise pendency', '', crossTable('pend-dest', top(r2, 'dest', 100), 'dest', ageCols(t, r2), ag, { mode: 'records' }), 'pend-dest', true));
+    return out.join('');
+  }
+  function renderHov(view) {
+    var all = view.filtered, t = 'hov', ag = ageGetFor(t), out = [tabHead(t)];
+    if (!activeDs()) return out.join('');
+    var h = all.filter(function (r) { return r.hov2; });
+    var tv = h.reduce(function (x, r) { return x + r.value; }, 0);
+    out.push('<div class="kpis">' + kpi('HOV pendency (AWB)', num(h.length), 'Product value ' + inr(C.hov2ValueThreshold) + ' and above') + kpi('HOV product value', inr(tv), 'Sum of Product_Value2') + kpi('DCs with HOV', num(new Set(h.map(function (r) { return r.loc; })).size), '') + '</div>');
+    out.push(section('HOV by Current location × ageing', '', mtPicker('hov-loc') + crossTable('hov-loc', mtScope(h, state.tblMT['hov-loc'] || ''), 'loc', ageCols(t, h), ag, { mode: 'records', noHov: true }), 'hov-loc', true));
+    out.push(section('HOV by Manifest destination × ageing (top 20)', '', crossTable('hov-dest', top(h, 'dest', 20), 'dest', ageCols(t, h), ag, { mode: 'records', noHov: true }), 'hov-dest', true));
+    var list = h.slice().sort(function (a, b) { return b.value - a.value; }).slice(0, 300);
+    out.push(section('HOV shipments — highest product value first', 'Top 300 by product value.',
+      tbl('hov-list', [
+        { h: 'AWB', v: function (r) { return r.awb; } }, { h: 'Current location', v: function (r) { return r.loc; } },
+        { h: 'Ageing (days)', num: true, noTotal: true, v: function (r) { return r.age === null ? -1 : r.age; } },
+        { h: 'Product value ₹', num: true, pend: true, money: true, v: function (r) { return r.value; }, f: function (r) { return inr(r.value); } },
+        { h: 'Product name', v: function (r) { return r.pname || 'NA'; } }, { h: 'Seller', v: function (r) { return r.seller; } },
+        { h: 'Manifest Destination', v: function (r) { return r.dest; } },
+        { h: 'Remark', noTotal: true, v: function (r) { return (state.remarks.get('H|' + r.awb) || { text: '' }).text; }, f: function (r) { return remarkInput('H|' + r.awb, 'Remark…'); } }
+      ], list, { select: false, limit: 300, sortForce: { i: 3, dir: -1 } }), 'hov-list', true));
     return out.join('');
   }
 
@@ -2667,6 +2787,17 @@ header.top{position:static!important}
     var bcols = BK.concat(['Other']).map(function (k) { return { key: k, label: k === 'WIP' ? 'WIP (#N/A)' : k === 'Other' ? 'Other (seal mismatch, report issue, SDD, duplicate PTL)' : k }; });
     out.push(section('DC level overall analysis view', '',
       mtPicker('mm-ana') + crossTable('mm-ana', aRows, 'loc', bcols, function (r) { var k = r.mmColl || 'WIP'; return BK.indexOf(k) >= 0 ? k : 'Other'; }, { mode: 'records', noSpike: true, hovLast: true }), 'mm-ana', true));
+
+    // HOV table (product value 2,000 and above): DC-DC and DC-LM pendency together, header picks DCH2 / DC-DC / overall, ageing preset 3-15 or 3-20
+    var hAge = state.mmHovAge || 15;
+    var hvAll = V.applyFilters(V.tabRows(state.records, 'fwd', { manifestType: 'ALL', ageMin: 3, ageMax: hAge }), s0).filter(function (r) { return r.value >= C.hov2ValueThreshold && inScope(r); });
+    var hvRows = mtScope(hvAll, state.tblMT['mm-hov'] || '');
+    var hvCols = range(3, hAge).map(function (a) { return { key: String(a), label: String(a) }; });
+    var agePick = '<div class="subbox"><span class="meta">Ageing:</span>' + [15, 20].map(function (n) {
+      return '<label class="subopt"><input type="radio" name="mmhovage" data-act="mmhovage" data-val="' + n + '" ' + (hAge === n ? 'checked' : '') + ' /> 3–' + n + '</label>';
+    }).join('') + '</div>';
+    out.push(section('HOV table — product value ' + num(C.hov2ValueThreshold) + ' and above, by Current location × ageing', 'DC-DC and DC-LM pendency together. Pick DCH2, DC-DC or overall, and the ageing window.',
+      mtPicker('mm-hov') + agePick + crossTable('mm-hov', hvRows, 'loc', hvCols, function (r) { return r.age === null ? '(blank)' : String(r.age); }, { mode: 'records', noHov: true, noSpike: true }), 'mm-hov', true));
 
     // 2, 3 — full DC-DC pendency (moved from the forward tab)
     var r2 = mtScope(fwdAll, 'DC-DC');
@@ -3085,7 +3216,7 @@ header.top{position:static!important}
   function loadTrends() {
     var tr = state.tr; tr.err = '';
     if (!tr.loaded) { tr.loading = 'Loading trends …'; renderBodyIfFwd(); }
-    var cached = !tr.loaded && store().remote ? kvGet('tr:boot').then(function (c) {
+    var cached = !tr.loaded && store().remote && !state.poc ? kvGet('tr:boot').then(function (c) {
       if (c && !tr.loaded) { applyTrends(c); tr.stale = true; renderHeader(); renderBodyIfFwd(); }
     }).catch(function () {}) : Promise.resolve();
     var fresh = store().remote && window.SYNC.boot
@@ -3099,8 +3230,10 @@ header.top{position:static!important}
       var t = r[1];
       if (t.loginUrl !== undefined || t.clientId !== undefined) setupSignIn(t.clientId || '', t.loginUrl || '');
       applyTrends(t); tr.stale = false; tr.hubByDay = {};
-      if (store().remote) kvPut('tr:boot', { days: t.days, snaps: t.snaps, main: t.main, closure: t.closure, at: Date.now() }).catch(function () {});
-    }).catch(function (e) { tr.loading = ''; tr.err = (tr.loaded ? 'Showing the last saved numbers — refresh failed: ' : 'Trends could not be loaded: ') + e.message; })
+      if (store().remote && !state.poc) kvPut('tr:boot', { days: t.days, snaps: t.snaps, main: t.main, closure: t.closure, at: Date.now() }).catch(function () {});
+    }).catch(function (e) {
+      if (state.poc && /sign in|expired/i.test(e.message)) { pocSave(null); location.reload(); return; }
+      tr.loading = ''; tr.err = (tr.loaded ? 'Showing the last saved numbers — refresh failed: ' : 'Trends could not be loaded: ') + e.message; })
       .then(function () { renderHeader(); renderBodyIfFwd(); });
   }
   function ensureHub(days) {
@@ -3218,14 +3351,14 @@ header.top{position:static!important}
     ds.schema = DS_SCHEMA; ds.expiresAt = Date.now() + 3650 * 86400000;
     if (!ds.reportingDate && ds.day) ds.reportingDate = TR.fmtDayLong(ds.day);
     state.ds = ds; state.records = V.ensureCategories(ds.records); state.expiredAt = null;
-    kvPut('active', ds).catch(function () {});
+    if (!state.poc) kvPut('active', ds).catch(function () {});
     reconcileRemarks(ds);
     renderAll();
   }
 
   // ================================================================== sync from Drive (uploaders)
-  function openSync() {
-    state.sync = { phase: 'scan', msg: 'Listing the base folder …', log: [], stop: false };
+  function openSync(again) {
+    state.sync = { phase: 'scan', msg: again ? 'Checking the folder for new files …' : 'Listing the base folder …', log: again ? again.log : [], stop: false, rechecks: again ? again.rechecks : 0 };
     renderSync();
     Promise.all([window.SYNC.files(), store().days()]).then(function (r) {
       var files = r[0], stored = new Set(r[1].days.map(function (x) { return x.day; })), storedIds = new Set(r[1].days.map(function (x) { return x.fileId; }));
@@ -3253,6 +3386,7 @@ header.top{position:static!important}
       }
       state.sync.plan = plan; state.sync.phase = 'ready'; state.sync.msg = '';
       renderSync();
+      if (again && plan.todo.length) runSync();
     }).catch(function (e) { state.sync.phase = 'error'; state.sync.msg = e.message; renderSync(); });
   }
   function runSync() {
@@ -3270,7 +3404,7 @@ header.top{position:static!important}
     var release = function () { window.removeEventListener('beforeunload', guard); try { if (wl) wl.release(); } catch (e) {} };
     var failed = 0;
     function next() {
-      if (s.stop || i >= todo.length) { release(); s.phase = 'end'; s.msg = s.stop ? 'Stopped. Run Sync again to carry on from here.' : 'All base files are loaded.'; renderSync(); loadTrends().then(function () { if (!activeDs()) loadLatest(); }); return; }
+      if (s.stop || i >= todo.length) { release(); if (!s.stop && !failed && (s.rechecks || 0) < 2) { loadTrends().then(function () { openSync({ log: s.log, rechecks: (s.rechecks || 0) + 1 }); }); return; } s.phase = 'end'; s.msg = s.stop ? 'Stopped. Run Sync again to carry on from here.' : 'All base files are loaded.'; renderSync(); loadTrends().then(function () { if (!activeDs()) loadLatest(); }); return; }
       var f = todo[i++], eta = i > 1 ? Math.round((Date.now() - t0) / (i - 1) * (todo.length - i + 1) / 60000) : null;
       s.msg = 'File ' + i + ' of ' + todo.length + ': ' + f.name + (eta !== null ? ' · about ' + eta + ' min left' : '');
       renderSync();
@@ -3284,7 +3418,7 @@ header.top{position:static!important}
       var attempt = function (n) {
         return (/\.xlsx$/i.test(f.name) && f.mime !== 'application/vnd.google-apps.spreadsheet' && window.SYNC.remoteFile
           ? window.SYNC.remoteFile(f.id).then(function (rf) { return ingest({ remote: rf }, f.name, f.day, opts); })
-              .catch(function (e) { if (e && e.rangeFail) return whole(); throw e; })
+              .catch(function (e) { if (e && (e.rangeFail || e.timedOut)) throw Object.assign(new Error('could not read the sheet from the file (' + ((e && e.message) || 'range read') + ')'), { noRetry: true }); throw e; })
           : whole())
           .catch(function (e) {
             var msg = String((e && e.message) || e);
@@ -3327,8 +3461,9 @@ header.top{position:static!important}
         list('Same date as another file — skipped', p.dup, function (f) { return TR.fmtDayLong(f.day); }) +
         list('Date not found in the name — rename to e.g. "Fwd Short_Dispatched 24-11-2026"', p.nodate) +
         list('Files with "Loss" in the name — ignored', p.loss) + list('Not Excel / CSV — ignored', p.other);
+      if (s.phase === 'ready' && p.later && p.later.length) body += '<div class="ubtns"><button class="btn" data-act="syncolder">Also load the ' + p.later.length + ' older files (counts only)</button></div>';
       if (s.phase === 'ready') body += p.todo.length
-        ? '<div class="meta">Each file takes about 15–25 seconds. Keep this tab open; you can stop and run Sync again later — it carries on where it stopped.</div><div class="ubtns"><button class="btn primary" data-act="syncgo">Load ' + p.todo.length + ' file' + (p.todo.length === 1 ? '' : 's') + '</button><button class="btn ghost" data-act="syncclose">Close</button></div>'
+        ? '<div class="meta">Each file takes about 2–3 minutes. Keep this tab open; you can stop and run Sync again later — it carries on where it stopped.</div><div class="ubtns"><button class="btn primary" data-act="syncgo">Load ' + p.todo.length + ' file' + (p.todo.length === 1 ? '' : 's') + '</button><button class="btn ghost" data-act="syncclose">Close</button></div>'
         : '<div class="banner ok">Everything in the folder is already loaded.</div><div class="ubtns"><button class="btn ghost" data-act="syncclose">Close</button></div>';
     }
     if (s.phase === 'run' || s.phase === 'end') {
@@ -3344,7 +3479,7 @@ header.top{position:static!important}
   function setupSignIn(clientId, loginUrl) {
     state.clientId = clientId; state.loginUrl = loginUrl || '';
     if (state.signInSetup) return;
-    state.signInSetup = true;
+    state.signInSetup = true; pocRestore();
     // Coming back from the Apps Script sign-in page: #uptoken=<pass>
     var m = /[#&]uptoken=([^&]+)/.exec(location.hash || '');
     if (m) {
@@ -3365,11 +3500,11 @@ header.top{position:static!important}
   }
   function checkMe() {
     window.SYNC.whoami().then(function (r) {
-      state.me = r; if (!r.uploader) state.notice = r.email + ' can view the dashboard but is not on the uploader list.';
-      renderAll();
+      state.me = r; if (!r.uploader) state.notice = r.email + ' is not on the access list. Use POC login, or ask an owner to add you.';
+      renderAll(); if (r.uploader) startData();
     }).catch(function () { state.me = null; window.SYNC.setToken(''); try { localStorage.removeItem('dclm_tok'); } catch (e) {} renderHeader(); });
   }
-  function signOut() { state.me = null; window.SYNC.setToken(''); try { localStorage.removeItem('dclm_tok'); } catch (e) {} if (window.google) window.google.accounts.id.disableAutoSelect(); renderAll(); }
+  function signOut() { state.me = null; window.SYNC.setToken(''); try { localStorage.removeItem('dclm_tok'); } catch (e) {} if (window.google) window.google.accounts.id.disableAutoSelect(); wipeCache().then(function () { location.reload(); }); }
   function paintSignIn() {
     var el = document.getElementById('gsi-btn');
     if (el && window.google && window.google.accounts && !el.childNodes.length) window.google.accounts.id.renderButton(el, { theme: 'outline', size: 'medium', text: 'signin_with' });
@@ -3610,17 +3745,6 @@ header.top{position:static!important}
     // 2 — closures
     out.push(section('Forward overall closures', '', closureCard(sc), 'tr-clo', true));
 
-    // 4 — top 10 LM hubs (loaded on demand)
-    var c4 = cfg('tr-hub'), f4 = { mt: c4.mt, regions: sc.regions };
-    ensureHub(days);
-    var hdays = days.map(function (d) { return tr.hubByDay[d.d]; }).filter(Boolean);
-    var hubBody = hdays.length < days.length ? '<div class="meta">Loading hub numbers …</div>' : (function () {
-      var s4 = TR.series(hdays, 'H', f4, c4.lo, c4.hi);
-      return (wow ? '' : agePivot('tr-hub', 'H', hdays, f4, 'Hub (Manifest_Destination)')) + '<h4 class="trh">' + (wow ? 'Week on week' : 'Day on day') + ' — grand total D' + c4.lo + '–D' + c4.hi + '</h4>' +
-        '<div class="meta">Top 10 are picked from the latest stored base (' + esc(TR.fmtDayLong(hdays[hdays.length - 1].d)) + '), so the list changes with every new base.</div>' + periodChart('tr-hub', s4, hdays, 'Hub trend') + periodTable('tr-hub', 'Hub (Manifest_Destination)', s4, hdays, { limit: 10 }) + (wow ? weekAgeTable('tr-hub', 'H', hdays, f4) : '');
-    })();
-    out.push(section('Top 10 LM hubs — D' + c4.lo + '–D' + c4.hi, '', cardBar('tr-hub') + '<div class="meta">LM Liability population: LM collated bucket “Short found” excluded. Hub = Manifest_Destination.</div>' + hubBody, 'tr-hub', true));
-
     // 5 — client trend
     var c5 = cfg('tr-client'), f5 = { mt: c5.mt, regions: sc.regions }, s5 = TR.series(days, 'C', f5, c5.lo, c5.hi);
     out.push(section('Client type trend (client_flag_final) — D' + c5.lo + '–D' + c5.hi, '',
@@ -3648,32 +3772,7 @@ header.top{position:static!important}
     var tr = state.tr, c = cfg('tr-clo');
     var list = tr.closure.filter(function (x) { return x.R && x.R.length; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
     if (!list.length) return '<div class="meta">Closures appear once two consecutive base dates are stored (each base is matched against the next one).</div>';
-    var pair = list.filter(function (x) { return x.d === c.pair; })[0] || list[list.length - 1];
     var keep = function (r) { return (!sc.regions || sc.regions.has(r[1])) && (!sc.locs || sc.locs.has(r[0])); };
-    var AG = range(3, 15).map(function (a) { return { k: String(a), h: String(a), lo: a, hi: a }; }).concat([{ k: '16-20', h: '16–20', lo: 16, hi: 20 }]);
-    var rows = pair.R.filter(keep).map(function (r) {
-      var o = { key: r[0], region: r[1], cl: {}, op: {}, c: 0, o: 0 };
-      AG.forEach(function (g) { o.cl[g.k] = TR.sumAges(r[2], g.lo, g.hi); o.op[g.k] = TR.sumAges(r[3], g.lo, g.hi); o.c += o.cl[g.k]; o.o += o.op[g.k]; });
-      o.t = o.c + o.o; o.p = o.t ? o.c / o.t : 0; return o;
-    });
-    // merge rows of the same site across regions
-    var m = new Map(); rows.forEach(function (o) { var x = m.get(o.key); if (!x) m.set(o.key, o); else { AG.forEach(function (g) { x.cl[g.k] += o.cl[g.k]; x.op[g.k] += o.op[g.k]; }); x.c += o.c; x.o += o.o; x.t += o.t; x.p = x.t ? x.c / x.t : 0; } });
-    rows = Array.from(m.values());
-    var hidden = c.hideSmall ? rows.filter(function (o) { return o.t < 20; }).length : 0;
-    var shown = c.hideSmall ? rows.filter(function (o) { return o.t >= 20; }) : rows;
-    var totC = 0, totT = 0; rows.forEach(function (o) { totC += o.c; totT += o.t; });
-    var pcls = function (p) { return p >= 0.75 ? 'cl5' : p >= 0.5 ? 'cl4' : p >= 0.25 ? 'cl3' : p >= 0.1 ? 'cl2' : 'cl1'; };
-    var cnt = function (x) { return x ? num(x) : ''; };
-    var defs = [{ h: 'Site Name', v: function (o) { return o.key; } }];
-    if (c.showAge) defs = defs.concat(AG.map(function (g) { return { h: 'Closed ' + g.h, num: true, v: function (o) { return o.cl[g.k]; }, f: function (o) { return cnt(o.cl[g.k]); } }; }));
-    defs.push({ h: 'Closed Total', num: true, cls: function () { return 'clt'; }, v: function (o) { return o.c; }, f: function (o) { return num(o.c); } });
-    defs.push({ h: 'Closure %', num: true, cls: function (o) { return pcls(o.p); }, v: function (o) { return o.p; }, f: function (o) { return Math.round(o.p * 100) + '%'; },
-      tot: function (d) { var cc = 0, tt = 0; d.forEach(function (o) { cc += o.c; tt += o.t; }); return tt ? Math.round(cc / tt * 100) + '%' : '—'; } });
-    if (c.showAge) defs = defs.concat(AG.map(function (g) { return { h: 'Open ' + g.h, num: true, v: function (o) { return o.op[g.k]; }, f: function (o) { return cnt(o.op[g.k]); } }; }));
-    defs.push({ h: 'Open Total', num: true, v: function (o) { return o.o; }, f: function (o) { return num(o.o); } });
-    defs.push({ h: 'Grand Total', num: true, pend: true, v: function (o) { return o.t; }, f: function (o) { return num(o.t); } });
-    var pairs = list.slice().reverse().map(function (x) { return '<option value="' + x.d + '"' + (x.d === pair.d ? ' selected' : '') + '>' + esc(TR.fmtDayLong(x.d)) + ' base vs ' + esc(TR.fmtDayLong(x.next)) + '</option>'; }).join('');
-    // closure % over the selected range
     var days = trRange().map(function (d) { return d.d; }), inRange = list.filter(function (x) { return days.indexOf(x.d) >= 0; });
     var pct = function (x) { var cc = 0, tt = 0; x.R.filter(keep).forEach(function (r) { var a = TR.sumAges(r[2], 3, 20), b = TR.sumAges(r[3], 3, 20); cc += a; tt += a + b; }); return tt ? Math.round(cc / tt * 1000) / 10 : null; };
     var chart = '';
@@ -3684,12 +3783,41 @@ header.top{position:static!important}
     } else if (inRange.length) {
       chart = lineChart('tr-clo-c', inRange.map(function (x) { return TR.fmtDay(x.d); }), [{ name: 'Closure %', values: inRange.map(pct) }], function (v) { return v + '%'; }, { h: 220 });
     }
-    return '<div class="trbar"><label>Pair <select data-act="trpair">' + pairs + '</select></label>' +
-      '<label class="chk"><input type="checkbox" data-act="trshowage"' + (c.showAge ? ' checked' : '') + ' /> Show ageing</label>' +
+    var metric = c.metric || 'cnt';
+    // One column per date: AWBs aged 3-20 in the previous base that are missing from that date's base.
+    var site = new Map(), totDay = {};
+    inRange.forEach(function (x) {
+      totDay[x.d] = totDay[x.d] || { c: 0, t: 0 };
+      x.R.filter(keep).forEach(function (r) {
+        var a = TR.sumAges(r[2], 3, 20), b = TR.sumAges(r[3], 3, 20), o = site.get(r[0]);
+        if (!o) { o = { key: r[0], by: {}, c: 0, t: 0 }; site.set(r[0], o); }
+        var d = o.by[x.d] || (o.by[x.d] = { c: 0, t: 0 });
+        d.c += a; d.t += a + b; o.c += a; o.t += a + b; totDay[x.d].c += a; totDay[x.d].t += a + b;
+      });
+    });
+    var dates = inRange.map(function (x) { return x.d; });
+    var rows = Array.from(site.values());
+    var hidden = c.hideSmall ? rows.filter(function (o) { return o.t < 20; }).length : 0;
+    var shown = c.hideSmall ? rows.filter(function (o) { return o.t >= 20; }) : rows;
+    var pcls = function (p) { return p >= 0.75 ? 'cl5' : p >= 0.5 ? 'cl4' : p >= 0.25 ? 'cl3' : p >= 0.1 ? 'cl2' : 'cl1'; };
+    var cellOf = function (d) { return !d || !d.t ? '' : metric === 'pct' ? Math.round(d.c / d.t * 100) + '%' : num(d.c); };
+    var defs = [{ h: 'Site Name', v: function (o) { return o.key; } }];
+    defs.push({ h: 'Closed (range)', num: true, v: function (o) { return o.c; }, f: function (o) { return num(o.c); } });
+    defs.push({ h: 'Closure % (range)', num: true, v: function (o) { return o.t ? o.c / o.t : 0; }, cls: function (o) { return o.t ? pcls(o.c / o.t) : ''; },
+      f: function (o) { return o.t ? Math.round(o.c / o.t * 100) + '%' : '—'; },
+      tot: function (d) { var cc = 0, tt = 0; d.forEach(function (o) { cc += o.c; tt += o.t; }); return tt ? Math.round(cc / tt * 100) + '%' : '—'; } });
+    dates.forEach(function (dt) {
+      defs.push({ h: TR.fmtDay(dt), num: true, v: function (o) { var d = o.by[dt]; return d && d.t ? (metric === 'pct' ? d.c / d.t : d.c) : -1; },
+        cls: function (o) { var d = o.by[dt]; return metric === 'pct' && d && d.t ? pcls(d.c / d.t) : ''; },
+        f: function (o) { return cellOf(o.by[dt]) || '<span class="zero">·</span>'; },
+        tot: function () { var t = totDay[dt]; return t && t.t ? (metric === 'pct' ? Math.round(t.c / t.t * 100) + '%' : num(t.c)) : '—'; } });
+    });
+    var totC = 0, totT = 0; rows.forEach(function (o) { totC += o.c; totT += o.t; });
+    return '<div class="trbar"><label>Show <select data-act="trclom"><option value="pct"' + (metric === 'pct' ? ' selected' : '') + '>Closure %</option><option value="cnt"' + (metric === 'cnt' ? ' selected' : '') + '>Closed AWB count</option></select></label>' +
       '<label class="chk"><input type="checkbox" data-act="trsmall"' + (c.hideSmall ? ' checked' : '') + ' /> Hide sites under 20 AWBs</label></div>' +
-      '<div class="meta trsub">' + esc(TR.fmtDayLong(pair.d)) + ' base vs ' + esc(TR.fmtDayLong(pair.next)) + ' · AWBs aged 3–20 days · <b>' + num(totC) + '</b> closed of ' + num(totT) + ' (<b>' + (totT ? Math.round(totC / totT * 100) : 0) + '%</b>)' +
-      (hidden ? ' · ' + hidden + ' site' + (hidden === 1 ? '' : 's') + ' under 20 hidden' : '') + '. Closed = AWB not found in the next base; Open = still there.</div>' +
-      chart + tbl('tr-clo', defs, shown, { limit: 300, select: false, sortForce: { i: defs.length - 1, dir: -1 } });
+      '<div class="meta trsub">Day by day · AWBs aged 3–20 in that date\'s base that are missing from the next day\'s base · <b>' + num(totC) + '</b> closed of ' + num(totT) + ' (<b>' + (totT ? Math.round(totC / totT * 100) : 0) + '%</b>) over the selected range' +
+      (hidden ? ' · ' + hidden + ' site' + (hidden === 1 ? '' : 's') + ' under 20 hidden' : '') + '. A date shows only when both it and the next base are stored.</div>' +
+      chart + tbl('tr-clo', defs, shown, { limit: 300, select: false, sortForce: { i: 1, dir: -1 } });
   }
 
   // HOV2 drill-down: that DC's HOV2 AWBs on that date, from the stored detailed copy of the date.
@@ -3730,8 +3858,32 @@ header.top{position:static!important}
     }).catch(function (e) { state.busy = ''; state.error = 'Could not load the latest base: ' + e.message; renderAll(); });
   }
 
+  function renderPocAdmin() {
+    var a = state.pocAdmin;
+    var out = '<div class="tabhead"><h1>POC access</h1></div><section class="card"><p class="meta">POC list comes from the Google Sheet "MM Audit Escalation Matrix". Owners and central POCs see everything. A regional POC sees only rows whose Current_Location_Region is mapped to them, a site POC only rows whose Current_location is mapped to them. The backend enforces this on every read. Codes and the name map live in the POC_Access and POC_Map tabs of the dashboard index sheet. Share each code with its person yourself.</p>' +
+      '<p><button class="btn primary" data-act="pocsync"' + (a.busy ? ' disabled' : '') + '>Sync POCs from the escalation sheet and issue codes</button> <button class="btn" data-act="poclist">Reload list</button> ' + (a.busy ? '<span class="meta">Working …</span>' : '') + '</p>' + (a.msg ? '<div class="banner info">' + esc(a.msg) + '</div>' : '');
+    if (!a.rows) return out + '<p class="meta">Press Reload list.</p></section>';
+    var un = (a.map || []).filter(function (m) { return !m.base; });
+    out += '<h3>Names with no match in the base data (' + un.length + ')</h3>' + (un.length ? '<p class="meta">These logins see no data until the "Name in base data" cell is filled in the POC_Map tab (several names separated by ;). ' + esc(un.map(function (m) { return m.type + ': ' + m.sheet; }).join(' · ')) + '</p>' : '<p class="meta">Every DC and region is mapped.</p>');
+    if (a.base) out += '<p class="meta">Base DCs: ' + esc((a.base.locs || []).join('; ')) + '<br>Base regions: ' + esc((a.base.regions || []).join('; ')) + '</p>';
+    out += '<div class="tablewrap"><table class="tbl"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Region</th><th>DC</th><th>Access code</th><th></th></tr></thead><tbody>' + a.rows.map(function (r) {
+      return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.email) + '</td><td>' + esc(r.role) + '</td><td>' + esc(r.region) + '</td><td>' + esc(r.dc) + '</td><td>' + esc(r.code) + '</td><td><button class="btn ghost" data-act="pocreset" data-email="' + esc(r.email) + '">Reset code</button></td></tr>';
+    }).join('') + '</tbody></table></div></section>';
+    return out;
+  }
+  function pocLoad(sync) {
+    var a = state.pocAdmin; a.busy = true; a.msg = ''; renderBody();
+    (sync ? window.SYNC.pocSync() : window.SYNC.pocList()).then(function (r) { a.rows = r.rows || []; a.map = r.map || a.map; a.base = r.base || a.base; a.msg = sync ? 'Synced ' + (r.rows || []).length + ' POC rows. ' + (r.issued || 0) + ' new codes issued.' : ''; })
+      .catch(function (e) { a.msg = String(e.message || e); }).then(function () { a.busy = false; renderBody(); });
+  }
   function renderBody() {
     var body = $('#body');
+    if (store().remote && !state.poc && !(state.me && state.me.uploader)) {
+      secIdx = 0; if (!state.gateShown) { state.gateShown = true; state.pocForm = true; renderHeader(); }
+      body.innerHTML = '<section class="card empty-state"><h2>Sign in to view the dashboard</h2><p>Enter your email and access code above (POC login). Base-file uploaders use Uploader sign-in.</p></section>';
+      return;
+    }
+    if (state.tab === 'poc') { secIdx = 0; body.innerHTML = renderPocAdmin(); return; }
     if (state.tab === 'trend') {
       secIdx = 0;
       body.innerHTML = '<div class="tabhead"><h1>' + TAB_TITLE.trend + '</h1></div>' + renderTrends();
@@ -3747,11 +3899,12 @@ header.top{position:static!important}
       return;
     }
     var t = state.tab, view = computeView(t); state.view = view; secIdx = 0;
-    var html = t === 'fwd' ? renderFwd(view) : t === 'mm' ? renderMM(view) : t === 'lh' ? renderLH(view) : renderLM(view);
+    var html = t === 'fwd' ? renderFwd(view) : t === 'pend' ? renderPend(view) : t === 'hov' ? renderHov(view) : t === 'top' ? renderTop(view) : t === 'mm' ? renderMM(view) : t === 'lh' ? renderLH(view) : renderLM(view);
     var isLiab = t === 'mm' || t === 'lh' || t === 'lm';
     body.innerHTML = (state.showFields ? renderPivot() : '') + (isLiab ? subTabs() : '') + html;
   }
   function renderAll() {
+    try { var pp = state.pivot; localStorage.setItem('dclm-pivot', JSON.stringify({ scope: pp.scope, rows: pp.rows, cols: pp.cols, filters: pp.filters, vals: pp.vals })); } catch (e) {}
     renderHeader(); renderNav(); renderFilters(); renderBody();
     document.body.classList.toggle('pvopen', !!state.showFields);
     var sh = document.querySelector('.shell'); if (sh) sh.classList.toggle('pvopen', !!state.showFields);
@@ -3879,7 +4032,7 @@ header.top{position:static!important}
       if (!el) { if (state.openFilter && !ev.target.closest('.fpanel')) { state.openFilter = null; renderFilters(); } return; }
       var act = el.getAttribute('data-act');
       if (el.tagName === 'INPUT' && el.type === 'checkbox') return;
-      if (act === 'tab') { closePopup(); state.tab = el.dataset.tab; state.openFilter = null; renderAll(); }
+      if (act === 'tab') { closePopup(); state.tab = el.dataset.tab; state.openFilter = null; renderAll(); if (state.tab === 'poc' && !state.pocAdmin.rows) pocLoad(false); }
       else if (act === 'fopen') { state.openFilter = state.openFilter === el.dataset.field ? null : el.dataset.field; state.filterSearch = ''; renderFilters(); ev.stopPropagation(); }
       else if (act === 'fall' || act === 'fnone') {
         var s = state.tabs[state.tab], f = el.dataset.field;
@@ -3939,11 +4092,22 @@ header.top{position:static!important}
       else if (act === 'upgo') confirmUpload();
       else if (act === 'upcancel') { state.pending = null; renderPending(); }
       else if (act === 'sync') openSync();
+      else if (act === 'syncolder') { var sp2 = state.sync && state.sync.plan; if (sp2 && sp2.later && sp2.later.length) { sp2.todo = sp2.todo.concat(sp2.later); sp2.todo.sort(function (a, b) { return a.day < b.day ? -1 : 1; }); sp2.later = []; renderSync(); } }
       else if (act === 'syncgo') runSync();
       else if (act === 'syncstop') { state.sync.stop = true; el.disabled = true; el.textContent = 'Stopping after this file …'; }
       else if (act === 'syncclose') { state.sync = null; renderSync(); }
       else if (act === 'signin') { state.showSignIn = !state.showSignIn; renderHeader(); setTimeout(paintSignIn, 50); }
       else if (act === 'signout') { ev.preventDefault(); signOut(); }
+      else if (act === 'poclogin') { state.pocForm = !state.pocForm; state.pocErr = ''; renderHeader(); }
+      else if (act === 'pocout') { ev.preventDefault(); pocSave(null); wipeCache().then(function () { location.reload(); }); }
+      else if (act === 'pocgo') {
+        var pe = ($('#pocE') || {}).value, pc = ($('#pocC') || {}).value;
+        window.SYNC.pocLogin(pe, pc).then(function (r) { pocSave(Object.assign({ pass: r.pass }, r.poc)); state.pocForm = false; state.pocErr = ''; return wipeCache().then(function () { renderAll(); startData(); }); })
+          .catch(function (e) { state.pocErr = String(e.message || e); renderHeader(); });
+      }
+      else if (act === 'pocsync') { pocLoad(true); }
+      else if (act === 'poclist') { pocLoad(false); }
+      else if (act === 'pocreset') { var em = el.dataset.email; if (em && confirm('Issue a new access code for ' + em + '? The old one stops working at once.')) { var ad = state.pocAdmin; ad.busy = true; renderBody(); window.SYNC.pocReset(em).then(function (r) { ad.rows = r.rows || []; ad.map = r.map || []; ad.base = r.base || null; ad.msg = 'New code issued for ' + em + '.'; }).catch(function (e) { ad.msg = String(e.message || e); }).then(function () { ad.busy = false; renderBody(); }); } }
       else if (act === 'apisave') {
         var inp = document.getElementById('apiurl');
         window.SYNC.setUrl(inp ? inp.value : '');
@@ -3965,13 +4129,16 @@ header.top{position:static!important}
         renderFilters(); renderBody();
       }
       else if (act === 'loadday') { loadDay(el.value); }
+      else if (act === 'myregion') { state.myRegion = el.value; try { localStorage.setItem('dclm-myregion', el.value); } catch (e) {} renderAll(); }
       else if (act === 'trfrom') { state.tr.from = el.value; renderBody(); }
       else if (act === 'trto') { state.tr.to = el.value; renderBody(); }
+      else if (act === 'trclom') { state.tr.cfg['tr-clo'].metric = el.value; renderBody(); }
       else if (act === 'trpair') { state.tr.cfg['tr-clo'].pair = el.value; renderBody(); }
       else if (act === 'trshowage') { state.tr.cfg['tr-clo'].showAge = el.checked; renderBody(); }
       else if (act === 'trsmall') { state.tr.cfg['tr-clo'].hideSmall = el.checked; renderBody(); }
       else if (act === 'trage') { var cc = state.tr.cfg[el.dataset.card], vv = parseInt(el.value, 10); if (!isNaN(vv)) { cc[el.dataset.end] = Math.max(0, Math.min(31, vv)); if (cc.lo > cc.hi) { var tmp = cc.lo; cc.lo = cc.hi; cc.hi = tmp; } } renderBody(); }
       else if (act === 'pdim') { state.prodDim = el.dataset.val; renderBody(); }
+      else if (act === 'mmhovage') { state.mmHovAge = +el.dataset.val; renderBody(); }
       else if (act === 'tblmt') { state.tblMT[el.dataset.table] = el.dataset.val; renderBody(); }
       else if (act === 'missdim') { state.missDim = el.dataset.val; renderBody(); }
       else if (act === 'podpick') {
@@ -4030,9 +4197,10 @@ header.top{position:static!important}
     document.addEventListener('mouseout', function (ev) { if (ev.target.classList && ev.target.classList.contains('lc-hit')) chartLeave(ev); });
   }
 
-  function boot() {
-    bind(); renderAll();
-    loadActive().then(function () {
+  var dataStarted = false;
+  function startData() {
+    if (dataStarted) return; dataStarted = true;
+    (state.poc ? Promise.resolve() : loadActive()).then(function () {
       renderAll();
       remarkAll().then(function (all) { all.forEach(function (e) { state.remarks.set(e.key, e); }); renderBody(); }).catch(function () {});
       if (store().remote) {
@@ -4043,6 +4211,15 @@ header.top{position:static!important}
       }
       return loadTrends().then(loadLatest);
     });
+  }
+  function boot() {
+    bind(); renderAll();
+    if (store().remote) {   // nothing is read until someone is signed in
+      window.SYNC.ping().then(function (r) { setupSignIn(r.clientId || '', r.loginUrl || ''); })
+        .catch(function (e) { state.error = 'Backend not reachable: ' + e.message; renderAll(); });
+      return;
+    }
+    startData();
   }
   function loadDay(day) {
     if (!day || (state.ds && state.ds.day === day)) return;
