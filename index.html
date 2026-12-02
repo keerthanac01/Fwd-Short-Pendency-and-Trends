@@ -633,6 +633,84 @@ nav.side.collapsed{flex:0 0 46px;padding:12px 4px;min-height:0}
 .pvfbar .fopt{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 6px;border-radius:5px;color:var(--ink)}
 .pvfbar .fopt em{margin-left:auto;font-style:normal;color:var(--muted)}
 .pvfbar .fopt:hover{background:var(--heat1)}
+/* v21 title-row controls */
+.hdrright{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;gap:14px;flex-wrap:wrap}
+.hdrright .ttools.inhead{margin-left:0}
+.hdrctl{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex-wrap:wrap}
+.hdrctl .subbox,.hdrctl .tmetric{display:flex;align-items:center;gap:6px;margin:0;padding:0;flex-wrap:wrap;border:0;background:transparent}
+.hdrctl .meta{font-size:11px;color:var(--muted);margin:0}
+.hdrctl .seg{white-space:nowrap}
+/* v21 HOV switch */
+.hovsw{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:3px 10px 3px 4px;font-weight:600;cursor:pointer;font-family:inherit}
+.hovsw .swk{position:relative;width:26px;height:14px;border-radius:999px;background:#c9d3cd;transition:background .15s;flex:0 0 auto}
+.hovsw .swk::after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.hovsw.on{border-color:var(--deep)}
+.hovsw.on .swk{background:var(--deep)}
+.hovsw.on .swk::after{left:14px}
+.hovgap{display:inline-block;width:14px}
+/* v21 type scale: 9pt (12px) for text, tables, buttons and inputs; 8pt (10.7px) for small labels; headings a little larger */
+body *:not(svg):not(svg *){font-size:12px!important}
+.meta,.flabel,.frow label,.pvlbl,.pvat,.pvempty,.kl,.ks,.sub,.eyebrow,.frow label.myview,.hdrctl .meta,.subbox .meta,table.grid th,.fopt em,.fmore,.tmetric .meta,.who,.statusbar .meta,.ttools .meta,.tabhead .meta,.badge,.spk{font-size:10.7px!important}
+.hdr-main .title,.title{font-size:16px!important}
+.tabhead h1,h1{font-size:15px!important}
+section.card .ch h2,h2{font-size:13px!important}
+.kv{font-size:14px!important}
+.btn.small,.seg,.chip,.tmetric .seg{font-size:11px!important}
+.logo{font-size:14px!important}
+.filterbar .frow input:not([type=checkbox]),.filterbar .frow select,.filterbar .frow label.myview,.filterbar .flabel,.filterbar .frow .chip,.filterbar .frow>.btn,.filterbar .frow .showing{height:34px!important}
+.filterbar .frow label.myview select{height:28px!important}
+.filterbar .frow .chip,.filterbar .frow>.btn{font-size:12px!important}
+.filterbar .frow.chips .chip{height:30px!important}
+/* v22 */
+/* plain location rows: bold text only, so the heat shading on the ageing cells shows */
+table.grid tr.tr-top td{font-weight:700;color:var(--ink)}
+.ddsw{display:inline-flex;gap:6px;align-items:center}
+/* pinned pivot */
+.pvdock{position:sticky;top:var(--filth,0px);z-index:12;max-height:34vh;overflow:auto;background:var(--bg);margin:0 0 8px;border-radius:12px;box-shadow:0 8px 14px -10px rgba(0,0,0,.45)}
+.pvdock section.card{margin:0}
+.pvdock .ch{position:static!important}
+.pvdock .tablewrap{max-height:none!important}
+/* pinned table title and frozen column headings */
+section.card:not(.closed)>.ch{position:sticky;top:calc(var(--filth,0px) + var(--dockh,0px));z-index:6;background:var(--surface);padding-top:6px;padding-bottom:6px;margin-bottom:0;border-radius:12px 12px 0 0}
+.tablewrap{max-height:calc(100vh - var(--filth,0px) - var(--dockh,0px) - 90px);min-height:120px}
+.modal .tablewrap{max-height:55vh}
+table.grid th{position:sticky;top:0;z-index:4}
+/* denser layout: less white space, same content and logic */
+header.top{padding:8px 0 0!important}
+.hdr-main{flex-wrap:nowrap!important;align-items:center!important;gap:12px!important}
+.hdr-main .brand{flex:1 1 auto;min-width:0}
+.hdr-main .brand>div{min-width:0}
+.hdr-main .sub{margin-top:2px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-main .title{font-size:15px!important;line-height:1.15!important}
+.hdr-right{margin:0!important;padding:0!important;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;gap:6px!important;align-items:center}
+.hdr-right .btn,.hdr-right select.btn{padding:5px 10px!important}
+.statusbar,.banner{margin:4px 0!important;padding:5px 10px!important}
+.shell main{padding:0 14px 30px!important}
+nav.side{flex:0 0 168px!important;padding:10px 8px!important;gap:2px!important}
+nav.side .tab{padding:7px 10px!important}
+nav.side.collapsed{flex:0 0 46px!important}
+.filterbar{padding:8px 12px!important;margin:8px 0 8px!important}
+.filterbar .frow{gap:6px 10px!important;margin-bottom:4px!important}
+.filterbar .frow.chips{margin-bottom:0!important}
+section.card{padding:8px 12px 10px!important;margin:0 0 8px!important}
+section.card .ch{margin-bottom:2px}
+section.card .cbody>.meta,section.card .ch .meta{margin-bottom:6px!important}
+.tabhead{margin:4px 0 6px!important}
+.subbox,.tmetric{margin:0 0 6px!important;gap:6px}
+.hdrctl .subbox,.hdrctl .tmetric{margin:0!important}
+body table.grid th,body table.grid td{padding:3px 8px!important}
+.kpis{gap:8px!important;margin:6px 0!important}
+.kpi{padding:7px 12px!important}
+.tablewrap{border-radius:8px!important}
+
+/* v23 fitted columns */
+.tablewrap{width:fit-content;max-width:100%}
+table.grid{width:auto!important;table-layout:auto}
+table.grid th,table.grid td{width:1%}
+table.grid th:first-child,table.grid td:first-child{width:auto}
+table.grid td.capfirst,table.grid th.capfirst{max-width:340px}
+.pvdock .tablewrap{width:fit-content}
+table.grid td.num:nth-child(n+3),table.grid th.num:nth-child(n+3){min-width:46px;width:46px}
 </style>
 </head>
 <body>
@@ -2049,7 +2127,7 @@ nav.side.collapsed{flex:0 0 46px;padding:12px 4px;min-height:0}
   var state = {
     tab: 'fwd', ds: null, records: [], expiredAt: null, lastUploadAt: null,
     remarks: new Map(), snaps: [], navMini: false, sort: {}, colW: {}, openFilter: null, filterSearch: '',
-    mmSub: {}, mmBk: {}, podSel: {}, prodDim: 'pcat', missDim: 'loc', openSec: {}, tblMT: {}, tblMetric: {}, showFields: false, podOpen: {}, catOpen: {}, podPick: null,
+    mmSub: {}, mmBk: {}, podSel: {}, prodDim: 'pcat', missDim: 'loc', openSec: {}, tblMT: {}, tblMetric: {}, showFields: false, tblReg: {}, secTitles: {}, podOpen: {}, catOpen: {}, podPick: null,
     pivot: { scope: 'fwd', rows: ['Current_location'], cols: ['Ageing band (20+)'], filters: [], vals: [{ f: 'AWB (each row)', agg: 'count' }], fsel: {}, search: '' },
     navCollapsed: (function () { try { return localStorage.getItem('dclm-navcol') === '1'; } catch (e) { return false; } })(), filtersOpen: (function () { try { return localStorage.getItem('dclm-fopen') === '1'; } catch (e) { return false; } })(), fwdRegion: '', fwdLoc: null, myRegion: (function () { try { return localStorage.getItem('dclm-myregion') || ''; } catch (e) { return ''; } })(), backend: '', backendErr: '', showBackend: false, storageWarning: '', busy: '', error: '', notice: '', popup: null, view: null,
     tabs: {},
@@ -2059,7 +2137,7 @@ nav.side.collapsed{flex:0 0 46px;padding:12px 4px;min-height:0}
           cfg: { 'tr-dc': { lo: 3, hi: 20 }, 'tr-pod': { lo: 3, hi: 20, mt: 'D' }, 'tr-hub': { lo: 3, hi: 20, mt: 'D' },
                  'tr-client': { lo: 3, hi: 20, mt: '' }, 'tr-seller': { lo: 3, hi: 20, mt: '' }, 'tr-hov': { lo: 3, hi: 20, mt: '' }, 'tr-clo': { showAge: false, hideSmall: true, pair: '' } } }
   };
-  try { var sp = JSON.parse(localStorage.getItem('dclm-pivot') || 'null'); if (sp && sp.rows) { state.pivot.scope = (sp.scope && TABS.indexOf(sp.scope) >= 0) ? sp.scope : 'fwd'; state.pivot.rows = sp.rows; state.pivot.cols = sp.cols || []; state.pivot.filters = sp.filters || []; state.pivot.vals = (sp.vals || []).filter(function (v) { return v && typeof v === 'object' && v.f && v.agg; }); if (!state.pivot.vals.length) state.pivot.vals = [{ f: 'AWB (each row)', agg: 'count' }]; } } catch (e) {}
+  try { var sp = JSON.parse(localStorage.getItem('dclm-pivot') || 'null'); if (sp && sp.rows) { state.pivot.scope = (sp.scope && TABS.indexOf(sp.scope) >= 0) ? sp.scope : 'fwd'; state.pivot.userScope = false; state.pivot.rows = sp.rows; state.pivot.cols = sp.cols || []; state.pivot.filters = sp.filters || []; state.pivot.vals = (sp.vals || []).filter(function (v) { return v && typeof v === 'object' && v.f && v.agg; }); if (!state.pivot.vals.length) state.pivot.vals = [{ f: 'AWB (each row)', agg: 'count' }]; } } catch (e) {}
   TABS.forEach(function (t) {
     state.tabs[t] = { manifestType: C.tabs[t].manifestType, ageMin: C.tabs[t].ageMin, ageMax: C.tabs[t].ageMax, search: '', fields: {}, valueMin: null, valueMax: null };
   });
@@ -2378,6 +2456,7 @@ nav.side.collapsed{flex:0 0 46px;padding:12px 4px;min-height:0}
   // crossTable: rows = dimension; columns = values of colGet (ageing band or MM bucket).
   function crossTable(id, rows, rowDim, cols, colGet, opts) {
     opts = opts || {};
+    if (rows) state.tblReg[id] = rows;
     var G = new Map();
     rows.forEach(function (r) {
       var k = V.KEYS[rowDim].get(r), g = G.get(k);
@@ -2728,9 +2807,18 @@ nav.side.collapsed{flex:0 0 46px;padding:12px 4px;min-height:0}
   }
   function section(title, note, inner, sid, openDefault) {
     var id = sid ? state.tab + '|' + sid : secId(title), idx = secIdx++;
+    if (sid) state.secTitles[sid] = title;
     var open = state.openSec[id] !== undefined ? state.openSec[id] : (openDefault !== undefined ? openDefault : isOpen(id, idx));
     var hdrTools = '', mt = (sid && String(sid).indexOf('grp') === 0) ? null : /<div class="ttools">[\s\S]*?<\/div>/.exec(inner);
-    if (mt) { inner = inner.replace(mt[0], ''); hdrTools = mt[0].replace('class="ttools"', 'class="ttools inhead"'); }
+    if (mt) {
+      inner = inner.replace(mt[0], ''); hdrTools = mt[0].replace('class="ttools"', 'class="ttools inhead"');
+      // Expand by / Show controls sit in the title row, to the left of the table buttons.
+      var ctl = '';
+      [/<div class="subbox"><span class="meta">Expand by:<\/span>[\s\S]*?<\/div>/, /<div class="tmetric"><span class="meta">Show<\/span>[\s\S]*?<\/div>/].forEach(function (re) {
+        var m = re.exec(inner); if (m) { inner = inner.replace(m[0], ''); ctl += m[0]; }
+      });
+      if (ctl) hdrTools = '<div class="hdrright"><div class="hdrctl">' + ctl + '</div>' + hdrTools + '</div>';
+    }
     return '<section class="card ' + (open ? '' : 'closed') + '" data-sec="' + esc(id) + '">' +
       '<div class="ch" data-act="sec" data-sec="' + esc(id) + '"><span class="caret">' + (open ? '&#9662;' : '&#9656;') + '</span>' +
       '<h2>' + esc(title) + '</h2>' + hdrTools + '</div>' +
@@ -2853,6 +2941,7 @@ nav.side.collapsed{flex:0 0 46px;padding:12px 4px;min-height:0}
   }
   function treeTable(id, roots, cols, colGet, o) {
     o = o || {};
+    if (o.pop) state.tblReg[id] = o.pop;
     var flat = [];
     function walk(node, lvl, gkey) {
       var a = agg(node.rows, colGet), isOpen = node.kids ? (node.openDefault ? state.xOpen[node.key] !== false : !!state.xOpen[node.key]) : false;
@@ -2883,7 +2972,7 @@ nav.side.collapsed{flex:0 0 46px;padding:12px 4px;min-height:0}
       rowAttrs: function (g, ri) {
         return g.canOpen ? ' data-act="xtog" data-xk="' + esc(g.key) + '" data-xd="' + g.od + '"' : ' data-act="sel" data-table="' + id + '" data-idx="' + ri + '"';
       },
-      rowClass: function (g) { return g.lvl === 0 ? 'lane-row' : (g.lvl === 1 ? 'liabrow' : ''); } });
+      rowClass: function (g) { return g.lvl === 0 ? 'tr-top' : (g.lvl === 1 ? 'liabrow' : ''); } });
   }
   function groupBy(rows, fn) { var m = new Map(); rows.forEach(function (r) { var k = fn(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return m; }
   function byCount(m) { return Array.from(m.entries()).sort(function (a, b) { return b[1].length - a[1].length; }); }
@@ -2904,7 +2993,17 @@ nav.side.collapsed{flex:0 0 46px;padding:12px 4px;min-height:0}
     return nodes;
   }
   function pillBtn(act, table, val, label, on) { return '<button class="seg ' + (on ? 'on' : '') + '" data-act="' + act + '" data-table="' + table + '" data-val="' + val + '">' + label + '</button>'; }
-  function hovPill(id) { return '<button class="seg ' + (state.tblHov[id] ? 'on' : '') + '" data-act="hovtog" data-table="' + id + '" title="HOV = product value 2,000 and above">HOV</button>'; }
+  function hovPill(id) { return '<button class="hovsw ' + (state.tblHov[id] ? 'on' : '') + '" role="switch" aria-checked="' + (state.tblHov[id] ? 'true' : 'false') + '" data-act="hovtog" data-table="' + id + '" title="HOV = product value 2,000 and above"><span class="swk"></span>HOV</button>'; }
+  // Manifest type options with the HOV switch on the same row.
+  function mtHov(id, extra) { return mtPicker(id).replace(/<\/div>$/, (extra || '') + '<span class="hovgap"></span>' + hovPill(id) + '</div>'); }
+  // DC name to region, from Current_location / Current_Location_Region pairs in the loaded base (most common region wins).
+  var dcrCache = null, dcrKey = null;
+  function dcRegionMap() {
+    if (dcrCache && dcrKey === state.records) return dcrCache;
+    var cnt = {}; state.records.forEach(function (r) { if (r.loc && r.region) { var c = cnt[r.loc] || (cnt[r.loc] = {}); c[r.region] = (c[r.region] || 0) + 1; } });
+    var m = {}; Object.keys(cnt).forEach(function (k) { var best = '', bn = 0; Object.keys(cnt[k]).forEach(function (g) { if (cnt[k][g] > bn) { bn = cnt[k][g]; best = g; } }); m[k] = best; });
+    dcrCache = m; dcrKey = state.records; return m;
+  }
 
   // ---------- tab: Forward Pendency ----------
   function renderFwd(view) {
@@ -2916,35 +3015,58 @@ nav.side.collapsed{flex:0 0 46px;padding:12px 4px;min-height:0}
     if (state.myRegion) allMT = allMT.filter(function (r) { return (r.region || '(blank)') === state.myRegion; });
     var hv = function (id, rs) { return state.tblHov[id] ? rs.filter(function (r) { return r.hov2; }) : rs; };
 
-    // 1. Overall pendency: location > liability > destination (or location > destination > liability)
-    var oRows = hv('fwd-ov', mtScope(allMT, state.tblMT['fwd-ov'] || ''));
-    var oNodes = byCount(groupBy(oRows, function (r) { return r.loc || '(blank)'; })).map(function (e) {
-      var pre = 'ov|' + e[0];
-      return { key: pre, label: e[0], rows: e[1], kids: function () {
-        return state.expBy === 'dest'
-          ? topNodes(e[1], function (r) { return r.dest || '(blank)'; }, pre + '|d', 10, null, function (rs, p) { return liabNodes(rs, p, false); })
-          : liabNodes(e[1], pre, true);
-      } };
-    });
-    var expSw = '<div class="subbox"><span class="meta">Expand by:</span>' + [['liab', 'Liability then destination'], ['dest', 'Destination then liability']].map(function (o) {
+    // 1. Overall pendency: location > liability > destination (or location > destination > liability).
+    // With Manifest type = DC-DC the rows are the origin (or destination) DCs, placed by that DC's own region.
+    var ovMT = state.tblMT['fwd-ov'] || '', ddMode = ovMT === 'DC-DC', ddDim = state.dcdcDim === 'dest' ? 'dest' : 'origin';
+    var oRows, oNodes, ovHead;
+    if (ddMode) {
+      var sNo = Object.assign({}, sF, { fields: Object.assign({}, sF.fields) }); delete sNo.fields.region;
+      var ddBase = V.applyFilters(V.tabRows(state.records, 'fwd', { manifestType: 'ALL', ageMin: sF.ageMin, ageMax: sF.ageMax }), sNo).filter(function (r) { return r.mt === 'DC-DC'; });
+      var selReg = state.myRegion ? [state.myRegion] : (sF.fields.region && sF.fields.region.size ? Array.from(sF.fields.region) : []);
+      var dcr = dcRegionMap();
+      oRows = hv('fwd-ov', ddBase);
+      var mapped = [], unmapped = [];
+      oRows.forEach(function (r) { var rg = dcr[r[ddDim] || '']; if (rg) { if (!selReg.length || selReg.indexOf(rg) >= 0) mapped.push(r); } else if (!selReg.length) unmapped.push(r); });
+      oRows = mapped.concat(unmapped);
+      var locKids = function (rs, pre) { return topNodes(rs, function (r) { return r.loc || '(blank)'; }, pre + '|l', 1000); };
+      oNodes = byCount(groupBy(mapped, function (r) { return r[ddDim] || '(blank)'; })).map(function (e) {
+        var pre = 'ovdd|' + ddDim + '|' + e[0];
+        return { key: pre, label: e[0], rows: e[1], kids: function () { return locKids(e[1], pre); } };
+      });
+      if (unmapped.length) oNodes.push({ key: 'ovdd|' + ddDim + '|~nomap', label: 'Region not mapped', rows: unmapped, kids: function () {
+        return byCount(groupBy(unmapped, function (r) { return r[ddDim] || '(blank)'; })).map(function (e) { var pre = 'ovdd|' + ddDim + '|nm|' + e[0]; return { key: pre, label: e[0], rows: e[1], kids: function () { return locKids(e[1], pre); } }; });
+      } });
+      ovHead = ddDim === 'dest' ? 'Manifest destination (DC) / Current location' : 'Manifest origin (DC) / Current location';
+    } else {
+      oRows = hv('fwd-ov', mtScope(allMT, ovMT));
+      oNodes = byCount(groupBy(oRows, function (r) { return r.loc || '(blank)'; })).map(function (e) {
+        var pre = 'ov|' + e[0];
+        return { key: pre, label: e[0], rows: e[1], kids: function () {
+          return state.expBy === 'dest'
+            ? topNodes(e[1], function (r) { return r.dest || '(blank)'; }, pre + '|d', 10, null, function (rs, p) { return liabNodes(rs, p, false); })
+            : liabNodes(e[1], pre, true);
+        } };
+      });
+    }
+    var expSw = ddMode ? '' : '<div class="subbox"><span class="meta">Expand by:</span>' + [['liab', 'Liability then destination'], ['dest', 'Destination then liability']].map(function (o) {
       return '<button class="seg ' + (state.expBy === o[0] ? 'on' : '') + '" data-act="expby" data-val="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
-    out.push(section('Overall pendency', 'Top row is the whole selected region (all regions if none picked). Open a current location to see MM / LM / LH / Unable to identify liability (from the remark rules), then destinations. HOV = product value 2,000 and above.',
-      '<div class="tmetric">' + hovPill('fwd-ov') + '</div>' + mtPicker('fwd-ov') + expSw + treeTable('fwd-ov', oNodes, ageCols(t, oRows), ag, { pop: oRows }), 'fwd-ov', true));
+    var ddSw = ddMode ? '<span class="hovgap"></span><span class="ddsw">' + [['origin', 'Manifest origin'], ['dest', 'Manifest destination']].map(function (o) {
+      return '<button class="seg ' + (ddDim === o[0] ? 'on' : '') + '" data-act="dcdcdim" data-val="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</span>' : '';
+    out.push(section('Overall pendency', ddMode ? 'DC-DC manifests. Rows are the ' + (ddDim === 'dest' ? 'destination' : 'origin') + ' DCs, placed by that DC\'s own region (the region filter picks DCs of that region). Open a DC to see where its AWBs are now.' : 'Top row is the whole selected region (all regions if none picked). Open a current location to see MM / LM / LH / Unable to identify liability (from the remark rules), then destinations. HOV = product value 2,000 and above.',
+      mtHov('fwd-ov', ddSw) + expSw + treeTable('fwd-ov', oNodes, ageCols(t, oRows), ag, ddMode ? { pop: oRows, labelHead: ovHead } : { pop: oRows }), 'fwd-ov', true));
 
-    // 2. Top destinations, ageing-wise (destinations above 15K product value in the window)
+    // 2. Top destinations (hubs), ageing-wise: hubs above 15K product value, top 15 by AWBs, each opens to its current locations
     var dRows = hv('fwd-topdest', allMT);
     var dTot = {}; dRows.forEach(function (r) { var k = r.dest || '(blank)'; dTot[k] = (dTot[k] || 0) + r.value; });
-    var dNodes = byCount(groupBy(dRows, function (r) { return r.loc || '(blank)'; })).map(function (e) {
-      var inRows = e[1].filter(function (r) { return dTot[r.dest || '(blank)'] > 15000; }), outRows = e[1].filter(function (r) { return !(dTot[r.dest || '(blank)'] > 15000); });
-      return { key: 'td|' + e[0], label: e[0], rows: e[1], kids: function () {
-        var ks = topNodes(inRows, function (r) { return r.dest || '(blank)'; }, 'td|' + e[0] + '|d', 1000);
-        var other = new Set(outRows.map(function (r) { return r.dest || '(blank)'; }));
-        if (outRows.length) ks.push({ key: 'td|' + e[0] + '|~o', label: 'Other ' + other.size + ' destinations', rows: outRows, kids: null, last: true });
-        return ks.filter(function (k) { return k.key.indexOf('~other') < 0; });
-      } };
+    var hubEnt = byCount(groupBy(dRows, function (r) { return r.dest || '(blank)'; })).filter(function (e) { return dTot[e[0]] > 15000; }).slice(0, 15);
+    var hubSet = {}; hubEnt.forEach(function (e) { hubSet[e[0]] = 1; });
+    var dNodes = hubEnt.map(function (e) {
+      return { key: 'td|' + e[0], label: e[0], rows: e[1], kids: function () { return topNodes(e[1], function (r) { return r.loc || '(blank)'; }, 'td|' + e[0] + '|l', 1000); } };
     });
-    out.push(section('Top destinations — ageing-wise pendency', 'Destinations with more than ₹15,000 product value in the selected region and ageing. Open a current location to see its destinations; smaller ones are rolled into "Other".',
-      '<div class="tmetric">' + hovPill('fwd-topdest') + '</div>' + treeTable('fwd-topdest', dNodes, ageCols(t, dRows), ag, { pop: dRows }), 'fwd-topdest', true));
+    var dOther = dRows.filter(function (r) { return !hubSet[r.dest || '(blank)']; });
+    if (dOther.length) dNodes.push({ key: 'td|~o', label: 'Other ' + new Set(dOther.map(function (r) { return r.dest || '(blank)'; })).size + ' hubs', rows: dOther, kids: null, last: true });
+    out.push(section('Top destinations — ageing-wise pendency', 'Top 15 hubs (manifest destination) with more than ₹15,000 product value in the selected region and ageing. Open a hub to see its current locations; the rest are rolled into "Other".',
+      '<div class="tmetric">' + hovPill('fwd-topdest') + '</div>' + treeTable('fwd-topdest', dNodes, ageCols(t, dRows), ag, { labelHead: 'Manifest destination (hub) / Current location', pop: dRows }), 'fwd-topdest', true));
 
     // 3. To focus on: AWBs above 5,000 product value, POD Mapping > manifest destination
     var fRows = allMT.filter(function (r) { return r.value > 5000; });
@@ -2953,17 +3075,6 @@ nav.side.collapsed{flex:0 0 46px;padding:12px 4px;min-height:0}
     });
     out.push(section('To focus on — AWBs above ₹5,000', 'AWBs with product value above ₹5,000, by POD Mapping and manifest destination. Click a destination to see the AWBs.',
       treeTable('fwd-focus', fNodes, ageCols(t, fRows), ag, { labelHead: 'POD Mapping / Manifest destination', pop: fRows }), 'fwd-focus', true));
-
-    // 4. DC-DC pendency: current location > manifest origin / destination
-    var cRows = allMT.filter(function (r) { return r.mt === 'DC-DC'; });
-    var dim = state.dcdcDim === 'dest' ? 'dest' : 'origin';
-    var cNodes = byCount(groupBy(cRows, function (r) { return r.loc || '(blank)'; })).map(function (e) {
-      return { key: 'dd|' + dim + '|' + e[0], label: e[0], rows: e[1], kids: function () { return topNodes(e[1], function (r) { return r[dim] || '(blank)'; }, 'dd|' + dim + '|' + e[0] + '|k', 1000); } };
-    });
-    var dimSw = '<div class="subbox"><span class="meta">Break down by:</span>' + [['origin', 'Manifest origin'], ['dest', 'Manifest destination']].map(function (o) {
-      return '<button class="seg ' + (dim === o[0] ? 'on' : '') + '" data-act="dcdcdim" data-val="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
-    out.push(section('DC-DC pendency', 'DC-DC manifests only. Current locations follow the selected region; open one to see its manifest ' + (dim === 'dest' ? 'destinations' : 'origins') + '.',
-      dimSw + treeTable('fwd-dcdc', cNodes, ageCols(t, cRows), ag, { pop: cRows }), 'fwd-dcdc', true));
 
     // 5. Category level misses (parents collapse)
     var r1 = mtScope(all, '');
@@ -2990,7 +3101,7 @@ nav.side.collapsed{flex:0 0 46px;padding:12px 4px;min-height:0}
         { h: 'Product value ₹', num: true, money: true, v: function (x) { return x.value; }, f: function (x) { return inr(x.value); } }
       ], catRows, { select: false, limit: 400, treeParent: function (x) { return !!x.parent; }, treeGroup: function (x) { return x.g; }, sortForce: { i: 3, dir: -1 },
         rowAttrs: function (x) { return x.parent ? ' data-act="xtog" data-xk="' + esc(x.xk) + '" data-xd="1"' : ''; },
-        totalFilter: function (x) { return !!x.parent; } }), 'fwd-cat', true));
+        totalFilter: function (x) { return !!x.parent; } }), 'fwd-cat', false));
 
     // 6. MM HOV table (moved from MM Liability)
     var hAge = state.mmHovAge || 15;
@@ -3000,8 +3111,6 @@ nav.side.collapsed{flex:0 0 46px;padding:12px 4px;min-height:0}
     var agePick = '<div class="subbox"><span class="meta">Ageing:</span>' + [15, 20].map(function (n) {
       return '<label class="subopt"><input type="radio" name="mmhovage" data-act="mmhovage" data-val="' + n + '" ' + (hAge === n ? 'checked' : '') + ' /> 3–' + n + '</label>';
     }).join('') + '</div>';
-    out.push(section('HOV table — product value ' + num(C.hov2ValueThreshold) + ' and above, by Current location × ageing', 'DC-DC and DC-LM pendency together. Pick DCH2, DC-DC or overall, and the ageing window.',
-      mtPicker('mm-hov') + agePick + crossTable('mm-hov', hvRows, 'loc', hvCols, function (r) { return r.age === null ? '(blank)' : String(r.age); }, { mode: 'records', noHov: true, noSpike: true }), 'mm-hov', true));
     out.push(exportBtns([{ kind: 'fwd_filtered', label: 'Forward short pendency (filtered)', n: all.length }]));
     return out.join('');
   }
@@ -3307,6 +3416,29 @@ nav.side.collapsed{flex:0 0 46px;padding:12px 4px;min-height:0}
   }
   function pvMove(arr, from, to) { if (from < 0 || from >= arr.length) return; var it = arr.splice(from, 1)[0]; if (to > arr.length) to = arr.length; arr.splice(to < 0 ? 0 : to, 0, it); }
 
+  function pvScopeOpts() {
+    var pv = state.pivot, ids = Object.keys(state.tblReg || {});
+    return ids.map(function (id) {
+      return '<option ' + (pv.scope === 'tbl:' + id ? 'selected' : '') + ' value="tbl:' + esc(id) + '">' + esc(state.secTitles[id] || id) + '</option>';
+    }).join('') + '<option ' + (pv.scope.indexOf('tbl:') !== 0 ? 'selected' : '') + ' value="tab">Whole tab: ' + esc(TAB_TITLE[state.tab] || '') + '</option>';
+  }
+  var PV_SCOPE_ROWS = { 'fwd-topdest': ['Manifest_Destination'], 'fwd-focus': ['POD Mapping', 'Manifest_Destination'], 'lm-pod': ['POD_Zone', 'POD Mapping'], 'fwd-cat': ['Main Category'] };
+  function pvScopeDefaults(scope) {
+    var id = scope.indexOf('tbl:') === 0 ? scope.slice(4) : '', want = PV_SCOPE_ROWS[id] || ['Current_location'], pv = state.pivot;
+    var rows = want.filter(function (n) { return pvField(n); });
+    pv.rows = rows.length ? rows : ['Current_location'];
+    pv.cols = pvField('Ageing (days)') ? ['Ageing (days)'] : [];
+    pv.filters = []; pv.fsel = {}; pv.vals = [{ f: PV_ROW, agg: 'count' }];
+  }
+  function pvSrc() {
+    var pv = state.pivot, sc = pv.scope || '';
+    if (sc.indexOf('tbl:') === 0) {
+      var id = sc.slice(4);
+      if (state.tblReg[id]) return { filtered: state.tblReg[id], title: state.secTitles[id] || id };
+      pv.scope = 'tab';
+    }
+    return { filtered: computeView(state.tab).filtered, title: 'Whole tab: ' + (TAB_TITLE[state.tab] || '') };
+  }
   function fieldsPanel() {
     if (!state.showFields) return '';
     var pv = state.pivot, all = pivotFields();
@@ -3340,10 +3472,8 @@ nav.side.collapsed{flex:0 0 46px;padding:12px 4px;min-height:0}
     };
     return '<aside class="pvpanel">' +
       '<div class="pvhead"><h2>PivotTable Fields</h2><button class="pvx" data-act="fields" title="Close">&times;</button></div>' +
-      '<label class="pvlbl">Table</label>' +
-      '<select class="pvsel" data-act="pvscope">' + TABS.map(function (tb) {
-        return '<option ' + (pv.scope === tb ? 'selected' : '') + ' value="' + tb + '">' + TAB_TITLE[tb] + '</option>';
-      }).join('') + '</select>' +
+      '<label class="pvlbl">Table (the pivot uses the AWBs behind this table)</label>' +
+      '<select class="pvsel pvscopesel" data-act="pvscope">' + pvScopeOpts() + '</select>' +
       '<label class="pvlbl">Drag fields into the areas below, or tick to add as a row:</label>' +
       '<input class="pvsearch" data-act="pvsearch" placeholder="Search fields" value="' + esc(pv.search || '') + '" />' +
       '<div class="pvfields">' + listed.map(function (f) {
@@ -3358,7 +3488,9 @@ nav.side.collapsed{flex:0 0 46px;padding:12px 4px;min-height:0}
     var pv = state.pivot;
     if (!activeDs()) return '';
     if (!pv.vals || !pv.vals.length) pv.vals = [{ f: PV_ROW, agg: 'count' }];
-    var src = computeView(pv.scope || state.tab);
+    var ids0 = Object.keys(state.tblReg || {});
+    if ((pv.scope || '').indexOf('tbl:') !== 0 && !pv.userScope && ids0.length) { pv.scope = 'tbl:' + ids0[0]; pvScopeDefaults(pv.scope); }
+    var src = pvSrc();
     var rows = src.filtered;
     (pv.filters || []).forEach(function (fn) {
       var sel = pv.fsel[fn];
@@ -3431,12 +3563,12 @@ nav.side.collapsed{flex:0 0 46px;padding:12px 4px;min-height:0}
         }
         return '<div class="chipwrap"><button class="chip ' + (sel.length ? 'on' : '') + '" data-act="pvfopen" data-name="' + esc(fn) + '">' + esc(fn) + (sel.length ? ' · ' + sel.length + ' selected' : ' · All') + ' ▾</button>' + panel + '</div>';
       }).join('') + '</div>' : '';
-    return '<section class="card"><div class="ch"><h2>' + vals.map(pvValLabel).join(', ') + ' · ' + rowFs.map(function (f) { return f.name; }).join(' × ') +
+    return '<div class="pvdock"><section class="card"><div class="ch"><h2>' + vals.map(pvValLabel).join(', ') + ' · ' + rowFs.map(function (f) { return f.name; }).join(' × ') +
       (colFs.length ? ' × ' + colFs.map(function (f) { return f.name; }).join(' × ') : '') + '</h2></div>' +
-      '<div class="meta">Pivoting ' + num(rows.length) + ' AWBs from ' + TAB_TITLE[pv.scope || state.tab] +
+      '<div class="meta">Pivoting ' + num(rows.length) + ' AWBs from ' + esc(src.title) +
       (capped ? ' · first ' + Math.max(1, Math.floor(60 / nv)) + ' of ' + num(colKeys.length) + ' column values' : '') +
       '. Use Copy table to paste into Excel.</div>' + fbar +
-      tbl('pivot', cdefs, data, { limit: 500, select: false, sortForce: { i: rowFs.length, dir: -1 } }) + '</section>';
+      tbl('pivot', cdefs, data, { limit: 500, select: false, sortForce: { i: rowFs.length, dir: -1 } }) + '</section></div>';
   }
 
   // ================================================================== day store
@@ -4136,6 +4268,12 @@ nav.side.collapsed{flex:0 0 46px;padding:12px 4px;min-height:0}
     }).catch(function (e) { state.busy = ''; state.error = 'Could not load the latest base: ' + e.message; renderAll(); });
   }
 
+  function updateSticky() {
+    var f = document.querySelector('#filters'), dk = document.querySelector('.pvdock'), r = document.documentElement.style;
+    r.setProperty('--filth', (f ? f.offsetHeight : 0) + 'px'); r.setProperty('--dockh', (dk ? dk.offsetHeight : 0) + 'px');
+  }
+  try { if (window.ResizeObserver) { var stObs = new ResizeObserver(function () { updateSticky(); }); document.addEventListener('DOMContentLoaded', function () { var f = document.querySelector('#filters'); if (f) stObs.observe(f); var b = document.querySelector('#body'); if (b) stObs.observe(b); }); } } catch (e) {}
+  window.addEventListener('resize', function () { updateSticky(); });
   function renderBody() {
     var body = $('#body');
     if (state.tab === 'trend') {
@@ -4152,10 +4290,12 @@ nav.side.collapsed{flex:0 0 46px;padding:12px 4px;min-height:0}
       body.innerHTML = empty;
       return;
     }
-    var t = state.tab, view = computeView(t); state.view = view; secIdx = 0;
+    var t = state.tab, view = computeView(t); state.view = view; secIdx = 0; state.tblReg = {}; state.secTitles = {};
     var html = t === 'fwd' ? renderFwd(view) : t === 'lmmm' ? renderLMMM() : t === 'mm' ? renderMM(view) : t === 'lh' ? renderLH(view) : renderLM(view);
     var isLiab = t === 'mm' || t === 'lh' || t === 'lm';
     body.innerHTML = (state.showFields ? renderPivot() : '') + (isLiab ? subTabs() : '') + html;
+    var pvs = document.querySelector('.pvscopesel'); if (pvs) pvs.innerHTML = pvScopeOpts();
+    updateSticky();
   }
   function renderAll() {
     try { var pp = state.pivot; localStorage.setItem('dclm-pivot', JSON.stringify({ scope: pp.scope, rows: pp.rows, cols: pp.cols, filters: pp.filters, vals: pp.vals })); } catch (e) {}
@@ -4317,7 +4457,7 @@ nav.side.collapsed{flex:0 0 46px;padding:12px 4px;min-height:0}
         if (act === 'pvfnone') delete state.pivot.fsel[pfn];
         else {
           var pq = (state.pvQ || '').toLowerCase(), pcur = state.pivot.fsel[pfn] || [], pset = {};
-          computeView(state.pivot.scope || state.tab).filtered.forEach(function (r) { var x = pvVal(pfld, r); if (!pq || x.toLowerCase().indexOf(pq) >= 0) pset[x] = 1; });
+          pvSrc().filtered.forEach(function (r) { var x = pvVal(pfld, r); if (!pq || x.toLowerCase().indexOf(pq) >= 0) pset[x] = 1; });
           Object.keys(pset).slice(0, 300).forEach(function (x) { if (pcur.indexOf(x) < 0) pcur.push(x); });
           state.pivot.fsel[pfn] = pcur;
         }
@@ -4421,7 +4561,7 @@ nav.side.collapsed{flex:0 0 46px;padding:12px 4px;min-height:0}
         if (!state.fwdLoc.size) state.fwdLoc = null;
         renderBody();
       }
-      else if (act === 'pvscope') { state.pivot.scope = el.value; renderAll(); }
+      else if (act === 'pvscope') { state.pivot.scope = el.value; state.pivot.userScope = true; pvScopeDefaults(el.value); state.pvOpen = null; renderAll(); }
       else if (act === 'pvagg') { state.pivot.vals[+el.dataset.idx].agg = el.value; renderAll(); }
       else if (act === 'pvvf') { var pvv = state.pivot.vals[+el.dataset.idx]; pvv.f = el.value; if (pvv.agg !== 'count' && pvv.agg !== 'distinct' && el.value === PV_ROW) pvv.agg = 'count'; renderAll(); }
       else if (act === 'pvftoggle') {
