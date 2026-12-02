@@ -574,6 +574,65 @@ nav.side .railhead{margin-top:10px}
 .frow label.myview{flex-direction:row;align-items:center}
 .myview{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--green);background:var(--card);border-radius:999px;padding:3px 6px 3px 12px;font-weight:600;color:var(--deep)}
 .myview select{border:0;background:transparent;font-weight:700;color:var(--deep);font-size:13px;padding:4px 6px}
+/* v16 */
+.ttools.inhead{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ttools.inhead .meta{margin-right:6px}
+section.card .ch{align-items:center;flex-wrap:wrap}
+section.card .ch h2{flex:0 1 auto;margin-right:12px}
+
+
+
+
+
+
+
+
+
+.flabel{font-size:11px;letter-spacing:.09em;color:var(--muted);font-weight:700;align-self:center}
+
+.showing{margin-left:auto;align-self:center}
+nav.side.collapsed{flex:0 0 46px;padding:12px 4px;min-height:0}
+.navtog{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 8px;font-size:12px;color:var(--deep);cursor:pointer}
+.treebtn{cursor:pointer}
+.liabrow td{background:#F4F8F4}
+.subbox .seg{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 13px;border-radius:999px;font-weight:600;cursor:pointer;font-size:12px;font-family:inherit}
+.subbox .seg.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+/* v18 filter bar polish */
+.filterbar .frow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 14px}
+.filterbar .frow>*{margin:0}
+.filterbar .flabel{font-size:11px;font-weight:700;letter-spacing:.09em;color:var(--muted);height:38px;display:inline-flex;align-items:center}
+.filterbar .frow>label:not(.myview):not(.fopt){display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:4px;font-size:11px;font-weight:600;line-height:14px;color:var(--muted)}
+.filterbar .frow input:not([type=checkbox]),.filterbar .frow select{box-sizing:border-box;height:38px;font-size:13px;font-weight:500;line-height:20px;padding:0 11px;font-family:inherit;border-radius:9px}
+.filterbar .frow select{padding-right:8px}
+.filterbar .frow input[type=number]{width:90px}
+.filterbar .frow label.myview{box-sizing:border-box;height:38px;flex-direction:row;align-items:center;gap:8px;padding:0 6px 0 14px;font-size:11px;line-height:14px}
+.filterbar .frow label.myview select{height:30px;border:0;font-size:13px;font-weight:700;padding:0 6px;background:transparent}
+.filterbar .frow .chipwrap{display:flex;align-items:flex-end}
+.filterbar .frow .chip,.filterbar .frow>.btn{box-sizing:border-box;height:38px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;font-size:13px;font-weight:600;line-height:1;border-radius:9px;white-space:nowrap}
+.filterbar .frow>.btn.ghost{border:1px solid var(--line)}
+.filterbar .frow .showing{align-self:flex-end;height:38px;display:inline-flex;align-items:center;font-size:13px;margin-left:auto;gap:4px}
+.filterbar .frow label.grow{flex:1 1 300px;min-width:300px}
+.filterbar .frow.chips{align-items:flex-start}
+.filterbar .frow.chips .chip{height:34px;font-size:12.5px}
+/* v19 pivot */
+.pvarea.over{outline:2px dashed var(--green);background:#E8F5EF}
+.pvarea.pvwide{grid-column:1 / -1}
+.pvchip[draggable=true]{cursor:grab}
+.pvpanel .pvareas{grid-template-columns:minmax(0,1fr)}
+.pvpanel .pvarea{min-height:56px}
+.pvmini.pvmf{max-width:none}
+.pvpanel{width:340px}
+.pvgrip{color:var(--muted);font-size:10px;letter-spacing:-2px;cursor:grab;flex:0 0 auto}
+.pvtxt{text-align:left;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.pvf[draggable=true]{cursor:grab}
+.pvvchip{flex-wrap:wrap}
+.pvmini{border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font-size:10.5px;padding:3px 4px;font-family:inherit;min-width:0}
+.pvmini.pvmf{flex:1;max-width:150px}
+.pvfbar{align-items:center;gap:10px}
+.pvfbar .chipwrap{position:relative}
+.pvfbar .fopt{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 6px;border-radius:5px;color:var(--ink)}
+.pvfbar .fopt em{margin-left:auto;font-style:normal;color:var(--muted)}
+.pvfbar .fopt:hover{background:var(--heat1)}
 </style>
 </head>
 <body>
@@ -903,6 +962,7 @@ nav.side .railhead{margin-top:10px}
       mm:   { label: 'MM Liability',        manifestType: 'DCH2',  ageMin: 3, ageMax: 15 },
       lh:   { label: 'LH Liability',        manifestType: 'DCH2',  ageMin: 3, ageMax: 30 },
       lm:   { label: 'LM Liability',        manifestType: 'DCH2',  ageMin: 3, ageMax: 15 },
+      lmmm: { label: 'LM MM views',         manifestType: 'DCH2',  ageMin: 3, ageMax: 15 },
       pend: { label: 'Pendency',            manifestType: 'ALL',   ageMin: 3, ageMax: 15 },
       hov:  { label: 'HOV',                 manifestType: 'DCH2',  ageMin: 3, ageMax: 15 },
       top:  { label: 'Top 10',              manifestType: 'DCH2',  ageMin: 3, ageMax: 15 },
@@ -1239,7 +1299,7 @@ nav.side .railhead{margin-top:10px}
       case 'dcdc': return pop;
       case 'overall': return pop;
       case 'fwd': return pop;
-      case 'pend': case 'hov': case 'top': return pop;
+      case 'pend': case 'hov': case 'top': case 'lmmm': return pop;
     }
     return [];
   }
@@ -1253,7 +1313,7 @@ nav.side .railhead{margin-top:10px}
       case 'lm': return pop.filter(function (r) { return r.lmCls === 'REVIEW' || (r.lmCls === 'LM_LIABILITY' && r.mmCls === 'REVIEW'); });
       case 'dcdc': return pop.filter(function (r) { return !r.origin || !r.dest || !r.valueOk; });
       case 'overall': return pop.filter(function (r) { return !r.loc; });
-      case 'fwd': case 'pend': case 'hov': case 'top': return pop.filter(function (r) { return !r.loc; });
+      case 'fwd': case 'lmmm': case 'pend': case 'hov': case 'top': return pop.filter(function (r) { return !r.loc; });
     }
     return [];
   }
@@ -1950,15 +2010,15 @@ nav.side .railhead{margin-top:10px}
 (function () {
   'use strict';
   var V = window.VIS, C = V.CONFIG;
-  var TABS = ['fwd', 'lh', 'mm', 'lm'];
-  var TAB_SHORT = { pend: 'PEND', hov: 'HOV', top: 'TOP', fwd: 'FWD', mm: 'MM', lh: 'LH', lm: 'LM', liab: 'LIAB', trend: 'TREND' };
-  var TAB_TITLE = { fwd: 'Forward Pendency', mm: 'MM Liability', lh: 'Lane level (LH liability)', lm: 'LM Liability', liab: 'Liability', trend: 'Forward short trends' };
+  var TABS = ['fwd', 'lmmm', 'lh'];
+  var TAB_SHORT = { lmmm: 'LMMM', pend: 'PEND', hov: 'HOV', top: 'TOP', fwd: 'FWD', mm: 'MM', lh: 'LH', lm: 'LM', liab: 'LIAB', trend: 'TREND' };
+  var TAB_TITLE = { fwd: 'Forward Pendency', lmmm: 'LM MM views', mm: 'MM Liability', lh: 'Lane level (LH liability)', lm: 'LM Liability', liab: 'Liability', trend: 'Forward short trends' };
   var TAB_FIELDS = {
     fwd: ['loc', 'region', 'dest', 'lane', 'pod', 'podZone', 'origin', 'seller', 'mainCat', 'mmColl', 'lmColl', 'hov2', 'mcode'],
     pend: ['loc', 'region', 'dest', 'lane', 'pod', 'podZone', 'origin', 'seller', 'mainCat', 'mmColl', 'lmColl', 'hov2', 'mcode'],
     hov: ['loc', 'region', 'dest', 'lane', 'pod', 'podZone', 'origin', 'seller', 'mainCat', 'mmColl', 'lmColl', 'hov2', 'mcode'],
     top: ['loc', 'region', 'dest', 'lane', 'pod', 'podZone', 'origin', 'seller', 'mainCat', 'mmColl', 'lmColl', 'hov2', 'mcode'],
-    mm: ['loc', 'region', 'dest', 'lane', 'mcode', 'wrongDest', 'landroval', 'mmColl', 'lmColl', 'seller', 'hov2', 'actionUser'],
+    lmmm: ['loc', 'region', 'dest', 'lane', 'pod', 'podZone', 'mcode', 'wrongDest', 'landroval', 'mmColl', 'lmColl', 'seller', 'hov2', 'actionUser'],
     lh: ['loc', 'region', 'dest', 'lane', 'tert', 'bag', 'category', 'mmColl', 'lmColl', 'pod', 'podZone'],
     lm: ['loc', 'region', 'dest', 'lane', 'pod', 'podZone', 'seller', 'mmColl', 'lmColl', 'landroval', 'hov2', 'mcode'],
   };
@@ -1990,8 +2050,8 @@ nav.side .railhead{margin-top:10px}
     tab: 'fwd', ds: null, records: [], expiredAt: null, lastUploadAt: null,
     remarks: new Map(), snaps: [], navMini: false, sort: {}, colW: {}, openFilter: null, filterSearch: '',
     mmSub: {}, mmBk: {}, podSel: {}, prodDim: 'pcat', missDim: 'loc', openSec: {}, tblMT: {}, tblMetric: {}, showFields: false, podOpen: {}, catOpen: {}, podPick: null,
-    pivot: { scope: 'fwd', rows: ['Current_location'], cols: ['Ageing band (20+)'], filters: [], vals: ['awb'], fsel: {}, search: '' },
-    fwdRegion: '', fwdLoc: null, myRegion: (function () { try { return localStorage.getItem('dclm-myregion') || ''; } catch (e) { return ''; } })(), backend: '', backendErr: '', showBackend: false, storageWarning: '', busy: '', error: '', notice: '', popup: null, view: null,
+    pivot: { scope: 'fwd', rows: ['Current_location'], cols: ['Ageing band (20+)'], filters: [], vals: [{ f: 'AWB (each row)', agg: 'count' }], fsel: {}, search: '' },
+    navCollapsed: (function () { try { return localStorage.getItem('dclm-navcol') === '1'; } catch (e) { return false; } })(), filtersOpen: (function () { try { return localStorage.getItem('dclm-fopen') === '1'; } catch (e) { return false; } })(), fwdRegion: '', fwdLoc: null, myRegion: (function () { try { return localStorage.getItem('dclm-myregion') || ''; } catch (e) { return ''; } })(), backend: '', backendErr: '', showBackend: false, storageWarning: '', busy: '', error: '', notice: '', popup: null, view: null,
     tabs: {},
     me: null, pending: null, sync: null, clientId: '',
     tr: { loaded: false, loading: '', err: '', days: [], snaps: [], main: [], closure: [], hubByDay: {}, hubLoading: false,
@@ -1999,15 +2059,25 @@ nav.side .railhead{margin-top:10px}
           cfg: { 'tr-dc': { lo: 3, hi: 20 }, 'tr-pod': { lo: 3, hi: 20, mt: 'D' }, 'tr-hub': { lo: 3, hi: 20, mt: 'D' },
                  'tr-client': { lo: 3, hi: 20, mt: '' }, 'tr-seller': { lo: 3, hi: 20, mt: '' }, 'tr-hov': { lo: 3, hi: 20, mt: '' }, 'tr-clo': { showAge: false, hideSmall: true, pair: '' } } }
   };
-  try { var sp = JSON.parse(localStorage.getItem('dclm-pivot') || 'null'); if (sp && sp.rows) { state.pivot.scope = (sp.scope && TABS.indexOf(sp.scope) >= 0) ? sp.scope : 'fwd'; state.pivot.rows = sp.rows; state.pivot.cols = sp.cols || []; state.pivot.filters = sp.filters || []; state.pivot.vals = sp.vals || ['awb']; } } catch (e) {}
+  try { var sp = JSON.parse(localStorage.getItem('dclm-pivot') || 'null'); if (sp && sp.rows) { state.pivot.scope = (sp.scope && TABS.indexOf(sp.scope) >= 0) ? sp.scope : 'fwd'; state.pivot.rows = sp.rows; state.pivot.cols = sp.cols || []; state.pivot.filters = sp.filters || []; state.pivot.vals = (sp.vals || []).filter(function (v) { return v && typeof v === 'object' && v.f && v.agg; }); if (!state.pivot.vals.length) state.pivot.vals = [{ f: 'AWB (each row)', agg: 'count' }]; } } catch (e) {}
   TABS.forEach(function (t) {
     state.tabs[t] = { manifestType: C.tabs[t].manifestType, ageMin: C.tabs[t].ageMin, ageMax: C.tabs[t].ageMax, search: '', fields: {}, valueMin: null, valueMax: null };
   });
+  // LM and MM share one filter state on the merged tab.
+  state.tabs.mm = state.tabs.lm = state.tabs.lmmm;
+  state.tblMT['fwd-ov'] = 'DCH2'; state.xOpen = {}; state.tblHov = {}; state.expBy = 'liab'; state.dcdcDim = 'origin'; state.anaOff = {}; state.anaAge = false;
   // LH reports only the top-ranked confirmed lanes; both labels show by default.
 
   // ---------- helpers ----------
   function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function inr(n) { return '₹' + Math.round(n || 0).toLocaleString('en-IN'); }
+  function inr(n) {
+    n = Math.round(n || 0); var neg = n < 0, a = Math.abs(n), out;
+    function f(x) { var r = Math.round(x * 10) / 10; return r >= 10 ? String(Math.round(x)) : r.toFixed(1).replace(/\.0$/, '.0'); }
+    if (a < 1000) out = String(a);
+    else if (a < 100000) { var k = a / 1000; out = (Math.round(k * 10) / 10 >= 100 ? '1.0L' : f(k) + 'K'); }
+    else { out = f(a / 100000) + 'L'; }
+    return (neg ? '-' : '') + '₹' + out;
+  }
   function num(n) { return Math.round(n || 0).toLocaleString('en-IN'); }
   function na(v) { return V.isMissing(v) || String(v).trim() === '0' ? 'NA' : String(v).trim(); }
   function dt(ms) { return ms ? new Date(ms).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) + ' IST' : '—'; }
@@ -2181,12 +2251,13 @@ nav.side .railhead{margin-top:10px}
 
   function renderNav() {
     var nav = $('#nav'); nav.classList.remove('mini');
-    var groups = [['Views', ['fwd', 'lh']], ['Liability', ['mm', 'lm']], ['Trends', ['trend']]];
-    nav.innerHTML = groups.map(function (g) {
+    var groups = [['Views', ['fwd', 'lmmm', 'lh']], ['Trends', ['trend']]];
+    var ncol = !!state.navCollapsed; nav.classList.toggle('collapsed', ncol); document.body.classList.toggle('navcol', ncol);
+    nav.innerHTML = '<button class="navtog" data-act="navcoll" title="' + (ncol ? 'Show menu' : 'Hide menu') + '">' + (ncol ? '&raquo;' : '&laquo; Hide menu') + '</button>' + (ncol ? '' : groups.map(function (g) {
       return '<div class="railhead">' + g[0] + '</div>' + g[1].map(function (t) {
         return '<button class="tab ' + (state.tab === t ? 'on' : '') + '" data-act="tab" data-tab="' + t + '">' + esc(TAB_TITLE[t]) + '</button>';
       }).join('');
-    }).join('');
+    }).join(''));
   }
   function subTabs() { return ''; }
 
@@ -2200,7 +2271,7 @@ nav.side .railhead{margin-top:10px}
     }
     if (!activeDs()) { $('#filters').innerHTML = ''; return; }
     var view = computeView(t);
-    var chips = TAB_FIELDS[t].map(function (f) {
+    function chipHtml(f) {
       var sel = s.fields[f] ? s.fields[f].size : 0, panel = '';
       if (state.openFilter === f) {
         var q = state.filterSearch.toLowerCase();
@@ -2213,20 +2284,23 @@ nav.side .railhead{margin-top:10px}
           }).join('') + '</div>' + (opts.length > 300 ? '<div class="fmore">Showing 300 of ' + num(opts.length) + ' — type to narrow.</div>' : '') + '</div>';
       }
       return '<div class="chipwrap"><button class="chip ' + (sel ? 'on' : '') + '" data-act="fopen" data-field="' + f + '">' + esc(keyLabel(f)) + (sel ? ' · ' + sel : '') + ' ▾</button>' + panel + '</div>';
-    }).join('');
+    }
     var regs = Array.from(new Set(state.records.map(function (r) { return r.region || '(blank)'; }))).sort();
     var myv = '<label class="myview">Your view <select data-act="myregion"><option value="">All regions (all DCs)</option>' + regs.map(function (g) { return '<option value="' + esc(g) + '"' + (state.myRegion === g ? ' selected' : '') + '>' + esc(g) + ' (all DCs)</option>'; }).join('') + '</select></label>';
-    $('#filters').innerHTML = '<div class="filterbar"><div class="frow">' + myv +
+    var nActive = 0; TAB_FIELDS[t].forEach(function (f) { if (s.fields[f] && s.fields[f].size) nActive++; });
+    var others = TAB_FIELDS[t].filter(function (f) { return f !== 'loc' && f !== 'region'; });
+    var open = !!state.filtersOpen;
+    $('#filters').innerHTML = '<div class="filterbar"><div class="frow"><span class="flabel">FILTERS</span>' + myv +
       ('<label>Manifest_Type <select data-act="mt">' + ['DCH2', 'DC-DC', 'ALL'].map(function (m) { return '<option ' + (s.manifestType === m ? 'selected' : '') + ' value="' + m + '">' + m + '</option>'; }).join('') + '</select></label>') +
       '<label>Ageing from <input type="number" min="0" data-act="age" data-k="ageMin" placeholder="all" value="' + (s.ageMin === null ? '' : s.ageMin) + '" /></label>' +
       '<label>to <input type="number" min="0" data-act="age" data-k="ageMax" placeholder="all" value="' + (s.ageMax === null ? '' : s.ageMax) + '" /></label>' +
-
-      '<label class="grow">Search AWB / manifest / lane / destination / location <input type="search" data-act="search" value="' + esc(s.search) + '" placeholder="Type to search…" /></label>' +
-
-
-      '<button class="btn ghost" data-act="clearall">Clear all</button>' +
+      (TAB_FIELDS[t].indexOf('loc') >= 0 ? chipHtml('loc') : '') + (TAB_FIELDS[t].indexOf('region') >= 0 ? chipHtml('region') : '') +
+      '<label class="grow">Search <input type="search" data-act="search" value="' + esc(s.search) + '" placeholder="AWB / manifest / lane / destination / location" /></label>' +
+      '<button class="chip ' + (open ? 'on' : '') + '" data-act="ftog">More filters (' + others.length + ')' + (nActive ? ' · ' + nActive + ' active' : '') + ' ' + (open ? '▴' : '▾') + '</button>' +
+      '<button class="btn ghost" data-act="clearall">Reset</button>' +
+      '<span class="meta showing">Showing <b>' + num(view.filtered.length) + '</b> AWBs</span>' +
       '<button class="btn" data-act="basecsv" title="Every base column for the rows the filters above select">Download pendency base · ' + num(view.filtered.length) + '</button></div>' +
-      '<div class="frow chips">' + chips + '</div></div>';
+      (open ? '<div class="frow chips">' + others.map(chipHtml).join('') + '</div>' : '') + '</div>';
   }
 
   // ---------- tables ----------
@@ -2263,7 +2337,12 @@ nav.side .railhead{margin-top:10px}
         else { var g = opts.treeGroup(r); if (!kids.has(g)) kids.set(g, []); kids.get(g).push(r); }
       });
       sorted = [];
-      parents.sort(cmp).forEach(function (p) { sorted.push(p); (kids.get(opts.treeGroup(p)) || []).sort(cmp).forEach(function (k) { sorted.push(k); }); });
+      var cmpT = opts.last ? function (a, b) { var la = opts.last(a), lb = opts.last(b); if (la !== lb) return la ? 1 : -1; return cmp(a, b); } : cmp;
+      var emit = function (p) {
+        sorted.push(p);
+        (kids.get(opts.treeKey ? opts.treeKey(p) : opts.treeGroup(p)) || []).sort(cmpT).forEach(function (k) { if (opts.treeKey) emit(k); else sorted.push(k); });
+      };
+      parents.sort(cmpT).forEach(emit);
     } else if (c && c.v) sorted.sort(cmp);
     TCACHE[id] = sorted; TOPTS[id] = { pop: opts.pop || data, dim: opts.dim, mode: opts.mode || 'records', select: !!opts.select, cols: cols };
     var lim = opts.limit || 300, widths = state.colW[id] || {};
@@ -2293,7 +2372,6 @@ nav.side .railhead{margin-top:10px}
     var tools = '<div class="ttools"><span class="meta">' + (sorted.length > lim ? 'First ' + num(lim) + ' of ' + num(sorted.length) : '') + '</span>' +
       (opts.noCsv ? '' : '<button class="btn small" data-act="tcsv" data-table="' + id + '">Download CSV</button>') +
       '<button class="btn small" data-act="tcopy" data-table="' + id + '">Copy table</button>' +
-      '<button class="btn small ghost" data-act="wfit" data-table="' + id + '">Fit columns</button>' +
       '<button class="btn small ghost" data-act="wreset" data-table="' + id + '">Reset widths</button></div>';
     return tools + '<div class="tablewrap"><table class="grid"><thead><tr>' + head + '</tr></thead><tbody>' + tot + body + '</tbody></table></div>';
   }
@@ -2317,8 +2395,8 @@ nav.side .railhead{margin-top:10px}
     // Each table carries its own AWB / product-value selector under its heading.
     var money = (state.tblMetric[id] || 'awb') === 'value';
     var pend = money
-      ? { h: opts.pendLabel ? opts.pendLabel.replace(/\(AWB\)/, '₹') : 'Product value ₹', num: true, pend: true, money: true, v: function (o) { return o.value; }, f: function (o) { return inr(o.value); } }
-      : { h: opts.pendLabel || 'Pendency (AWB)', num: true, pend: true, v: function (o) { return o.n; }, f: function (o) { return num(o.n); } };
+      ? { h: opts.pendLabel ? opts.pendLabel.replace(/\(AWB\)/, '₹') : 'Grand total ₹', num: true, pend: true, money: true, v: function (o) { return o.value; }, f: function (o) { return inr(o.value); } }
+      : { h: opts.pendLabel || 'Grand total', num: true, pend: true, v: function (o) { return o.n; }, f: function (o) { return num(o.n); } };
     var hov = { h: 'HOV', num: true, v: function (o) { return o.hov; }, f: function (o) { return num(o.hov); } };
     var cell = function (o, k) { return (money ? o.cv[k] : o.cc[k]) || 0; };
     // Conditional formatting is scaled inside each row, so every DC reads against its own worst day.
@@ -2526,6 +2604,61 @@ nav.side .railhead{margin-top:10px}
       { h: 'Product value ₹', num: true, money: true, v: function (r) { return r.value; }, f: function (r) { return inr(r.value); } }
     ];
   }
+  function fmtDay(v) {
+    var d = null, p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    if (typeof v === 'number' && v > 30000 && v < 80000) d = new Date(Math.round((v - 25569) * 86400) * 1000);
+    else if (typeof v === 'string' && v.trim()) {
+      var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v.trim()), m2 = /^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})/.exec(v.trim());
+      if (m) d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+      else if (m2) { var yy = +m2[3]; if (yy < 100) yy += 2000; d = new Date(Date.UTC(yy, +m2[2] - 1, +m2[1])); }
+    }
+    if (!d || isNaN(d.getTime())) return v === undefined || v === null ? '' : String(v);
+    return p2(d.getUTCDate()) + '-' + p2(d.getUTCMonth() + 1) + '-' + d.getUTCFullYear();
+  }
+  function rawCol(h, names, fallback, isDate) {
+    var ds = activeDs(), idx = -1;
+    if (ds && ds.headers) { var want = names.map(function (n) { return String(n).toLowerCase().trim(); }); ds.headers.forEach(function (x, i) { if (idx < 0 && want.indexOf(String(x).toLowerCase().trim()) >= 0) idx = i; }); }
+    return { h: h, v: function (r) {
+      var v = (idx >= 0 && r.raw && r.raw[idx] !== undefined && r.raw[idx] !== null) ? r.raw[idx] : (fallback ? fallback(r) : '');
+      return isDate ? fmtDay(v) : v;
+    } };
+  }
+  function presetCols(kind) {
+    var money = { h: 'Product value ₹', num: true, money: true, v: function (r) { return r.value; }, f: function (r) { return Math.round(r.value || 0).toLocaleString('en-IN'); } };
+    var c = {
+      awb: { h: 'Awb_number', v: function (r) { return r.awb; } },
+      dest: { h: 'Manifest_Destination', v: function (r) { return r.dest; } },
+      seller: { h: 'seller_name', v: function (r) { return r.seller; } },
+      client: rawCol('Client', ['Client'], function (r) { return r.client; }),
+      hov2: { h: 'HOV2', v: function (r) { return r.hov2 ? 'HOV' : 'NON'; } },
+      mmb: { h: 'MM collated bucket', v: function (r) { return r.mmColl; } },
+      lmb: { h: 'LM collated bucket', v: function (r) { return r.lmColl; } },
+      awbm: { h: 'awbs_in_manifest', v: function (r) { return na(r.shipInManifest); } },
+      pend: rawCol('Pendency Count', ['Pendency Count']),
+      loc: { h: 'Current_location', v: function (r) { return r.loc; } },
+      pay: rawCol('payment_mode', ['payment_mode']),
+      age: { h: 'Ageing_from_Bag_Rec', num: true, noTotal: true, v: function (r) { return r.age === null ? -1 : r.age; } },
+      pname: { h: 'product_names', v: function (r) { return r.pname || 'NA'; } },
+      pcat: { h: 'product_categories', v: function (r) { return r.pcat || 'NA'; } },
+      main: { h: 'Main Category', v: function (r) { return r.mainCat || ''; } },
+      liq: { h: 'Liquid', v: function (r) { return r.liquid || ''; } },
+      au: { h: 'action_user', v: function (r) { return r.actionUser || ''; } },
+      pz: { h: 'POD_Zone', v: function (r) { return r.podZone; } },
+      pod: { h: 'POD Mapping', v: function (r) { return r.pod; } },
+      bag: { h: 'Connecting Bagging', v: function (r) { return r.bag || 'NA'; } },
+      lane: { h: 'Lane Code', v: function (r) { return r.lane || 'NA'; } },
+      tert: { h: 'Tertiary Lane', v: function (r) { return r.tert || 'NA'; } },
+      veh: rawCol('vehicle_number', ['vehicle_number']),
+      mmt: rawCol('mm_in_transit_time', ['mm_in_transit_time'], null, true),
+      mmr: rawCol('mm_received_time', ['mm_received_time'], null, true),
+      mfr: rawCol('manifest_received_time', ['manifest_received_time'], null, true)
+    };
+    var order = kind === 'lh'
+      ? ['awb', 'bag', 'lane', 'tert', 'dest', 'seller', 'client', 'hov2', 'money', 'mmb', 'lmb', 'awbm', 'pend', 'loc', 'veh', 'mmt', 'mmr', 'mfr', 'pay', 'age', 'pname', 'pcat', 'main', 'liq', 'au', 'pz', 'pod']
+      : ['awb', 'dest', 'seller', 'client', 'hov2', 'money', 'mmb', 'lmb', 'awbm', 'pend', 'loc', 'pay', 'age', 'pname', 'pcat', 'main', 'liq', 'au', 'pz', 'pod'];
+    c.money = money;
+    return order.map(function (k) { return c[k]; });
+  }
   function renderPopup() {
     var p = state.popup; if (!p) return closePopup();
     var rows = popupRows(), m = $('#modal');
@@ -2555,7 +2688,7 @@ nav.side .railhead{margin-top:10px}
         return { age: a, n: rs.length, v: rs.reduce(function (s, r) { return s + r.value; }, 0), h: rs.filter(function (r) { return r.hov; }).length };
       });
       body = '<section class="card"><h3>Ageing split for this seller</h3>' + tbl('pop-age', [
-        { h: 'Ageing (days)', v: function (x) { return x.age; } }, { h: 'Pendency (AWB)', num: true, v: function (x) { return x.n; } },
+        { h: 'Ageing (days)', v: function (x) { return x.age; } }, { h: 'Grand total', num: true, v: function (x) { return x.n; } },
         { h: 'HOV', num: true, v: function (x) { return x.h; } }, { h: 'Product value ₹', num: true, money: true, v: function (x) { return x.v; }, f: function (x) { return inr(x.v); } }], ageRows, { limit: 100, sort: { i: 0, dir: 1 }, noCsv: true }) + '</section>' +
         '<section class="card"><h3>Manifests for this seller</h3>' + tbl('pop-mani', [
           { h: 'Manifest Code', v: function (x) { return x.mcode; } }, { h: 'Shipments in manifest', v: function (x) { return x.ship; } },
@@ -2572,8 +2705,8 @@ nav.side .railhead{margin-top:10px}
       body = '<section class="card"><h3>Underlying manifest data</h3><div class="meta">MM Liability underlying view: manifest code, wrongly connected manifest destination, actual manifest ID, shipment/AWB in manifest, pendency count and product value.</div>' +
         tbl('pop-mani', maniCols(), manifestRows(rows), { limit: 500, noCsv: true, rcaDim: 'mcode', rcaVal: function (x) { return x.mcode; } }) + '</section>' + (p.mode === 'lane' ? body : '');
     } else if (p.mode !== 'manifest') {
-      body += '<section class="card"><h3>Underlying data — all base columns</h3><div class="meta">Every column of the uploaded base for this selection. Download the full set with the button above.</div>' +
-        tbl('pop-awb', baseCols(), rows, { limit: 500, noCsv: true, rcaDim: 'awb', rcaVal: function (r) { return r.awb; } }) + '</section>';
+      body += '<section class="card"><h3>Underlying data</h3><div class="meta">The AWBs behind this row. The download button above and "Download pendency base" give every base column.</div>' +
+        tbl('pop-awb', presetCols(p.tab), rows, { limit: 500, noCsv: true, rcaDim: 'awb', rcaVal: function (r) { return r.awb; } }) + '</section>';
     }
     m.innerHTML = '<div class="modal"><div class="mhead"><div><h2>' + esc(p.title) + '</h2><div class="meta">' + num(sum.n) + ' AWB · ' + inr(sum.v) + ' · HOV ' + num(sum.h) + ' · ' + TAB_TITLE[p.tab] + '</div></div>' +
       '<div class="mbtn"><button class="btn primary" data-act="popcsv">Download underlying data (CSV)</button><button class="btn ghost" data-act="popclose">Close (Esc)</button></div></div>' + body + '</div>';
@@ -2596,9 +2729,11 @@ nav.side .railhead{margin-top:10px}
   function section(title, note, inner, sid, openDefault) {
     var id = sid ? state.tab + '|' + sid : secId(title), idx = secIdx++;
     var open = state.openSec[id] !== undefined ? state.openSec[id] : (openDefault !== undefined ? openDefault : isOpen(id, idx));
+    var hdrTools = '', mt = (sid && String(sid).indexOf('grp') === 0) ? null : /<div class="ttools">[\s\S]*?<\/div>/.exec(inner);
+    if (mt) { inner = inner.replace(mt[0], ''); hdrTools = mt[0].replace('class="ttools"', 'class="ttools inhead"'); }
     return '<section class="card ' + (open ? '' : 'closed') + '" data-sec="' + esc(id) + '">' +
       '<div class="ch" data-act="sec" data-sec="' + esc(id) + '"><span class="caret">' + (open ? '&#9662;' : '&#9656;') + '</span>' +
-      '<h2>' + esc(title) + '</h2></div>' +
+      '<h2>' + esc(title) + '</h2>' + hdrTools + '</div>' +
       '<div class="cbody">' + inner + '</div></section>';
   }
   // The classification signals stay visible even though the category now reads Confirm / Possible.
@@ -2625,6 +2760,7 @@ nav.side .railhead{margin-top:10px}
   }
   function catClass(c) { return c === 'Confirm Lane Issue' ? 'confirm' : c === 'Possible Lane Issue' ? 'possible' : 'none'; }
   function kpiRow(view) {
+    return '';
     var rows = view.filtered, s = V.summary(rows);
     return '<div class="kpis">' + kpi('AWB pendency', num(s.uniqueAwb), 'Unique AWB = pendency') + kpi('Manifests', num(s.manifests), 'Unique Manifest Code') +
       kpi('HOV', num(s.hovCount), inr(s.hovValue) + ' HOV value') + kpi('Product value', inr(s.value), 'Sum of Product_Value2') +
@@ -2663,62 +2799,176 @@ nav.side .railhead{margin-top:10px}
 
   function remarkInput(key, placeholder) { var e = state.remarks.get(key); return '<textarea class="remark" rows="1" data-act="remark" data-key="' + esc(key) + '" placeholder="' + esc(placeholder || 'Remark…') + '">' + esc(e ? e.text : '') + '</textarea>'; }
 
-  // ---------- tab: Forward Short Shipment Pendency View (DCH2 + DC-DC) ----------
+
+  // ---------- Liability by remark (the Liability Mapping sheet) ----------
+  var LIAB_LABEL = { MM: 'MM liability', LM: 'LM liability', LH: 'LH liability', UN: 'Unable to identify liability' };
+  var LIAB_ORDER = ['MM', 'LM', 'LH', 'UN'];
+  var LIAB_CACHE = new WeakMap();
+  function nz(v) { return String(v === undefined || v === null ? '' : v).toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function sheetMM(mmRaw, landRaw) {
+    var m = nz(mmRaw), l = nz(landRaw), blank = (m === '' || m === '0' || m === '#n/a' || m === 'na' || m === 'n/a');
+    var b;
+    if (blank) b = 'WIP';
+    else if (m === 'shipment connected to correct destination') b = 'PC';
+    else if (['shipment connected to wrong destination', 'gc created 2 bags for same manifest', 'seal mismatch @origin', 'miss sort - gc fault (not connected in manifest)', 'fake bagging'].indexOf(m) >= 0 || m.indexOf('potential miss from site') === 0) b = 'DX';
+    else if (['dvr issue', 'camera not aligned', 'camera not clear', 'camera not found'].indexOf(m) >= 0) b = 'CC';
+    else if (m.indexOf('duplicate ptl') === 0) b = 'DUP';
+    else b = 'OT';   // SDD, report issue, anything else
+    if (b === 'CC' || b === 'WIP' || b === 'DUP') {
+      if (l === 'connected correctly' || l === 'brsnr pendency') return 'PC';
+      if (l === 'seal mismatch' || l === 'possible seal mismatch') return 'DX';
+    }
+    return b === 'DUP' ? 'OT' : b;
+  }
+  function sheetLM(lmRaw) {
+    var v = nz(lmRaw);
+    if (v === '' || v === '0' || v === '#n/a' || v === 'na' || v === 'n/a') return 'WIP';
+    if (['short found', 'short found - fwd', 'short validated', 'approved'].indexOf(v) >= 0) return 'SF';
+    if (['no short found', 'no short found - fwd', 'no short', 'excess'].indexOf(v) >= 0) return 'EX';
+    if (['no bagging / debagging at the given time', 'no debagging at the given time', 'process breach', 'process breach ( multiple bagging / debagging )', 'process breach ( multiple bagging / debagging / no bagging / debagging )', 'multiple bagging at the given time', 'lm fraud'].indexOf(v) >= 0) return 'PB';
+    if (['no footage found', 'offline', 'camera issues / footage issue', 'camera issues', 'camera issue', 'time mismatch', 'backup gap', 'backup issue'].indexOf(v) >= 0) return 'CC';
+    if (v === 'unable to validate') return 'UV';
+    return 'OT';
+  }
+  function liabOf(r) {
+    var c = LIAB_CACHE.get(r); if (c) return c;
+    var m = sheetMM(r.mm, r.land), l = sheetLM(r.lm), out;
+    if (m === 'WIP' && l === 'WIP') out = 'UN';
+    else if (m === 'DX') out = 'MM';
+    else if (m === 'PC' && l === 'SF') out = 'LH';
+    else if (l === 'SF') out = 'MM';
+    else if (m === 'PC') out = l === 'OT' ? 'UN' : 'LM';
+    else if (l === 'EX') out = 'LM';
+    else if (m === 'CC' && l !== 'OT' || (m === 'CC' && l === 'OT')) out = 'MM';
+    else out = 'UN';
+    LIAB_CACHE.set(r, out); return out;
+  }
+
+  // ---------- generic expandable ageing table ----------
+  // node: { key, label, rows, kids: function () { return [node]; } | null, last: bool, openDefault: bool }
+  function agg(rows, colGet) {
+    var g = { n: rows.length, value: 0, cc: {}, cv: {} };
+    rows.forEach(function (r) { g.value += r.value; var c = colGet(r); g.cc[c] = (g.cc[c] || 0) + 1; g.cv[c] = (g.cv[c] || 0) + r.value; });
+    return g;
+  }
+  function treeTable(id, roots, cols, colGet, o) {
+    o = o || {};
+    var flat = [];
+    function walk(node, lvl, gkey) {
+      var a = agg(node.rows, colGet), isOpen = node.kids ? (node.openDefault ? state.xOpen[node.key] !== false : !!state.xOpen[node.key]) : false;
+      var g = { key: node.key, label: node.label, lvl: lvl, gkey: gkey, n: a.n, value: a.value, cc: a.cc, cv: a.cv, canOpen: !!node.kids, open: isOpen, last: !!node.last,
+                _rows: node.rows, _title: node.title || node.label, _dim: 'loc', rows: node.rows, od: node.openDefault ? 1 : 0 };
+      flat.push(g);
+      if (isOpen) node.kids().forEach(function (k) { walk(k, lvl + 1, node.key); });
+    }
+    roots.forEach(function (n) { walk(n, 0, ''); });
+    var money = (state.tblMetric[id] || 'awb') === 'value';
+    var cell = function (g, k) { return (money ? g.cv[k] : g.cc[k]) || 0; };
+    var heat = function (g, k) {
+      var m = 0, x = cell(g, k); for (var j = 0; j < cols.length; j++) { var v = cell(g, cols[j].key); if (v > m) m = v; }
+      if (!x || !m) return ''; var f = x / m; return f >= 0.75 ? 'h4' : f >= 0.5 ? 'h3' : f >= 0.25 ? 'h2' : 'h1';
+    };
+    var lab = { h: o.labelHead || 'Current location', v: function (g) { return g.label; },
+      f: function (g) { return '<span class="cellw" style="padding-left:' + (g.lvl * 18) + 'px">' + (g.canOpen ? '<span class="treebtn">' + (g.open ? '&#9662;' : '&#9656;') + '</span> ' : (g.lvl ? '&nbsp;&nbsp;' : '')) + (g.lvl === 0 ? '<b>' + esc(g.label) + '</b>' : esc(g.label)) + '</span>'; } };
+    var pend = money ? { h: 'Grand total ₹', num: true, pend: true, money: true, v: function (g) { return g.value; }, f: function (g) { return inr(g.value); } }
+                     : { h: 'Grand total', num: true, pend: true, v: function (g) { return g.n; }, f: function (g) { return num(g.n); } };
+    var ageC = cols.map(function (c) {
+      return { h: c.label, num: true, money: money, v: function (g) { return cell(g, c.key); }, cls: function (g) { return heat(g, c.key); },
+        f: function (g) { var x = cell(g, c.key); return x ? (money ? inr(x) : num(x)) : '<span class="zero">·</span>'; } };
+    });
+    var cdefs = [lab, pend].concat(o.extra || [], ageC);
+    return metricPicker(id) + tbl(id, cdefs, flat, { select: true, limit: o.limit || 600, pop: o.pop || [], dim: 'loc',
+      treeParent: function (g) { return g.lvl === 0; }, treeGroup: function (g) { return g.gkey; }, treeKey: function (g) { return g.key; },
+      last: function (g) { return g.last; }, totalFilter: function (g) { return g.lvl === 0; },
+      rowAttrs: function (g, ri) {
+        return g.canOpen ? ' data-act="xtog" data-xk="' + esc(g.key) + '" data-xd="' + g.od + '"' : ' data-act="sel" data-table="' + id + '" data-idx="' + ri + '"';
+      },
+      rowClass: function (g) { return g.lvl === 0 ? 'lane-row' : (g.lvl === 1 ? 'liabrow' : ''); } });
+  }
+  function groupBy(rows, fn) { var m = new Map(); rows.forEach(function (r) { var k = fn(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return m; }
+  function byCount(m) { return Array.from(m.entries()).sort(function (a, b) { return b[1].length - a[1].length; }); }
+  // Top N groups plus one "Other N" node
+  function topNodes(rows, keyFn, prefix, n, labelFn, kidsFn) {
+    var ent = byCount(groupBy(rows, keyFn)), nodes = [];
+    ent.slice(0, n).forEach(function (e) { nodes.push({ key: prefix + '|' + e[0], label: labelFn ? labelFn(e[0]) : e[0], rows: e[1], kids: kidsFn ? function () { return kidsFn(e[1], prefix + '|' + e[0]); } : null }); });
+    if (ent.length > n) { var rest = []; ent.slice(n).forEach(function (e) { rest = rest.concat(e[1]); }); nodes.push({ key: prefix + '|~other', label: 'Other ' + (ent.length - n) + ' destinations', rows: rest, kids: null, last: true }); }
+    return nodes;
+  }
+  function liabNodes(rows, prefix, destKids) {
+    var gm = groupBy(rows, liabOf), nodes = [];
+    LIAB_ORDER.forEach(function (k) {
+      if (!gm.has(k)) return;
+      var rs = gm.get(k);
+      nodes.push({ key: prefix + '|' + k, label: LIAB_LABEL[k], rows: rs, kids: destKids ? function () { return topNodes(rs, function (r) { return r.dest || '(blank)'; }, prefix + '|' + k + '|d', 10); } : null });
+    });
+    return nodes;
+  }
+  function pillBtn(act, table, val, label, on) { return '<button class="seg ' + (on ? 'on' : '') + '" data-act="' + act + '" data-table="' + table + '" data-val="' + val + '">' + label + '</button>'; }
+  function hovPill(id) { return '<button class="seg ' + (state.tblHov[id] ? 'on' : '') + '" data-act="hovtog" data-table="' + id + '" title="HOV = product value 2,000 and above">HOV</button>'; }
+
+  // ---------- tab: Forward Pendency ----------
   function renderFwd(view) {
-    var all = view.filtered, t = 'fwd', ag = ageGetFor(t), out = [tabHead(t), kpiRow(view)];
+    var all = view.filtered, t = 'fwd', ag = ageGetFor(t), out = [tabHead(t)];
     if (!activeDs()) return out.join('');
     var sF = state.tabs.fwd;
     out.push('<div class="meta">Base ' + esc(state.ds.reportingDate || state.ds.day || '') + ' · ' + (state.myRegion ? 'region ' + esc(state.myRegion) + ' · ' : 'all regions · ') + 'ageing ' + (sF.ageMin === null ? 'all' : sF.ageMin) + '–' + (sF.ageMax === null ? 'all' : sF.ageMax) + ' · every table is sorted by grand total, high to low</div>');
-    // DCH2 and DC-DC together, whatever the Manifest_Type filter says (other filters still apply)
     var allMT = V.applyFilters(V.tabRows(state.records, 'fwd', { manifestType: 'ALL', ageMin: sF.ageMin, ageMax: sF.ageMax }), sF);
     if (state.myRegion) allMT = allMT.filter(function (r) { return (r.region || '(blank)') === state.myRegion; });
-    // a. overall region x ageing
-    out.push(section('Overall pendency — Region × ageing', 'DCH2 and DC-DC together, one number per region. Pick a region in Your view above to see only that region.',
-      crossTable('fwd-reg', allMT, 'region', ageCols(t, allMT), ag, { mode: 'records' }), 'fwd-reg', true));
-    // b. DCH2 vs DC-DC split by current location
-    var b = mtScope(allMT, state.tblMT['pend-loc'] || '');
-    out.push(section('DCH2 vs DC-DC pendency — Current location × ageing', 'Pick DCH2, DC-DC or overall under the heading.',
-      mtPicker('pend-loc') + crossTable('pend-loc', b, 'loc', ageCols(t, b), ag, { mode: 'records' }), 'pend-loc', true));
-    // c, d. DC-DC origin and destination
-    var r2 = mtScope(allMT, 'DC-DC');
-    out.push(section('DC-DC Manifest Origin × ageing wise pendency', '', crossTable('pend-origin', r2, 'origin', ageCols(t, r2), ag, { mode: 'records' }), 'pend-origin', true));
-    out.push(section('DC-DC Manifest Destination × ageing wise pendency', '', crossTable('pend-dest', top(r2, 'dest', 100), 'dest', ageCols(t, r2), ag, { mode: 'records' }), 'pend-dest', true));
-    // e. DCH2 current location wise
-    var r1 = mtScope(allMT, 'DCH2');
-    out.push(section('DCH2 pendency — Current location (DC) × ageing', '',
-      crossTable('fwd-loc', r1, 'loc', ageCols(t, r1), ag, { mode: 'records' }), 'fwd-loc', true));
-    // f, g, h. HOV (follows the page filters)
-    var h = all.filter(function (r) { return r.hov2; });
-    var tv = h.reduce(function (x, r) { return x + r.value; }, 0);
-    out.push('<div class="kpis">' + kpi('HOV pendency (AWB)', num(h.length), 'Product value ' + inr(C.hov2ValueThreshold) + ' and above') + kpi('HOV product value', inr(tv), 'Sum of Product_Value2') + kpi('DCs with HOV', num(new Set(h.map(function (r) { return r.loc; })).size), '') + '</div>');
-    out.push(section('HOV by Current location × ageing', '', mtPicker('hov-loc') + crossTable('hov-loc', mtScope(h, state.tblMT['hov-loc'] || ''), 'loc', ageCols(t, h), ag, { mode: 'records', noHov: true }), 'hov-loc', true));
-    out.push(section('HOV by Manifest destination × ageing (top 20)', '', crossTable('hov-dest', top(h, 'dest', 20), 'dest', ageCols(t, h), ag, { mode: 'records', noHov: true }), 'hov-dest', true));
-    var list = h.slice().sort(function (a, b) { return b.value - a.value; }).slice(0, 300);
-    out.push(section('HOV shipments — highest product value first', 'Top 300 by product value.',
-      tbl('hov-list', [
-        { h: 'AWB', v: function (r) { return r.awb; } }, { h: 'Current location', v: function (r) { return r.loc; } },
-        { h: 'Ageing (days)', num: true, noTotal: true, v: function (r) { return r.age === null ? -1 : r.age; } },
-        { h: 'Product value ₹', num: true, pend: true, money: true, v: function (r) { return r.value; }, f: function (r) { return inr(r.value); } },
-        { h: 'Product name', v: function (r) { return r.pname || 'NA'; } }, { h: 'Seller', v: function (r) { return r.seller; } },
-        { h: 'Manifest Destination', v: function (r) { return r.dest; } },
-        { h: 'Remark', noTotal: true, v: function (r) { return (state.remarks.get('H|' + r.awb) || { text: '' }).text; }, f: function (r) { return remarkInput('H|' + r.awb, 'Remark…'); } }
-      ], list, { select: false, limit: 300, sortForce: { i: 3, dir: -1 } }), 'hov-list', true));
-    // i. MM HOV table (moved from MM Liability)
-    // HOV table (product value 2,000 and above): DC-DC and DC-LM pendency together, header picks DCH2 / DC-DC / overall, ageing preset 3-15 or 3-20
-    var hAge = state.mmHovAge || 15;
-    var hvAll = V.applyFilters(V.tabRows(state.records, 'fwd', { manifestType: 'ALL', ageMin: 3, ageMax: hAge }), sF).filter(function (r) { return r.value >= C.hov2ValueThreshold && (!state.myRegion || (r.region || '(blank)') === state.myRegion); });
-    var hvRows = mtScope(hvAll, state.tblMT['mm-hov'] || '');
-    var hvCols = range(3, hAge).map(function (a) { return { key: String(a), label: String(a) }; });
-    var agePick = '<div class="subbox"><span class="meta">Ageing:</span>' + [15, 20].map(function (n) {
-      return '<label class="subopt"><input type="radio" name="mmhovage" data-act="mmhovage" data-val="' + n + '" ' + (hAge === n ? 'checked' : '') + ' /> 3–' + n + '</label>';
-    }).join('') + '</div>';
-    out.push(section('HOV table — product value ' + num(C.hov2ValueThreshold) + ' and above, by Current location × ageing', 'DC-DC and DC-LM pendency together. Pick DCH2, DC-DC or overall, and the ageing window.',
-      mtPicker('mm-hov') + agePick + crossTable('mm-hov', hvRows, 'loc', hvCols, function (r) { return r.age === null ? '(blank)' : String(r.age); }, { mode: 'records', noHov: true, noSpike: true }), 'mm-hov', true));
+    var hv = function (id, rs) { return state.tblHov[id] ? rs.filter(function (r) { return r.hov2; }) : rs; };
 
-    var r1c = r1;
-    // category level misses: top destinations under each category, sorted by product value
+    // 1. Overall pendency: location > liability > destination (or location > destination > liability)
+    var oRows = hv('fwd-ov', mtScope(allMT, state.tblMT['fwd-ov'] || ''));
+    var oNodes = byCount(groupBy(oRows, function (r) { return r.loc || '(blank)'; })).map(function (e) {
+      var pre = 'ov|' + e[0];
+      return { key: pre, label: e[0], rows: e[1], kids: function () {
+        return state.expBy === 'dest'
+          ? topNodes(e[1], function (r) { return r.dest || '(blank)'; }, pre + '|d', 10, null, function (rs, p) { return liabNodes(rs, p, false); })
+          : liabNodes(e[1], pre, true);
+      } };
+    });
+    var expSw = '<div class="subbox"><span class="meta">Expand by:</span>' + [['liab', 'Liability then destination'], ['dest', 'Destination then liability']].map(function (o) {
+      return '<button class="seg ' + (state.expBy === o[0] ? 'on' : '') + '" data-act="expby" data-val="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+    out.push(section('Overall pendency', 'Top row is the whole selected region (all regions if none picked). Open a current location to see MM / LM / LH / Unable to identify liability (from the remark rules), then destinations. HOV = product value 2,000 and above.',
+      '<div class="tmetric">' + hovPill('fwd-ov') + '</div>' + mtPicker('fwd-ov') + expSw + treeTable('fwd-ov', oNodes, ageCols(t, oRows), ag, { pop: oRows }), 'fwd-ov', true));
+
+    // 2. Top destinations, ageing-wise (destinations above 15K product value in the window)
+    var dRows = hv('fwd-topdest', allMT);
+    var dTot = {}; dRows.forEach(function (r) { var k = r.dest || '(blank)'; dTot[k] = (dTot[k] || 0) + r.value; });
+    var dNodes = byCount(groupBy(dRows, function (r) { return r.loc || '(blank)'; })).map(function (e) {
+      var inRows = e[1].filter(function (r) { return dTot[r.dest || '(blank)'] > 15000; }), outRows = e[1].filter(function (r) { return !(dTot[r.dest || '(blank)'] > 15000); });
+      return { key: 'td|' + e[0], label: e[0], rows: e[1], kids: function () {
+        var ks = topNodes(inRows, function (r) { return r.dest || '(blank)'; }, 'td|' + e[0] + '|d', 1000);
+        var other = new Set(outRows.map(function (r) { return r.dest || '(blank)'; }));
+        if (outRows.length) ks.push({ key: 'td|' + e[0] + '|~o', label: 'Other ' + other.size + ' destinations', rows: outRows, kids: null, last: true });
+        return ks.filter(function (k) { return k.key.indexOf('~other') < 0; });
+      } };
+    });
+    out.push(section('Top destinations — ageing-wise pendency', 'Destinations with more than ₹15,000 product value in the selected region and ageing. Open a current location to see its destinations; smaller ones are rolled into "Other".',
+      '<div class="tmetric">' + hovPill('fwd-topdest') + '</div>' + treeTable('fwd-topdest', dNodes, ageCols(t, dRows), ag, { pop: dRows }), 'fwd-topdest', true));
+
+    // 3. To focus on: AWBs above 5,000 product value, POD Mapping > manifest destination
+    var fRows = allMT.filter(function (r) { return r.value > 5000; });
+    var fNodes = byCount(groupBy(fRows, function (r) { return r.pod || 'NA'; })).map(function (e) {
+      return { key: 'fo|' + e[0], label: e[0], rows: e[1], kids: function () { return topNodes(e[1], function (r) { return r.dest || '(blank)'; }, 'fo|' + e[0] + '|d', 1000); } };
+    });
+    out.push(section('To focus on — AWBs above ₹5,000', 'AWBs with product value above ₹5,000, by POD Mapping and manifest destination. Click a destination to see the AWBs.',
+      treeTable('fwd-focus', fNodes, ageCols(t, fRows), ag, { labelHead: 'POD Mapping / Manifest destination', pop: fRows }), 'fwd-focus', true));
+
+    // 4. DC-DC pendency: current location > manifest origin / destination
+    var cRows = allMT.filter(function (r) { return r.mt === 'DC-DC'; });
+    var dim = state.dcdcDim === 'dest' ? 'dest' : 'origin';
+    var cNodes = byCount(groupBy(cRows, function (r) { return r.loc || '(blank)'; })).map(function (e) {
+      return { key: 'dd|' + dim + '|' + e[0], label: e[0], rows: e[1], kids: function () { return topNodes(e[1], function (r) { return r[dim] || '(blank)'; }, 'dd|' + dim + '|' + e[0] + '|k', 1000); } };
+    });
+    var dimSw = '<div class="subbox"><span class="meta">Break down by:</span>' + [['origin', 'Manifest origin'], ['dest', 'Manifest destination']].map(function (o) {
+      return '<button class="seg ' + (dim === o[0] ? 'on' : '') + '" data-act="dcdcdim" data-val="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+    out.push(section('DC-DC pendency', 'DC-DC manifests only. Current locations follow the selected region; open one to see its manifest ' + (dim === 'dest' ? 'destinations' : 'origins') + '.',
+      dimSw + treeTable('fwd-dcdc', cNodes, ageCols(t, cRows), ag, { pop: cRows }), 'fwd-dcdc', true));
+
+    // 5. Category level misses (parents collapse)
+    var r1 = mtScope(all, '');
     var cg = new Map();
-    all.forEach(function (r) {
+    r1.forEach(function (r) {
       var cat = r.mainCat || 'Others', g = cg.get(cat);
       if (!g) { g = { key: cat, n: 0, value: 0, hov: 0, d: new Map() }; cg.set(cat, g); }
       g.n++; g.value += r.value; if (r.hov) g.hov++;
@@ -2728,17 +2978,30 @@ nav.side .railhead{margin-top:10px}
     });
     var catRows = [];
     Array.from(cg.values()).forEach(function (g) {
-      catRows.push({ key: g.key, g: g.key, parent: true, n: g.n, value: g.value, hov: g.hov });
-      Array.from(g.d.values()).sort(function (a, b) { return b.value - a.value; }).slice(0, 10).forEach(function (x) { catRows.push(x); });
+      var ck = 'cat|' + g.key, open = state.xOpen[ck] !== false;
+      catRows.push({ key: g.key, g: g.key, parent: true, open: open, xk: ck, n: g.n, value: g.value, hov: g.hov });
+      if (open) Array.from(g.d.values()).sort(function (a, b) { return b.value - a.value; }).slice(0, 10).forEach(function (x) { catRows.push(x); });
     });
-    out.push(section('Category level misses — top destinations under each category', 'Categories sorted by product value; the 10 destinations with the most product value sit under each category.',
+    out.push(section('Category level misses — top destinations under each category', 'Categories sorted by product value; the 10 destinations with the most product value sit under each category. Click a category to collapse it.',
       tbl('fwd-cat', [
-        { h: 'Category / destination', v: function (x) { return x.key; }, f: function (x) { return x.parent ? '<b>' + esc(x.key) + '</b>' : '<span class="cellw">&nbsp;&nbsp;&nbsp;&#8627; ' + esc(x.key) + '</span>'; } },
-        { h: 'Pendency (AWB)', num: true, pend: true, v: function (x) { return x.n; } },
+        { h: 'Category / destination', v: function (x) { return x.key; }, f: function (x) { return x.parent ? '<b><span class="treebtn">' + (x.open ? '&#9662;' : '&#9656;') + '</span> ' + esc(x.key) + '</b>' : '<span class="cellw">&nbsp;&nbsp;&nbsp;&#8627; ' + esc(x.key) + '</span>'; } },
+        { h: 'Grand total', num: true, pend: true, v: function (x) { return x.n; } },
         { h: 'HOV', num: true, v: function (x) { return x.hov; } },
         { h: 'Product value ₹', num: true, money: true, v: function (x) { return x.value; }, f: function (x) { return inr(x.value); } }
       ], catRows, { select: false, limit: 400, treeParent: function (x) { return !!x.parent; }, treeGroup: function (x) { return x.g; }, sortForce: { i: 3, dir: -1 },
+        rowAttrs: function (x) { return x.parent ? ' data-act="xtog" data-xk="' + esc(x.xk) + '" data-xd="1"' : ''; },
         totalFilter: function (x) { return !!x.parent; } }), 'fwd-cat', true));
+
+    // 6. MM HOV table (moved from MM Liability)
+    var hAge = state.mmHovAge || 15;
+    var hvAll = V.applyFilters(V.tabRows(state.records, 'fwd', { manifestType: 'ALL', ageMin: 3, ageMax: hAge }), sF).filter(function (r) { return r.value >= C.hov2ValueThreshold && (!state.myRegion || (r.region || '(blank)') === state.myRegion); });
+    var hvRows = mtScope(hvAll, state.tblMT['mm-hov'] || '');
+    var hvCols = range(3, hAge).map(function (a) { return { key: String(a), label: String(a) }; });
+    var agePick = '<div class="subbox"><span class="meta">Ageing:</span>' + [15, 20].map(function (n) {
+      return '<label class="subopt"><input type="radio" name="mmhovage" data-act="mmhovage" data-val="' + n + '" ' + (hAge === n ? 'checked' : '') + ' /> 3–' + n + '</label>';
+    }).join('') + '</div>';
+    out.push(section('HOV table — product value ' + num(C.hov2ValueThreshold) + ' and above, by Current location × ageing', 'DC-DC and DC-LM pendency together. Pick DCH2, DC-DC or overall, and the ageing window.',
+      mtPicker('mm-hov') + agePick + crossTable('mm-hov', hvRows, 'loc', hvCols, function (r) { return r.age === null ? '(blank)' : String(r.age); }, { mode: 'records', noHov: true, noSpike: true }), 'mm-hov', true));
     out.push(exportBtns([{ kind: 'fwd_filtered', label: 'Forward short pendency (filtered)', n: all.length }]));
     return out.join('');
   }
@@ -2753,35 +3016,42 @@ nav.side .railhead{margin-top:10px}
     return { label: '—', cls: '' };
   }
   function renderMM(view) {
-    var rows = view.filtered, out = [tabHead('mm'), kpiRow(view)];
+    var rows = view.filtered, out = [];
     var mmRows = rows.filter(function (r) { return r.mmBucket; });
     // Whole forward pendency in the MM ageing window and filters (not only MM-liable AWBs).
     var s0 = state.tabs.mm, fwdAll = V.applyFilters(V.tabRows(state.records, 'fwd', { manifestType: 'ALL', ageMin: s0.ageMin, ageMax: s0.ageMax }), s0);
+    if (state.myRegion) fwdAll = fwdAll.filter(function (r) { return (r.region || '(blank)') === state.myRegion; });
 
     // 1 — collated-bucket analysis for whatever region / DC is filtered
     var aRows = mtScope(fwdAll, state.tblMT['mm-ana'] || '');
     var BK = ['Connected correctly', 'DC/XD miss', 'CCTV issue', 'WIP'];
     var bcols = BK.concat(['Other']).map(function (k) { return { key: k, label: k === 'WIP' ? 'WIP (#N/A)' : k === 'DC/XD miss' ? 'DC/XD miss (incl. seal mismatch)' : k === 'Other' ? 'Other (report issue, SDD, duplicate PTL)' : k }; });
     var sealN = aRows.filter(function (r) { return r.mmColl === 'Seal mismatch'; }), sealV = sealN.reduce(function (x, r) { return x + r.value; }, 0);
-    out.push(section('DC level overall analysis view', 'DC/XD miss includes seal mismatch. Of the DC/XD miss, <b>seal mismatch</b> is ' + num(sealN.length) + ' AWB · ' + inr(sealV) + '.',
-      mtPicker('mm-ana') + crossTable('mm-ana', aRows, 'loc', bcols, function (r) { var k = r.mmColl || 'WIP'; if (k === 'Seal mismatch') k = 'DC/XD miss'; return BK.indexOf(k) >= 0 ? k : 'Other'; }, { mode: 'records', noSpike: true, hovLast: true }), 'mm-ana', true));
+    var anaKey = function (r) { var k = r.mmColl || 'WIP'; if (k === 'Seal mismatch') k = 'DC/XD miss'; return BK.indexOf(k) >= 0 ? k : 'Other'; };
+    var allB = BK.concat(['Other']), onB = allB.filter(function (k) { return !state.anaOff[k]; });
+    var aSel = aRows.filter(function (r) { return onB.indexOf(anaKey(r)) >= 0; });
+    var bkBtns = '<div class="subbox"><span class="meta">Buckets:</span>' + allB.map(function (k) {
+      return '<button class="seg ' + (state.anaOff[k] ? '' : 'on') + '" data-act="anatog" data-val="' + esc(k) + '">' + esc(k === 'DC/XD miss' ? 'DC/XD miss (incl. seal mismatch)' : k === 'WIP' ? 'WIP (#N/A)' : k === 'Other' ? 'Other (report issue, SDD, duplicate PTL)' : k) + '</button>';
+    }).join('') + '<button class="seg ' + (state.anaAge ? 'on' : '') + '" data-act="anaage" style="margin-left:14px">Show ageing</button></div>';
+    var anaBody;
+    if (state.anaAge) {
+      var anaNodes = byCount(groupBy(aSel, function (r) { return r.loc || '(blank)'; })).map(function (e) {
+        return { key: 'ana|' + e[0], label: e[0], rows: e[1], openDefault: true, kids: function () {
+          var gm = groupBy(e[1], anaKey), ks = [];
+          allB.forEach(function (b) { if (gm.has(b)) ks.push({ key: 'ana|' + e[0] + '|' + b, label: b === 'DC/XD miss' ? 'DC/XD miss (incl. seal mismatch)' : b, rows: gm.get(b), kids: null }); });
+          return ks;
+        } };
+      });
+      anaBody = treeTable('mm-ana', anaNodes, ageCols('mm', aSel), ageGet, { pop: aSel });
+    } else {
+      anaBody = crossTable('mm-ana', aSel, 'loc', bcols.filter(function (c) { return onB.indexOf(c.key) >= 0; }), anaKey, { mode: 'records', noSpike: true, hovLast: true });
+    }
+    out.push(section('DC level overall analysis view', 'DC/XD miss includes seal mismatch. Of the DC/XD miss, <b>seal mismatch</b> is ' + num(sealN.length) + ' AWB · ' + inr(sealV) + '. All buckets are shown; untick one to narrow. "Show ageing" splits each location by ageing, with a row per bucket.',
+      mtPicker('mm-ana') + bkBtns + anaBody, 'mm-ana', true));
     // Seal mismatch table: the collated-bucket table cut to the seal bucket only
     var sealRows = mtScope(fwdAll, state.tblMT['mm-seal'] || '').filter(function (r) { return r.mmColl === 'Seal mismatch'; });
     out.push(section('Seal mismatch — Current location × ageing', 'Collated bucket “Seal mismatch” only: MM remark seal mismatch @ origin, GC created 2 bags for same manifest, and Landroval seal mismatch / possible seal mismatch (including duplicate PTL with Landroval seal mismatch).',
       mtPicker('mm-seal') + crossTable('mm-seal', sealRows, 'loc', ageCols('mm', sealRows), ageGet, { mode: 'records' }), 'mm-seal', true));
-
-    // 4 — DC/XD table with a remark checkbox (none ticked = overall; ticked = rows matching any ticked remark)
-    var SEALK = 'Seal mismatch (combined: MM remark + Landroval check)';
-    var BKOPT = {}; BKOPT[SEALK] = function (r) { return r.mmColl === 'Seal mismatch'; };
-    var remCnt = {};
-    mmRows.forEach(function (r) { var t = String(r.mm || '').trim(); if (t && r.mmColl !== 'Seal mismatch') remCnt[t] = (remCnt[t] || 0) + 1; });
-    Object.keys(remCnt).sort(function (x, y) { return remCnt[y] - remCnt[x]; }).slice(0, 20).forEach(function (t) {
-      BKOPT[t + ' (' + remCnt[t] + ')'] = function (r) { return String(r.mm || '').trim() === t && r.mmColl !== 'Seal mismatch'; };
-    });
-    var bkSel = state.mmBk.mm || new Set(), bkNames = Object.keys(BKOPT);
-    var dcxdRows = bkSel.size ? mmRows.filter(function (r) { return bkNames.some(function (n) { return bkSel.has(n) && BKOPT[n](r); }); }) : mmRows;
-    out.push(section('DC/XD table — MM liability by Current location × ageing', 'Tick a remark to see only those shipments, or leave all unticked for the overall numbers.',
-      subCheckboxes('mmBk', bkNames) + crossTable('mm-sum', dcxdRows, 'loc', ageCols('mm', dcxdRows), ageGet, {}), 'mm-sum', true));
 
     // Action user trend — second table, driven by the ageing window selected above.
     var s2 = state.tabs.mm;
@@ -2815,6 +3085,13 @@ nav.side .railhead{margin-top:10px}
         { h: 'Product value ₹', num: true, money: true, v: function (x) { return x.value; }, f: function (x) { return inr(x.value); } }
       ], au, { select: true, pop: auRows, dim: 'actionUser', limit: 400, sortForce: { i: 3, dir: -1 } })));
 
+    return out.join('');
+  }
+  function renderLMMM() {
+    var vl = computeView('lm'), vm = computeView('mm');
+    var out = [tabHead('lmmm')];
+    out.push(section('LM views', 'Open to see the LM tables. LM rule unchanged (MM liability and LM short found are left out).', renderLM(vl), 'grpLM', false));
+    out.push(section('MM views', 'Open to see the MM tables.', renderMM(vm), 'grpMM', false));
     return out.join('');
   }
   function subCheckboxes(group, values) {
@@ -2870,10 +3147,7 @@ nav.side .railhead{margin-top:10px}
   var LM_SMALL_DIFF = 3;      // a manifest with only 1-3 shipments short is worth a look
 
   function renderLM(view) {
-    var rows = view.filtered, out = [tabHead('lm'), kpiRow(view)];
-
-    out.push(section('POD_Zone × ageing pendency', '',
-      crossTable('lm-zone', rows, 'podZone', ageCols('lm', rows), ageGet, {})));
+    var rows = view.filtered, out = [];
 
     // One table for every POD Mapping, sorted by pendency, each expanding to its top hubs.
     // Hub = Manifest_Destination.
@@ -2903,44 +3177,25 @@ nav.side .railhead{margin-top:10px}
                _dim: 'dest', _rows: rs, _title: label };
     }
 
-    var treeRows = [];
-    podNames.forEach(function (pn) {
-      var pr = podAll[pn], open = !!state.podOpen[pn];
-      var head = hubStats(pr, pn, pn);
-      head.isPod = true; head.open = open; head._title = 'POD Mapping: ' + pn;
-      head._dim = 'pod';
-      treeRows.push(head);
-      if (!open) return;
-      var byDest = new Map();
-      pr.forEach(function (r) { if (!byDest.has(r.dest)) byDest.set(r.dest, []); byDest.get(r.dest).push(r); });
-      Array.from(byDest.entries())
-        .map(function (e) { return hubStats(e[1], e[0], pn); })
-        .sort(function (a, b) { return b.n - a.n; })
-        .slice(0, 10)
-        .forEach(function (h) { h.isPod = false; treeRows.push(h); });
+    var lmAge = ageCols('lm', rows);
+    var hsC = function (g) { if (!g._hs) g._hs = hubStats(g.rows, g.label, ''); return g._hs; };
+    var lmExtra = [
+      { h: 'High ageing (' + LM_HIGH_AGE + '+)', num: true, v: function (g) { return hsC(g).high; } },
+      { h: 'HOV2', num: true, v: function (g) { return hsC(g).hov2; } },
+      { h: 'Why it needs focus', v: function (g) { return g.lvl === 2 ? hsC(g).why : ''; } }
+    ];
+    var zoneNodes = byCount(groupBy(focusRows, function (r) { return r.podZone || 'NA'; })).map(function (ze) {
+      return { key: 'lz|' + ze[0], label: ze[0], rows: ze[1], kids: function () {
+        return byCount(groupBy(ze[1], function (r) { return r.pod || 'NA'; })).map(function (pe) {
+          return { key: 'lz|' + ze[0] + '|' + pe[0], label: pe[0], rows: pe[1], kids: function () {
+            return topNodes(pe[1], function (r) { return r.dest || '(blank)'; }, 'lz|' + ze[0] + '|' + pe[0] + '|d', 10);
+          } };
+        });
+      } };
     });
-
-    out.push(section('POD-wise top hubs to focus on',
-      'Short found removed · ' + num(focusRows.length) + ' AWBs. PODs ranked by pendency; click a POD row to open its top 10 hubs (hub = Manifest_Destination). High = ageing ' + LM_HIGH_AGE + '+. Highlighted rows have a high-ageing spike, thin manifests or HOV2.',
-      tbl('lm-pod', [
-        { h: 'POD Mapping / Hub (Manifest Destination)', v: function (x) { return x.key; },
-          f: function (x) { return x.isPod
-            ? '<b>' + (x.open ? '&#9662;' : '&#9656;') + ' ' + esc(x.key) + '</b>'
-            : '<span class="ind2">' + esc(x.key) + '</span>'; } },
-        { h: 'Pendency (AWB)', num: true, pend: true, v: function (x) { return x.n; } },
-        { h: 'High ageing (' + LM_HIGH_AGE + '+)', num: true, v: function (x) { return x.high; } },
-        { h: 'HOV2', num: true, v: function (x) { return x.hov2; } },
-        { h: 'Why it needs focus', v: function (x) { return x.why; } },
-        { h: 'Product value ₹', num: true, money: true, v: function (x) { return x.value; }, f: function (x) { return inr(x.value); } }
-      ], treeRows, { select: true, pop: focusRows, dim: 'dest', limit: 600, noTotal: false,
-        sortForce: { i: -1, dir: -1 },
-        rowAttrs: function (x, ri) {
-          return x.isPod ? ' data-act="podtog" data-pod="' + esc(x.pod) + '"'
-                         : ' data-act="sel" data-table="lm-pod" data-idx="' + ri + '"';
-        },
-        totalFilter: function (x) { return x.isPod; },
-        treeParent: function (x) { return x.isPod; }, treeGroup: function (x) { return x.pod; },
-        rowClass: function (x) { return x.isPod ? 'lane-row' : (x.focus ? 'flagrow' : ''); } })));
+    out.push(section('POD_Zone > POD Mapping > top hubs to focus on',
+      'Short found removed · ' + num(focusRows.length) + ' AWBs. Open a POD_Zone to see its POD Mapping rows, and a POD Mapping to see its top 10 hubs (hub = Manifest_Destination). High ageing = ' + LM_HIGH_AGE + '+. "Why it needs focus" is shown on hub rows.',
+      treeTable('lm-pod', zoneNodes, lmAge, ageGet, { labelHead: 'POD_Zone / POD Mapping / Hub', extra: lmExtra, pop: focusRows }), 'lm-pod', true));
 
     var big = rows.filter(function (r) { return r.value > C.hovValueThreshold; });
     var crit = function (r) { return r.age !== null && r.age >= C.criticalAgeDays ? 'Critical (>5k and aged)' : 'High value (>5k)'; };
@@ -2981,7 +3236,11 @@ nav.side .railhead{margin-top:10px}
   // ---------- body ----------
   // ---------- PivotTable Fields (Excel-style field list + four areas) ----------
   var PV_AREAS = [['filters', 'FILTERS', '▼'], ['cols', 'COLUMNS', '❘❘❘'], ['rows', 'ROWS', '☰'], ['vals', 'VALUES', 'Σ']];
-  var PV_VALS = { awb: 'Count of Awb_number', value: 'Sum of Product_Value2', hov: 'Count of HOV', mani: 'Distinct Manifest_code' };
+  var PV_ROW = 'AWB (each row)';
+  var PV_AGG = [['count', 'Count'], ['distinct', 'Distinct count'], ['sum', 'Sum'], ['average', 'Average'], ['min', 'Min'], ['max', 'Max']];
+  function pvAggLabel(a) { return (PV_AGG.filter(function (x) { return x[0] === a; })[0] || [a, a])[1]; }
+  function pvValLabel(v) { return pvAggLabel(v.agg) + ' of ' + v.f; }
+  function pvIsMoney(v) { return /value/i.test(v.f) && v.agg !== 'count' && v.agg !== 'distinct'; }
 
   function pivotFields() {
     var ds = activeDs();
@@ -2990,16 +3249,27 @@ nav.side .railhead{margin-top:10px}
     out.push({ name: 'MM collated bucket', get: function (r) { return r.mmColl; } });
     out.push({ name: 'LM collated bucket', get: function (r) { return r.lmColl; } });
     out.push({ name: 'Ageing band (20+)', get: function (r) { return V.ageBand(r.age); } });
+    out.push({ name: 'Ageing (days)', get: function (r) { return r.age === null || r.age === undefined ? '' : r.age; } });
+    out.push({ name: 'Product value (₹)', get: function (r) { return r.value; } });
     out.push({ name: 'Current location region', get: function (r) { return r.region; } });
     out.push({ name: 'HOV flag', get: function (r) { return r.hov ? 'HOV' : 'NON'; } });
     out.push({ name: 'Main Category', get: function (r) { return r.mainCat; } });
     out.push({ name: 'Sub Category', get: function (r) { return r.subCat; } });
     return out;
   }
-  function pvField(name) { return pivotFields().filter(function (x) { return x.name === name; })[0] || null; }
+  function pvField(name) {
+    if (name === PV_ROW) return { name: PV_ROW, get: function () { return '1'; } };
+    return pivotFields().filter(function (x) { return x.name === name; })[0] || null;
+  }
   function pvVal(f, r) {
     var v = f ? f.get(r) : '';
     return (v === null || v === undefined || String(v).trim() === '') ? '(blank)' : String(v).trim();
+  }
+  function pvNum(f, r) {
+    var v = f ? f.get(r) : null;
+    if (v === null || v === undefined || v === '') return null;
+    var n = typeof v === 'number' ? v : parseFloat(String(v).replace(/,/g, ''));
+    return isFinite(n) ? n : null;
   }
   function pvUsed(name) {
     var pv = state.pivot;
@@ -3010,7 +3280,32 @@ nav.side .railhead{margin-top:10px}
     ['rows', 'cols', 'filters'].forEach(function (a) {
       var i = pv[a].indexOf(name); if (i >= 0) pv[a].splice(i, 1);
     });
+    if (pv.fsel) delete pv.fsel[name];
   }
+  function pvDefaultAgg(name) { return name === 'Product value (₹)' ? 'sum' : name === 'Ageing (days)' ? 'average' : 'count'; }
+  function pvAcc() { return { n: 0, s: 0, c: 0, mn: null, mx: null, set: null }; }
+  function pvAdd(a, v, f, r) {
+    if (v.agg === 'count') { if (f.pseudo || pvVal(f, r) !== '(blank)') a.n++; return; }
+    if (v.agg === 'distinct' && f.pseudo) { a.n++; return; }
+    if (v.agg === 'distinct') { var x = pvVal(f, r); if (x !== '(blank)') { if (!a.set) a.set = {}; a.set[x] = 1; } return; }
+    var n = pvNum(f, r); if (n === null) return;
+    a.s += n; a.c++; if (a.mn === null || n < a.mn) a.mn = n; if (a.mx === null || n > a.mx) a.mx = n;
+  }
+  function pvRes(a, agg) {
+    if (!a) return 0;
+    if (agg === 'count') return a.n;
+    if (agg === 'distinct') return a.set ? Object.keys(a.set).length : a.n;
+    if (agg === 'sum') return a.s;
+    if (agg === 'average') return a.c ? a.s / a.c : 0;
+    if (agg === 'min') return a.mn === null ? 0 : a.mn;
+    return a.mx === null ? 0 : a.mx;
+  }
+  function pvFmt(x, v) {
+    if (pvIsMoney(v)) return inr(x);
+    if (v.agg === 'average') return (Math.round(x * 10) / 10).toLocaleString('en-IN');
+    return (v.agg === 'sum' || v.agg === 'min' || v.agg === 'max') && x % 1 ? (Math.round(x * 100) / 100).toLocaleString('en-IN') : num(x);
+  }
+  function pvMove(arr, from, to) { if (from < 0 || from >= arr.length) return; var it = arr.splice(from, 1)[0]; if (to > arr.length) to = arr.length; arr.splice(to < 0 ? 0 : to, 0, it); }
 
   function fieldsPanel() {
     if (!state.showFields) return '';
@@ -3019,37 +3314,42 @@ nav.side .railhead{margin-top:10px}
       '<button class="pvx" data-act="fields">&times;</button></div><div class="meta">Upload a base first.</div></aside>';
     var q = (pv.search || '').toLowerCase();
     var listed = all.filter(function (f) { return !q || f.name.toLowerCase().indexOf(q) >= 0; });
+    var valFieldOpts = function (cur) {
+      return [PV_ROW].concat(all.map(function (f) { return f.name; })).map(function (n) { return '<option ' + (n === cur ? 'selected' : '') + ' value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
+    };
     var chip = function (area, name, i, n) {
-      var label = area === 'vals' ? (PV_VALS[name] || name) : name;
-      return '<div class="pvchip"><span>' + esc(label) + '</span>' +
-        (area !== 'vals' && i > 0 ? '<button data-act="pvmove" data-area="' + area + '" data-name="' + esc(name) + '" data-dir="-1" title="Move up">&#9650;</button>' : '') +
-        (area !== 'vals' && i < n - 1 ? '<button data-act="pvmove" data-area="' + area + '" data-name="' + esc(name) + '" data-dir="1" title="Move down">&#9660;</button>' : '') +
-        (area !== 'vals' ? '<button data-act="pvshift" data-area="' + area + '" data-name="' + esc(name) + '" title="Move to another area">&#8677;</button>' : '') +
+      return '<div class="pvchip" draggable="true" data-area="' + area + '" data-idx="' + i + '" data-name="' + esc(name) + '"><span class="pvgrip" title="Drag to reorder or move">&#8942;&#8942;</span><span class="pvtxt">' + esc(name) + '</span>' +
+        (i > 0 ? '<button data-act="pvmove" data-area="' + area + '" data-name="' + esc(name) + '" data-dir="-1" title="Move up">&#9650;</button>' : '') +
+        (i < n - 1 ? '<button data-act="pvmove" data-area="' + area + '" data-name="' + esc(name) + '" data-dir="1" title="Move down">&#9660;</button>' : '') +
         '<button data-act="pvdrop" data-area="' + area + '" data-name="' + esc(name) + '" title="Remove">&times;</button></div>';
+    };
+    var vchip = function (v, i, n) {
+      return '<div class="pvchip pvvchip" draggable="true" data-area="vals" data-idx="' + i + '" data-name="' + esc(v.f) + '"><span class="pvgrip" title="Drag to reorder or move">&#8942;&#8942;</span>' +
+        '<select class="pvmini" data-act="pvagg" data-idx="' + i + '">' + PV_AGG.map(function (a) { return '<option ' + (a[0] === v.agg ? 'selected' : '') + ' value="' + a[0] + '">' + a[1] + '</option>'; }).join('') + '</select>' +
+        '<select class="pvmini pvmf" data-act="pvvf" data-idx="' + i + '">' + valFieldOpts(v.f) + '</select>' +
+        (n > 1 && i > 0 ? '<button data-act="pvvmove" data-idx="' + i + '" data-dir="-1" title="Move up">&#9650;</button>' : '') +
+        (n > 1 && i < n - 1 ? '<button data-act="pvvmove" data-idx="' + i + '" data-dir="1" title="Move down">&#9660;</button>' : '') +
+        '<button data-act="pvvdrop" data-idx="' + i + '" title="Remove">&times;</button></div>';
     };
     var area = function (key, title, icon) {
       var items = pv[key] || [];
       var body = items.length
-        ? items.map(function (n, i) { return chip(key, n, i, items.length); }).join('')
-        : '<div class="pvempty">' + (key === 'filters' ? 'Tick a field and send it here to filter every table.' : 'Drop fields here.') + '</div>';
-      return '<div class="pvarea"><div class="pvat">' + icon + ' ' + title + '</div>' + body + '</div>';
+        ? (key === 'vals' ? items.map(function (v, i) { return vchip(v, i, items.length); }) : items.map(function (n, i) { return chip(key, n, i, items.length); })).join('')
+        : '<div class="pvempty">' + (key === 'filters' ? 'Drag a field here to filter the pivot.' : key === 'vals' ? 'Drag a field here to count, sum or average it.' : 'Drag a field here.') + '</div>';
+      return '<div class="pvarea' + (key === 'vals' ? ' pvwide' : '') + '" data-area="' + key + '"><div class="pvat">' + icon + ' ' + title + '</div>' + body + '</div>';
     };
     return '<aside class="pvpanel">' +
       '<div class="pvhead"><h2>PivotTable Fields</h2><button class="pvx" data-act="fields" title="Close">&times;</button></div>' +
       '<label class="pvlbl">Table</label>' +
       '<select class="pvsel" data-act="pvscope">' + TABS.map(function (tb) {
-        return '<option ' + (pv.scope === tb ? 'selected' : '') + ' value="' + tb + '">' + TAB_TITLE[tb] + ' · ' + (PV_VALS[pv.vals[0]] || 'Count') + '</option>';
+        return '<option ' + (pv.scope === tb ? 'selected' : '') + ' value="' + tb + '">' + TAB_TITLE[tb] + '</option>';
       }).join('') + '</select>' +
-      '<label class="pvlbl">Choose fields to add to report:</label>' +
-      '<input class="pvsearch" data-act="pvsearch" placeholder="Search" value="' + esc(pv.search || '') + '" />' +
-      '<div class="pvfields">' + listed.slice(0, 400).map(function (f) {
-        return '<label class="pvf"><input type="checkbox" data-act="pvpick" data-name="' + esc(f.name) + '" ' + (pvUsed(f.name) ? 'checked' : '') + ' /> ' + esc(f.name) + '</label>';
+      '<label class="pvlbl">Drag fields into the areas below, or tick to add as a row:</label>' +
+      '<input class="pvsearch" data-act="pvsearch" placeholder="Search fields" value="' + esc(pv.search || '') + '" />' +
+      '<div class="pvfields">' + listed.map(function (f) {
+        return '<label class="pvf" draggable="true" data-pvdrag="' + esc(f.name) + '"><input type="checkbox" data-act="pvpick" data-name="' + esc(f.name) + '" ' + (pvUsed(f.name) ? 'checked' : '') + ' /> ' + esc(f.name) + '</label>';
       }).join('') + '</div>' +
-      '<div class="pvlbl">Drag fields between areas below:</div>' +
       '<div class="pvareas">' + PV_AREAS.map(function (a) { return area(a[0], a[1], a[2]); }).join('') + '</div>' +
-      '<div class="pvvals"><label class="pvlbl">Values</label><select class="pvsel" data-act="pvval">' +
-        Object.keys(PV_VALS).map(function (k) { return '<option ' + (pv.vals[0] === k ? 'selected' : '') + ' value="' + k + '">' + PV_VALS[k] + '</option>'; }).join('') +
-      '</select></div>' +
       '<div class="pvfoot"><button class="btn small" data-act="pvreset">Reset this table</button>' +
       '<button class="btn small primary" data-act="fields">Done</button></div></aside>';
   }
@@ -3057,34 +3357,35 @@ nav.side .railhead{margin-top:10px}
   function renderPivot() {
     var pv = state.pivot;
     if (!activeDs()) return '';
+    if (!pv.vals || !pv.vals.length) pv.vals = [{ f: PV_ROW, agg: 'count' }];
     var src = computeView(pv.scope || state.tab);
     var rows = src.filtered;
-    // Area filters apply on top of the tab's own filters.
     (pv.filters || []).forEach(function (fn) {
-      var pick = pv.fsel[fn];
-      if (!pick) return;
+      var sel = pv.fsel[fn];
+      if (!sel || !sel.length) return;
+      var set = {}; sel.forEach(function (x) { set[x] = 1; });
       var f = pvField(fn);
-      rows = rows.filter(function (r) { return pvVal(f, r) === pick; });
+      rows = rows.filter(function (r) { return set[pvVal(f, r)]; });
     });
     var rowFs = (pv.rows || []).map(pvField).filter(Boolean);
     var colFs = (pv.cols || []).map(pvField).filter(Boolean);
     if (!rowFs.length) rowFs = [pvField('Current_location')].filter(Boolean);
-    var val = pv.vals[0] || 'awb', money = val === 'value';
-    var pick = function (c) {
-      if (!c) return 0;
-      return val === 'value' ? c.v : val === 'hov' ? c.h : val === 'mani' ? Object.keys(c.m).length : c.n;
-    };
+    var vals = pv.vals.filter(function (v) { return pvField(v.f); });
+    if (!vals.length) vals = [{ f: PV_ROW, agg: 'count' }];
+    var vFs = vals.map(function (v) { return pvField(v.f); });
+    vFs.forEach(function (f, i) { if (f && f.name === PV_ROW) f.pseudo = true; });
+    var nv = vals.length;
+    var mk = function () { return vals.map(pvAcc); };
     var G = new Map(), colSet = {};
     rows.forEach(function (r) {
       var keys = rowFs.map(function (f) { return pvVal(f, r); });
       var kk = keys.join('\u001f');
       var g = G.get(kk);
-      if (!g) { g = { keys: keys, cells: {}, tot: { n: 0, v: 0, h: 0, m: {} } }; G.set(kk, g); }
+      if (!g) { g = { keys: keys, cells: {}, tot: mk() }; G.set(kk, g); }
       var ck = colFs.length ? colFs.map(function (f) { return pvVal(f, r); }).join(' · ') : '*';
       colSet[ck] = 1;
-      var c = g.cells[ck] || (g.cells[ck] = { n: 0, v: 0, h: 0, m: {} });
-      c.n++; c.v += r.value; if (r.hov) c.h++; c.m[r.mcode] = 1;
-      g.tot.n++; g.tot.v += r.value; if (r.hov) g.tot.h++; g.tot.m[r.mcode] = 1;
+      var c = g.cells[ck] || (g.cells[ck] = mk());
+      for (var i = 0; i < nv; i++) { pvAdd(c[i], vals[i], vFs[i], r); pvAdd(g.tot[i], vals[i], vFs[i], r); }
     });
     var colKeys = Object.keys(colSet).sort(function (a, b) {
       var na = parseFloat(a), nb = parseFloat(b);
@@ -3092,34 +3393,48 @@ nav.side .railhead{margin-top:10px}
       return a.localeCompare(b);
     });
     var data = Array.from(G.values()).map(function (g) {
-      return { keys: g.keys, cells: g.cells, total: pick(g.tot) };
+      return { keys: g.keys, cells: g.cells, tot: g.tot, total: pvRes(g.tot[0], vals[0].agg) };
     }).sort(function (a, b) { return b.total - a.total; });
 
     var cdefs = rowFs.map(function (f, i) { return { h: f.name, v: function (x) { return x.keys[i]; } }; });
-    cdefs.push({ h: PV_VALS[val], num: true, pend: true, money: money,
-      v: function (x) { return x.total; }, f: function (x) { return money ? inr(x.total) : num(x.total); } });
+    vals.forEach(function (v, vi) {
+      cdefs.push({ h: (colFs.length ? 'Total · ' : '') + pvValLabel(v), num: true, pend: vi === 0, money: pvIsMoney(v),
+        v: function (x) { return pvRes(x.tot[vi], v.agg); }, f: function (x) { return pvFmt(pvRes(x.tot[vi], v.agg), v); } });
+    });
+    var capped = false;
     if (colFs.length) {
-      var maxOf = function (x) { var m = 0; colKeys.forEach(function (k) { var y = pick(x.cells[k]); if (y > m) m = y; }); return m; };
-      colKeys.slice(0, 60).forEach(function (k) {
-        cdefs.push({ h: k, num: true, money: money,
-          v: function (x) { return pick(x.cells[k]); },
-          cls: function (x) { var m = maxOf(x), y = pick(x.cells[k]); if (!y || !m) return ''; var fr = y / m;
-            return fr >= 0.75 ? 'h4' : fr >= 0.5 ? 'h3' : fr >= 0.25 ? 'h2' : 'h1'; },
-          f: function (x) { var y = pick(x.cells[k]); return y ? (money ? inr(y) : num(y)) : '<span class="zero">·</span>'; } });
+      var maxCols = Math.max(1, Math.floor(60 / nv));
+      if (colKeys.length > maxCols) capped = true;
+      colKeys.slice(0, maxCols).forEach(function (k) {
+        vals.forEach(function (v, vi) {
+          var rowMax = function (x) { var m = 0; colKeys.forEach(function (kk) { var y = pvRes(x.cells[kk] && x.cells[kk][vi], v.agg); if (y > m) m = y; }); return m; };
+          cdefs.push({ h: nv > 1 ? k + ' · ' + pvValLabel(v) : k, num: true, money: pvIsMoney(v),
+            v: function (x) { return pvRes(x.cells[k] && x.cells[k][vi], v.agg); },
+            cls: nv > 1 ? undefined : function (x) { var m = rowMax(x), y = pvRes(x.cells[k] && x.cells[k][vi], v.agg); if (!y || !m) return ''; var fr = y / m;
+              return fr >= 0.75 ? 'h4' : fr >= 0.5 ? 'h3' : fr >= 0.25 ? 'h2' : 'h1'; },
+            f: function (x) { var c = x.cells[k]; var y = pvRes(c && c[vi], v.agg); return (c && (y || v.agg === 'average')) ? pvFmt(y, v) : '<span class="zero">·</span>'; } });
+        });
       });
     }
-    var fbar = (pv.filters || []).length ? '<div class="subbox"><span class="meta">Report filters:</span>' +
+    var fbar = (pv.filters || []).length ? '<div class="subbox pvfbar"><span class="meta">Pivot filters:</span>' +
       pv.filters.map(function (fn) {
-        var f = pvField(fn);
-        var vals = Array.from(new Set(src.filtered.map(function (r) { return pvVal(f, r); }))).sort().slice(0, 300);
-        return '<label class="subopt">' + esc(fn) + ' <select data-act="pvfsel" data-name="' + esc(fn) + '">' +
-          '<option value="">All</option>' + vals.map(function (v) { return '<option ' + (pv.fsel[fn] === v ? 'selected' : '') + ' value="' + esc(v) + '">' + esc(v) + '</option>'; }).join('') +
-          '</select></label>';
+        var f = pvField(fn), sel = pv.fsel[fn] || [], panel = '';
+        if (state.pvOpen === fn) {
+          var qq = (state.pvQ || '').toLowerCase(), cnt = {};
+          src.filtered.forEach(function (r) { var x = pvVal(f, r); cnt[x] = (cnt[x] || 0) + 1; });
+          var opts = Object.keys(cnt).sort().filter(function (x) { return !qq || x.toLowerCase().indexOf(qq) >= 0; });
+          panel = '<div class="fpanel"><input class="fsearch pvfsearch" data-act="pvfsearch" placeholder="Search values…" value="' + esc(state.pvQ || '') + '" />' +
+            '<div class="fbtns"><button data-act="pvfall" data-name="' + esc(fn) + '">Select all shown</button><button data-act="pvfnone" data-name="' + esc(fn) + '">Clear</button></div>' +
+            '<div class="flist">' + opts.slice(0, 300).map(function (x) {
+              return '<label class="fopt"><input type="checkbox" data-act="pvftoggle" data-name="' + esc(fn) + '" data-val="' + esc(x) + '" ' + (sel.indexOf(x) >= 0 ? 'checked' : '') + ' /><span>' + esc(x) + '</span><em>' + num(cnt[x]) + '</em></label>';
+            }).join('') + '</div>' + (opts.length > 300 ? '<div class="fmore">Showing 300 of ' + num(opts.length) + ' — type to narrow.</div>' : '') + '</div>';
+        }
+        return '<div class="chipwrap"><button class="chip ' + (sel.length ? 'on' : '') + '" data-act="pvfopen" data-name="' + esc(fn) + '">' + esc(fn) + (sel.length ? ' · ' + sel.length + ' selected' : ' · All') + ' ▾</button>' + panel + '</div>';
       }).join('') + '</div>' : '';
-    return '<section class="card"><div class="ch"><h2>' + esc(PV_VALS[val]) + ' · ' + rowFs.map(function (f) { return f.name; }).join(' × ') +
+    return '<section class="card"><div class="ch"><h2>' + vals.map(pvValLabel).join(', ') + ' · ' + rowFs.map(function (f) { return f.name; }).join(' × ') +
       (colFs.length ? ' × ' + colFs.map(function (f) { return f.name; }).join(' × ') : '') + '</h2></div>' +
       '<div class="meta">Pivoting ' + num(rows.length) + ' AWBs from ' + TAB_TITLE[pv.scope || state.tab] +
-      (colFs.length && colKeys.length > 60 ? ' · first 60 of ' + num(colKeys.length) + ' column values' : '') +
+      (capped ? ' · first ' + Math.max(1, Math.floor(60 / nv)) + ' of ' + num(colKeys.length) + ' column values' : '') +
       '. Use Copy table to paste into Excel.</div>' + fbar +
       tbl('pivot', cdefs, data, { limit: 500, select: false, sortForce: { i: rowFs.length, dir: -1 } }) + '</section>';
   }
@@ -3838,7 +4153,7 @@ nav.side .railhead{margin-top:10px}
       return;
     }
     var t = state.tab, view = computeView(t); state.view = view; secIdx = 0;
-    var html = t === 'fwd' ? renderFwd(view) : t === 'mm' ? renderMM(view) : t === 'lh' ? renderLH(view) : renderLM(view);
+    var html = t === 'fwd' ? renderFwd(view) : t === 'lmmm' ? renderLMMM() : t === 'mm' ? renderMM(view) : t === 'lh' ? renderLH(view) : renderLM(view);
     var isLiab = t === 'mm' || t === 'lh' || t === 'lm';
     body.innerHTML = (state.showFields ? renderPivot() : '') + (isLiab ? subTabs() : '') + html;
   }
@@ -3968,7 +4283,7 @@ nav.side .railhead{margin-top:10px}
     document.addEventListener('click', function (ev) {
       if (rzMoved) { rzMoved = false; return; }
       var el = ev.target.closest('[data-act]');
-      if (!el) { if (state.openFilter && !ev.target.closest('.fpanel')) { state.openFilter = null; renderFilters(); } return; }
+      if (!el) { if (state.pvOpen && !ev.target.closest('.fpanel')) { state.pvOpen = null; renderBody(); } if (state.openFilter && !ev.target.closest('.fpanel')) { state.openFilter = null; renderFilters(); } return; }
       var act = el.getAttribute('data-act');
       if (el.tagName === 'INPUT' && el.type === 'checkbox') return;
       if (act === 'tab') { closePopup(); state.tab = (el.dataset.tab === 'trend' || TABS.indexOf(el.dataset.tab) >= 0) ? el.dataset.tab : 'fwd'; state.openFilter = null; renderAll(); }
@@ -3994,9 +4309,23 @@ nav.side .railhead{margin-top:10px}
         pvRemove(nm2); pv2[to].push(nm2); renderAll();
       }
       else if (act === 'pvdrop') { pvRemove(el.dataset.name); renderAll(); }
+      else if (act === 'pvvdrop') { state.pivot.vals.splice(+el.dataset.idx, 1); renderAll(); }
+      else if (act === 'pvvmove') { var vi0 = +el.dataset.idx; pvMove(state.pivot.vals, vi0, vi0 + (+el.dataset.dir)); renderAll(); }
+      else if (act === 'pvfopen') { state.pvOpen = state.pvOpen === el.dataset.name ? null : el.dataset.name; state.pvQ = ''; renderBody(); ev.stopPropagation(); }
+      else if (act === 'pvfall' || act === 'pvfnone') {
+        var pfn = el.dataset.name, pfld = pvField(pfn);
+        if (act === 'pvfnone') delete state.pivot.fsel[pfn];
+        else {
+          var pq = (state.pvQ || '').toLowerCase(), pcur = state.pivot.fsel[pfn] || [], pset = {};
+          computeView(state.pivot.scope || state.tab).filtered.forEach(function (r) { var x = pvVal(pfld, r); if (!pq || x.toLowerCase().indexOf(pq) >= 0) pset[x] = 1; });
+          Object.keys(pset).slice(0, 300).forEach(function (x) { if (pcur.indexOf(x) < 0) pcur.push(x); });
+          state.pivot.fsel[pfn] = pcur;
+        }
+        renderBody();
+      }
       else if (act === 'pvreset') {
         state.pivot.rows = ['Current_location']; state.pivot.cols = ['Ageing band (20+)'];
-        state.pivot.filters = []; state.pivot.fsel = {}; state.pivot.vals = ['awb']; renderAll();
+        state.pivot.filters = []; state.pivot.fsel = {}; state.pivot.vals = [{ f: PV_ROW, agg: 'count' }]; state.pvOpen = null; renderAll();
       }
       else if (act === 'cattog') { var ck = el.dataset.cat; state.catOpen[ck] = !state.catOpen[ck]; renderBody(); }
       else if (act === 'podtog') { var pk = el.dataset.pod; state.podOpen[pk] = !state.podOpen[pk]; renderBody(); }
@@ -4007,6 +4336,14 @@ nav.side .railhead{margin-top:10px}
       else if (act === 'tcopy') copyTable(el.dataset.table, el);
       else if (act === 'wreset') { delete state.colW[el.dataset.table]; renderBody(); }
       else if (act === 'wfit') { fitColumns(el.dataset.table); }
+      else if (act === 'xtog') { var xk = el.dataset.xk; state.xOpen[xk] = el.dataset.xd === '1' ? (state.xOpen[xk] === false) : !state.xOpen[xk]; renderBody(); }
+      else if (act === 'hovtog') { state.tblHov[el.dataset.table] = !state.tblHov[el.dataset.table]; renderBody(); }
+      else if (act === 'expby') { state.expBy = el.dataset.val; state.xOpen = {}; renderBody(); }
+      else if (act === 'dcdcdim') { state.dcdcDim = el.dataset.val; renderBody(); }
+      else if (act === 'anatog') { var bk = el.dataset.val; state.anaOff[bk] = !state.anaOff[bk]; renderBody(); }
+      else if (act === 'anaage') { state.anaAge = !state.anaAge; renderBody(); }
+      else if (act === 'navcoll') { state.navCollapsed = !state.navCollapsed; try { localStorage.setItem('dclm-navcol', state.navCollapsed ? '1' : '0'); } catch (e) {} renderNav(); }
+      else if (act === 'ftog') { state.filtersOpen = !state.filtersOpen; try { localStorage.setItem('dclm-fopen', state.filtersOpen ? '1' : '0'); } catch (e) {} renderFilters(); }
       else if (act === 'export') doExport(el.dataset.kind);
       else if (act === 'recalc') renderAll();
       else if (act === 'sec') {
@@ -4085,8 +4422,13 @@ nav.side .railhead{margin-top:10px}
         renderBody();
       }
       else if (act === 'pvscope') { state.pivot.scope = el.value; renderAll(); }
-      else if (act === 'pvval') { state.pivot.vals = [el.value]; renderAll(); }
-      else if (act === 'pvfsel') { state.pivot.fsel[el.dataset.name] = el.value; renderBody(); }
+      else if (act === 'pvagg') { state.pivot.vals[+el.dataset.idx].agg = el.value; renderAll(); }
+      else if (act === 'pvvf') { var pvv = state.pivot.vals[+el.dataset.idx]; pvv.f = el.value; if (pvv.agg !== 'count' && pvv.agg !== 'distinct' && el.value === PV_ROW) pvv.agg = 'count'; renderAll(); }
+      else if (act === 'pvftoggle') {
+        var tf = state.pivot.fsel[el.dataset.name] || (state.pivot.fsel[el.dataset.name] = []), ti = tf.indexOf(el.dataset.val);
+        if (el.checked && ti < 0) tf.push(el.dataset.val); else if (!el.checked && ti >= 0) tf.splice(ti, 1);
+        renderBody();
+      }
       else if (act === 'pvpick') {
         var nm = el.dataset.name;
         if (el.checked) { if (!pvUsed(nm)) state.pivot.rows.push(nm); } else pvRemove(nm);
@@ -4100,6 +4442,10 @@ nav.side .railhead{margin-top:10px}
     document.addEventListener('input', function (ev) {
       var el = ev.target, act = el.getAttribute && el.getAttribute('data-act');
       if (act === 'search') { state.tabs[state.tab].search = el.value; renderBody(); }
+      else if (act === 'pvfsearch') {
+        state.pvQ = el.value; renderBody();
+        var pfi = document.querySelector('.pvfsearch'); if (pfi) { pfi.focus(); pfi.setSelectionRange(el.value.length, el.value.length); }
+      }
       else if (act === 'pvsearch') {
         state.pivot.search = el.value; renderHeader();
         var pi = document.querySelector('.pvsearch'); if (pi) { pi.focus(); pi.setSelectionRange(el.value.length, el.value.length); }
@@ -4121,6 +4467,37 @@ nav.side .railhead{margin-top:10px}
       if (state.sync) { if (state.sync.phase !== 'run') { state.sync = null; renderSync(); } return; }
       if (state.pending) { state.pending = null; renderPending(); return; }
       closePopup();
+    });
+    // Field list drag and drop: fields and chips can be dropped on any area, before or after another chip.
+    var pvDrag = null;
+    document.addEventListener('dragstart', function (ev) {
+      var t = ev.target.closest && ev.target.closest('[data-pvdrag], .pvchip[data-area]'); if (!t) return;
+      pvDrag = t.dataset.pvdrag ? { name: t.dataset.pvdrag, from: null, idx: -1 } : { name: t.dataset.name, from: t.dataset.area, idx: +t.dataset.idx };
+      try { ev.dataTransfer.setData('text/plain', pvDrag.name); ev.dataTransfer.effectAllowed = 'move'; } catch (e) {}
+    });
+    document.addEventListener('dragover', function (ev) {
+      if (!pvDrag) return; var ar = ev.target.closest && ev.target.closest('.pvarea'); if (!ar) return;
+      ev.preventDefault(); Array.prototype.forEach.call(document.querySelectorAll('.pvarea.over'), function (x) { if (x !== ar) x.classList.remove('over'); }); ar.classList.add('over');
+    });
+    document.addEventListener('dragend', function () { pvDrag = null; Array.prototype.forEach.call(document.querySelectorAll('.pvarea.over'), function (x) { x.classList.remove('over'); }); });
+    document.addEventListener('drop', function (ev) {
+      if (!pvDrag) return; var ar = ev.target.closest && ev.target.closest('.pvarea'); if (!ar) return;
+      ev.preventDefault();
+      var to = ar.dataset.area, pv = state.pivot, d = pvDrag; pvDrag = null;
+      var chipEl = ev.target.closest('.pvchip'), at = chipEl ? +chipEl.dataset.idx : -1;
+      if (to === 'vals') {
+        if (d.from === 'vals') { pvMove(pv.vals, d.idx, at < 0 ? pv.vals.length - 1 : at); }
+        else { if (d.from) pvRemove(d.name); pv.vals.splice(at < 0 ? pv.vals.length : at, 0, { f: d.name, agg: pvDefaultAgg(d.name) }); }
+      } else {
+        if (d.from === 'vals') pv.vals.splice(d.idx, 1);
+        var sameBefore = d.from === to ? pv[to].indexOf(d.name) : -1;
+        pvRemove(d.name);
+        var pos = at < 0 ? pv[to].length : at;
+        if (sameBefore >= 0 && sameBefore < at) pos = at - 0;
+        if (sameBefore >= 0 && sameBefore < at) pos = Math.min(pos, pv[to].length);
+        pv[to].splice(pos, 0, d.name);
+      }
+      renderAll();
     });
     document.addEventListener('mousemove', chartHover);
     document.addEventListener('mouseout', function (ev) { if (ev.target.classList && ev.target.classList.contains('lc-hit')) chartLeave(ev); });
