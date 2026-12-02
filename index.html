@@ -3061,7 +3061,7 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
       mtHov('fwd-ov', ddSw) + expSw + treeTable('fwd-ov', oNodes, ageCols(t, oRows), ag, ddMode ? { pop: oRows, labelHead: ovHead } : { pop: oRows }), 'fwd-ov', true));
 
     // 2. Top destinations (hubs), ageing-wise: hubs above 15K product value, top 15 by AWBs, each opens to its current locations
-    var dRows = hv('fwd-topdest', allMT);
+    var dRows = hv('fwd-topdest', mtScope(allMT, 'DCH2'));
     var dTot = {}; dRows.forEach(function (r) { var k = r.dest || '(blank)'; dTot[k] = (dTot[k] || 0) + r.value; });
     var hubEnt = byCount(groupBy(dRows, function (r) { return r.dest || '(blank)'; })).filter(function (e) { return dTot[e[0]] > 15000; }).slice(0, 15);
     var hubSet = {}; hubEnt.forEach(function (e) { hubSet[e[0]] = 1; });
@@ -3070,7 +3070,7 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     });
     var dOther = dRows.filter(function (r) { return !hubSet[r.dest || '(blank)']; });
     if (dOther.length) dNodes.push({ key: 'td|~o', label: 'Other ' + new Set(dOther.map(function (r) { return r.dest || '(blank)'; })).size + ' hubs', rows: dOther, kids: null, last: true });
-    out.push(section('Top destinations — ageing-wise pendency', 'Top 15 hubs (manifest destination) with more than ₹15,000 product value in the selected region and ageing. Open a hub to see its current locations; the rest are rolled into "Other".',
+    out.push(section('Top destinations — ageing-wise pendency', 'Manifest type DCH2 only. Top 15 hubs (manifest destination) with more than ₹15,000 product value in the selected region and ageing. Open a hub to see its current locations; the rest are rolled into "Other".',
       '<div class="tmetric">' + hovPill('fwd-topdest') + '</div>' + treeTable('fwd-topdest', dNodes, ageCols(t, dRows), ag, { labelHead: 'Manifest destination (hub) / Current location', pop: dRows }), 'fwd-topdest', true));
 
     // 3. To focus on: AWBs above 5,000 product value, POD Mapping > manifest destination
@@ -3081,32 +3081,19 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     out.push(section('To focus on — AWBs above ₹5,000', 'AWBs with product value above ₹5,000, by POD Mapping and manifest destination. Click a destination to see the AWBs.',
       treeTable('fwd-focus', fNodes, ageCols(t, fRows), ag, { labelHead: 'POD Mapping / Manifest destination', pop: fRows }), 'fwd-focus', true));
 
-    // 5. Category level misses (parents collapse)
-    var r1 = mtScope(all, '');
-    var cg = new Map();
-    r1.forEach(function (r) {
-      var cat = r.mainCat || 'Others', g = cg.get(cat);
-      if (!g) { g = { key: cat, n: 0, value: 0, hov: 0, d: new Map() }; cg.set(cat, g); }
-      g.n++; g.value += r.value; if (r.hov) g.hov++;
-      var dk = r.dest || '(blank)', x = g.d.get(dk);
-      if (!x) { x = { key: dk, g: cat, n: 0, value: 0, hov: 0 }; g.d.set(dk, x); }
-      x.n++; x.value += r.value; if (r.hov) x.hov++;
-    });
-    var catRows = [];
-    Array.from(cg.values()).forEach(function (g) {
-      var ck = 'cat|' + g.key, open = state.xOpen[ck] !== false;
-      catRows.push({ key: g.key, g: g.key, parent: true, open: open, xk: ck, n: g.n, value: g.value, hov: g.hov });
-      if (open) Array.from(g.d.values()).sort(function (a, b) { return b.value - a.value; }).slice(0, 10).forEach(function (x) { catRows.push(x); });
-    });
-    out.push(section('Category level misses — top destinations under each category', 'Categories sorted by product value; the 10 destinations with the most product value sit under each category. Click a category to collapse it.',
-      tbl('fwd-cat', [
-        { h: 'Category / destination', v: function (x) { return x.key; }, f: function (x) { return x.parent ? '<b><span class="treebtn">' + (x.open ? '&#9662;' : '&#9656;') + '</span> ' + esc(x.key) + '</b>' : '<span class="cellw">&nbsp;&nbsp;&nbsp;&#8627; ' + esc(x.key) + '</span>'; } },
-        { h: 'Grand total', num: true, pend: true, v: function (x) { return x.n; } },
-        { h: 'HOV', num: true, v: function (x) { return x.hov; } },
-        { h: 'Product value ₹', num: true, money: true, v: function (x) { return x.value; }, f: function (x) { return inr(x.value); } }
-      ], catRows, { select: false, limit: 400, treeParent: function (x) { return !!x.parent; }, treeGroup: function (x) { return x.g; }, sortForce: { i: 3, dir: -1 },
-        rowAttrs: function (x) { return x.parent ? ' data-act="xtog" data-xk="' + esc(x.xk) + '" data-xd="1"' : ''; },
-        totalFilter: function (x) { return !!x.parent; } }), 'fwd-cat', false));
+    // 5. Category level misses, ageing-wise (categories closed by default)
+    var cRows = hv('fwd-cat', all);
+    var cValTot = {};
+    var cNodes = Array.from(groupBy(cRows, function (r) { return r.mainCat || 'Others'; }).entries()).map(function (e) {
+      var v = 0; e[1].forEach(function (r) { v += r.value; });
+      return { key: 'cat|' + e[0], label: e[0], rows: e[1], _v: v, kids: function () {
+        return byCount(groupBy(e[1], function (r) { return r.dest || '(blank)'; })).map(function (d) {
+          var dv = 0; d[1].forEach(function (r) { dv += r.value; }); return { label: d[0], rows: d[1], _v: dv };
+        }).sort(function (x, y) { return y._v - x._v; }).slice(0, 10).map(function (d) { return { key: 'cat|' + e[0] + '|' + d.label, label: d.label, rows: d.rows, kids: null }; });
+      } };
+    }).sort(function (x, y) { return y._v - x._v; });
+    out.push(section('Category level misses — top destinations under each category', 'Categories sorted by product value; the 10 destinations with the most product value sit under each category. Open a category to see them. Ageing-wise, same filters as the tables above.',
+      '<div class="tmetric">' + hovPill('fwd-cat') + '</div>' + treeTable('fwd-cat', cNodes, ageCols(t, cRows), ag, { labelHead: 'Category / destination', pop: cRows }), 'fwd-cat', false));
 
     // 6. MM HOV table (moved from MM Liability)
     var hAge = state.mmHovAge || 15;
@@ -3137,7 +3124,8 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     if (state.myRegion) fwdAll = fwdAll.filter(function (r) { return (r.region || '(blank)') === state.myRegion; });
 
     // 1 — collated-bucket analysis for whatever region / DC is filtered
-    var aRows = mtScope(fwdAll, state.tblMT['mm-ana'] || '');
+    var hvm = function (id, rs) { return state.tblHov[id] ? rs.filter(function (r) { return r.hov2; }) : rs; };
+    var aRows = hvm('mm-ana', mtScope(fwdAll, state.tblMT['mm-ana'] || ''));
     var BK = ['Connected correctly', 'DC/XD miss', 'CCTV issue', 'WIP'];
     var bcols = BK.concat(['Other']).map(function (k) { return { key: k, label: k === 'WIP' ? 'WIP (#N/A)' : k === 'DC/XD miss' ? 'DC/XD miss (incl. seal mismatch)' : k === 'Other' ? 'Other (report issue, SDD, duplicate PTL)' : k }; });
     var sealN = aRows.filter(function (r) { return r.mmColl === 'Seal mismatch'; }), sealV = sealN.reduce(function (x, r) { return x + r.value; }, 0);
@@ -3161,11 +3149,11 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
       anaBody = crossTable('mm-ana', aSel, 'loc', bcols.filter(function (c) { return onB.indexOf(c.key) >= 0; }), anaKey, { mode: 'records', noSpike: true, hovLast: true });
     }
     out.push(section('DC level overall analysis view', 'DC/XD miss includes seal mismatch. Of the DC/XD miss, <b>seal mismatch</b> is ' + num(sealN.length) + ' AWB · ' + inr(sealV) + '. All buckets are shown; untick one to narrow. "Show ageing" splits each location by ageing, with a row per bucket.',
-      mtPicker('mm-ana') + bkBtns + anaBody, 'mm-ana', true));
+      mtHov('mm-ana') + bkBtns + anaBody, 'mm-ana', true));
     // Seal mismatch table: the collated-bucket table cut to the seal bucket only
-    var sealRows = mtScope(fwdAll, state.tblMT['mm-seal'] || '').filter(function (r) { return r.mmColl === 'Seal mismatch'; });
+    var sealRows = hvm('mm-seal', mtScope(fwdAll, state.tblMT['mm-seal'] || '')).filter(function (r) { return r.mmColl === 'Seal mismatch'; });
     out.push(section('Seal mismatch — Current location × ageing', 'Collated bucket “Seal mismatch” only: MM remark seal mismatch @ origin, GC created 2 bags for same manifest, and Landroval seal mismatch / possible seal mismatch (including duplicate PTL with Landroval seal mismatch).',
-      mtPicker('mm-seal') + crossTable('mm-seal', sealRows, 'loc', ageCols('mm', sealRows), ageGet, { mode: 'records' }), 'mm-seal', true));
+      mtHov('mm-seal') + crossTable('mm-seal', sealRows, 'loc', ageCols('mm', sealRows), ageGet, { mode: 'records' }), 'mm-seal', true));
 
     // Action user trend — second table, driven by the ageing window selected above.
     var s2 = state.tabs.mm;
