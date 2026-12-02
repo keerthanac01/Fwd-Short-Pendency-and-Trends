@@ -899,7 +899,7 @@ nav.side .railhead{margin-top:10px}
     sheetPriority: ['Base', 'Short_Dispatched'],
     tabs: {
       overall: { label: 'DCH Overall Pendency', manifestType: 'DCH2',  ageMin: 3, ageMax: 15 },
-      fwd:  { label: 'Forward Short Shipment Pendency', manifestType: 'DCH2', ageMin: 3, ageMax: 15 },
+      fwd:  { label: 'Forward Pendency', manifestType: 'ALL', ageMin: 3, ageMax: 15 },
       mm:   { label: 'MM Liability',        manifestType: 'DCH2',  ageMin: 3, ageMax: 15 },
       lh:   { label: 'LH Liability',        manifestType: 'DCH2',  ageMin: 3, ageMax: 30 },
       lm:   { label: 'LM Liability',        manifestType: 'DCH2',  ageMin: 3, ageMax: 15 },
@@ -1014,7 +1014,7 @@ nav.side .railhead{margin-top:10px}
       if (inList(CB_DCXD, m)) return 'DC/XD miss';
       if (inList(CB_REPORT, m)) return 'Report issue';
       if (m === 'sdd shipment' || m === 'sdd') return 'SDD';
-      if (m.indexOf('duplicate ptl') === 0) return 'Duplicate PTL / Manual station';
+      if (m.indexOf('duplicate ptl') === 0) return inList(CB_LAND_SEAL, l) ? 'Seal mismatch' : 'Duplicate PTL / Manual station';
     }
     // Nothing usable in the MM remark: fall back to Landroval, else it is still to be worked.
     if (inList(CB_LAND_OK, l)) return 'Connected correctly';
@@ -1735,9 +1735,8 @@ nav.side .railhead{margin-top:10px}
   var VALUE_COL = 'Product_Value2';
   var hk = function (h) { return String(h === null || h === undefined ? '' : h).toLowerCase().replace(/[^a-z0-9]/g, ''); };
 
-  var token = '', pocPass = '';
+  var token = '';
   function setToken(t) { token = t || ''; }
-  function setPocPass(p) { pocPass = p || ''; }
   function url() { try { return localStorage.getItem('dclm_api_url') || API_URL; } catch (e) { return API_URL; } }
   function setUrl(u) { try { localStorage.setItem('dclm_api_url', String(u || '').trim()); } catch (e) {} }
   function configured() { return !!url(); }
@@ -1745,7 +1744,6 @@ nav.side .railhead{margin-top:10px}
   function get(params, auth) {
     var u = url(); if (!u) return Promise.reject(new Error('No backend URL set.'));
     if (auth) params.token = token;
-    if (params.action !== 'ping' && params.action !== 'pocLogin' && params.action !== 'pocWho') params.tok = pocPass || token;   // every data read carries a login; the backend filters by it
     var q = Object.keys(params).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
     var opt = { method: 'GET', redirect: 'follow' }, timer = null;
     if (params.action === 'range' && window.AbortController) {   // a hanging range read is dropped after 90 s instead of blocking the file
@@ -1756,7 +1754,7 @@ nav.side .railhead{margin-top:10px}
   }
   function post(body) {
     var u = url(); if (!u) return Promise.reject(new Error('No backend URL set.'));
-    body.token = token || pocPass;
+    body.token = token;
     // text/plain avoids a CORS preflight, which Apps Script web apps do not answer.
     return fetch(u, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(readJson);
   }
@@ -1795,11 +1793,6 @@ nav.side .railhead{margin-top:10px}
   /* ---------- reads (anyone) ---------- */
   function ping() { return get({ action: 'ping' }); }
   function whoami() { return get({ action: 'whoami' }, true); }
-  function pocLogin(email, code) { return get({ action: 'pocLogin', email: email, code: code }); }
-  function pocWho(pass) { return get({ action: 'pocWho', poc: pass }); }
-  function pocList() { return get({ action: 'pocList' }, true); }
-  function pocSync() { return post({ action: 'pocSync' }); }
-  function pocReset(email) { return post({ action: 'pocReset', email: email }); }
   function days() { return get({ action: 'days' }).then(function (d) { return { days: d.days || [], snaps: d.snaps || [] }; }); }
   function monthsOf(list) { var s = {}; list.forEach(function (x) { s[x.day.slice(0, 7)] = 1; }); return Object.keys(s).sort(); }
   function trendFile(which, month) { return get({ action: 'trends', which: which, month: month || '' }).then(function (d) { return gunzipB64(d.data); }).then(lines); }
@@ -1947,7 +1940,7 @@ nav.side .railhead{margin-top:10px}
   }
 
   window.SYNC = {
-    url: url, setUrl: setUrl, configured: configured, setToken: setToken, ping: ping, whoami: whoami, pocLogin: pocLogin, pocWho: pocWho, pocList: pocList, pocSync: pocSync, pocReset: pocReset, setPocPass: setPocPass,
+    url: url, setUrl: setUrl, configured: configured, setToken: setToken, ping: ping, whoami: whoami,
     days: days, trends: trends, hub: hub, boot: boot, snapshot: snapshot, files: files, download: download, remoteFile: remoteFile, awb: awb,
     commitDay: commitDay, loadRca: loadRca, saveRca: saveRca, monthsOf: monthsOf
   };
@@ -1957,9 +1950,9 @@ nav.side .railhead{margin-top:10px}
 (function () {
   'use strict';
   var V = window.VIS, C = V.CONFIG;
-  var TABS = ['fwd', 'pend', 'lh', 'hov', 'top', 'mm', 'lm'];
+  var TABS = ['fwd', 'lh', 'mm', 'lm'];
   var TAB_SHORT = { pend: 'PEND', hov: 'HOV', top: 'TOP', fwd: 'FWD', mm: 'MM', lh: 'LH', lm: 'LM', liab: 'LIAB', trend: 'TREND' };
-  var TAB_TITLE = { fwd: 'Forward DCLM pendency', pend: 'Pendency', hov: 'HOV', top: 'Top 10 LM hubs and PODs', mm: 'MM Liability', lh: 'Lane level (LH liability)', lm: 'LM Liability', liab: 'Liability', trend: 'Forward short trends', poc: 'POC access' };
+  var TAB_TITLE = { fwd: 'Forward Pendency', mm: 'MM Liability', lh: 'Lane level (LH liability)', lm: 'LM Liability', liab: 'Liability', trend: 'Forward short trends' };
   var TAB_FIELDS = {
     fwd: ['loc', 'region', 'dest', 'lane', 'pod', 'podZone', 'origin', 'seller', 'mainCat', 'mmColl', 'lmColl', 'hov2', 'mcode'],
     pend: ['loc', 'region', 'dest', 'lane', 'pod', 'podZone', 'origin', 'seller', 'mainCat', 'mmColl', 'lmColl', 'hov2', 'mcode'],
@@ -1998,7 +1991,7 @@ nav.side .railhead{margin-top:10px}
     remarks: new Map(), snaps: [], navMini: false, sort: {}, colW: {}, openFilter: null, filterSearch: '',
     mmSub: {}, mmBk: {}, podSel: {}, prodDim: 'pcat', missDim: 'loc', openSec: {}, tblMT: {}, tblMetric: {}, showFields: false, podOpen: {}, catOpen: {}, podPick: null,
     pivot: { scope: 'fwd', rows: ['Current_location'], cols: ['Ageing band (20+)'], filters: [], vals: ['awb'], fsel: {}, search: '' },
-    poc: null, pocForm: false, pocErr: '', pocAdmin: { rows: null, msg: '', busy: false }, fwdRegion: '', fwdLoc: null, myRegion: (function () { try { return localStorage.getItem('dclm-myregion') || ''; } catch (e) { return ''; } })(), backend: '', backendErr: '', showBackend: false, storageWarning: '', busy: '', error: '', notice: '', popup: null, view: null,
+    fwdRegion: '', fwdLoc: null, myRegion: (function () { try { return localStorage.getItem('dclm-myregion') || ''; } catch (e) { return ''; } })(), backend: '', backendErr: '', showBackend: false, storageWarning: '', busy: '', error: '', notice: '', popup: null, view: null,
     tabs: {},
     me: null, pending: null, sync: null, clientId: '',
     tr: { loaded: false, loading: '', err: '', days: [], snaps: [], main: [], closure: [], hubByDay: {}, hubLoading: false,
@@ -2006,7 +1999,7 @@ nav.side .railhead{margin-top:10px}
           cfg: { 'tr-dc': { lo: 3, hi: 20 }, 'tr-pod': { lo: 3, hi: 20, mt: 'D' }, 'tr-hub': { lo: 3, hi: 20, mt: 'D' },
                  'tr-client': { lo: 3, hi: 20, mt: '' }, 'tr-seller': { lo: 3, hi: 20, mt: '' }, 'tr-hov': { lo: 3, hi: 20, mt: '' }, 'tr-clo': { showAge: false, hideSmall: true, pair: '' } } }
   };
-  try { var sp = JSON.parse(localStorage.getItem('dclm-pivot') || 'null'); if (sp && sp.rows) { state.pivot.scope = sp.scope || 'fwd'; state.pivot.rows = sp.rows; state.pivot.cols = sp.cols || []; state.pivot.filters = sp.filters || []; state.pivot.vals = sp.vals || ['awb']; } } catch (e) {}
+  try { var sp = JSON.parse(localStorage.getItem('dclm-pivot') || 'null'); if (sp && sp.rows) { state.pivot.scope = (sp.scope && TABS.indexOf(sp.scope) >= 0) ? sp.scope : 'fwd'; state.pivot.rows = sp.rows; state.pivot.cols = sp.cols || []; state.pivot.filters = sp.filters || []; state.pivot.vals = sp.vals || ['awb']; } } catch (e) {}
   TABS.forEach(function (t) {
     state.tabs[t] = { manifestType: C.tabs[t].manifestType, ageMin: C.tabs[t].ageMin, ageMax: C.tabs[t].ageMax, search: '', fields: {}, valueMin: null, valueMax: null };
   });
@@ -2116,30 +2109,10 @@ nav.side .railhead{margin-top:10px}
 
   // ---------- view ----------
   function baseFilters(t) { var s = state.tabs[t]; return { manifestType: s.manifestType, ageMin: s.ageMin, ageMax: s.ageMax }; }
-  // ---------- POC access scope ----------
-  function dcNorm(s) { return String(s || '').toLowerCase().replace(/\b(dc|xd|hub|cd)\b/g, '').replace(/[^a-z0-9]/g, ''); }
-  function dcMatch(a, b) { a = dcNorm(a); b = dcNorm(b); return !!a && !!b && (a === b || (a.length >= 4 && b.length >= 4 && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0))); }
-  function pocLocked() { var p = state.poc; return p && (p.role === 'Regional' || p.role === 'Site') ? p : null; }
-  function inScope(r) {
-    var p = pocLocked();
-    if (p) {
-      if (p.role === 'Regional') { if ((p.regions || []).indexOf(String(r.region || '').trim()) < 0) return false; }
-      else if ((p.dcs || []).indexOf(String(r.loc || '').trim()) < 0) return false;
-    }
-    return !state.myRegion || (r.region || '(blank)') === state.myRegion;
-  }
-  function pocScopeText() { var p = state.poc; if (!p) return ''; return p.role === 'Site' ? (p.dcs || []).join(', ') : p.role === 'Regional' ? (p.regions || []).join(', ') : 'all regions'; }
-  function pocSave(p) { state.poc = p; window.SYNC.setPocPass(p ? p.pass : ''); try { if (p) localStorage.setItem('dclm_poc', JSON.stringify(p)); else localStorage.removeItem('dclm_poc'); } catch (e) {} }
-  function wipeCache() { return Promise.all([kvDel('active'), kvDel('tr:boot')]).catch(function () {}); }
-  function pocRestore() {
-    var raw = null; try { raw = JSON.parse(localStorage.getItem('dclm_poc') || 'null'); } catch (e) {}
-    if (!raw || !raw.pass) return;
-    window.SYNC.pocWho(raw.pass).then(function (r) { pocSave(Object.assign({ pass: raw.pass }, r.poc)); renderAll(); startData(); }).catch(function () { pocSave(null); renderAll(); });
-  }
   function computeView(t) {
     var s = state.tabs[t], recs = state.records;
     var base = V.tabRows(recs, t, baseFilters(t));
-    base = base.filter(inScope);
+    if (state.myRegion) base = base.filter(function (r) { return (r.region || '(blank)') === state.myRegion; });
     var noCat = { search: s.search, fields: Object.assign({}, s.fields), valueMin: s.valueMin, valueMax: s.valueMax };
     delete noCat.fields.category;
     if (t === 'lh') { delete noCat.fields.lane; noCat.search = ''; }
@@ -2173,13 +2146,11 @@ nav.side .railhead{margin-top:10px}
       (canUpload() ? '<label class="btn primary" for="upload">Upload Daily Base</label><input id="upload" type="file" accept=".xlsx,.xlsm,.xls,.csv" hidden />' : '') +
       (canUpload() && store().remote ? '<button class="btn" data-act="sync">Sync from Drive</button>' : '') +
       (ds ? '<button class="btn" data-act="fields">Field list</button>' : '') + daySelect() +
-      (state.poc ? '<span class="who" title="POC login">' + esc(state.poc.name || state.poc.email) + ' · ' + esc(state.poc.role) + ' · <a href="#" data-act="pocout">Sign out</a></span>' : (store().remote && !state.me ? '<button class="btn ghost" data-act="poclogin">POC login</button>' : '')) +
       (store().remote ? (state.me ? '<span class="who" title="' + esc(state.me.uploader ? 'Can upload' : 'View only') + '">' + esc(state.me.email) + ' · <a href="#" data-act="signout">Sign out</a></span>'
         : (state.loginUrl ? '<a class="btn ghost" href="' + esc(state.loginUrl + (state.loginUrl.indexOf('?') >= 0 ? '&' : '?') + 'action=login') + '">Uploader sign-in</a>'
           : state.clientId ? '<button class="btn ghost" data-act="signin">Uploader sign-in</button>' : '')) : '') +
       (window.SYNC && (!store().remote || canUpload() || !window.SYNC.configured()) ? '<button class="btn ghost" data-act="backend">Backend</button>' : '') +
       '</div></div>' +
-      (state.pocForm && !state.poc ? '<div class="signin"><span class="meta">POC login: your Shadowfax email and the access code you were given.</span> <input id="pocE" type="email" placeholder="email" /> <input id="pocC" type="password" placeholder="access code" /> <button class="btn primary" data-act="pocgo">Log in</button>' + (state.pocErr ? ' <span class="meta" style="color:#b42318">' + esc(state.pocErr) + '</span>' : '') + '</div>' : '') +
       (state.showSignIn && !state.me ? '<div class="signin"><span class="meta">Uploaders only — sign in with your Shadowfax Google account.</span><div id="gsi-btn"></div></div>' : '') +
       (ds || state.tr.main.length ? '' : '<div class="statusbar">' + statusBlock() + '</div>') +
       (state.busy ? '<div class="banner info">' + esc(state.busy) + '</div>' : '') + (state.error ? '<div class="banner err">' + esc(state.error) + '</div>' : '') +
@@ -2210,7 +2181,7 @@ nav.side .railhead{margin-top:10px}
 
   function renderNav() {
     var nav = $('#nav'); nav.classList.remove('mini');
-    var groups = [['Views', ['fwd', 'pend', 'lh', 'hov']], ['Liability and Top 10', ['mm', 'lm', 'top']], ['Trends', ['trend']]].concat(canUpload() ? [['Admin', ['poc']]] : []);
+    var groups = [['Views', ['fwd', 'lh']], ['Liability', ['mm', 'lm']], ['Trends', ['trend']]];
     nav.innerHTML = groups.map(function (g) {
       return '<div class="railhead">' + g[0] + '</div>' + g[1].map(function (t) {
         return '<button class="tab ' + (state.tab === t ? 'on' : '') + '" data-act="tab" data-tab="' + t + '">' + esc(TAB_TITLE[t]) + '</button>';
@@ -2222,7 +2193,12 @@ nav.side .railhead{margin-top:10px}
   // ---------- filters ----------
   function renderFilters() {
     var t = state.tab, s = state.tabs[t], cfg = C.tabs[t];
-    if (t === 'trend' || t === 'poc' || !activeDs()) { $('#filters').innerHTML = ''; return; }
+    if (t === 'trend') {
+      var rg = Array.from(new Set(state.records.map(function (r) { return r.region || '(blank)'; }))).sort();
+      $('#filters').innerHTML = rg.length ? '<div class="filterbar"><div class="frow"><label class="myview">Your view <select data-act="myregion"><option value="">All regions (all DCs)</option>' + rg.map(function (g) { return '<option value="' + esc(g) + '"' + (state.myRegion === g ? ' selected' : '') + '>' + esc(g) + ' (all DCs)</option>'; }).join('') + '</select></label></div></div>' : '';
+      return;
+    }
+    if (!activeDs()) { $('#filters').innerHTML = ''; return; }
     var view = computeView(t);
     var chips = TAB_FIELDS[t].map(function (f) {
       var sel = s.fields[f] ? s.fields[f].size : 0, panel = '';
@@ -2239,7 +2215,7 @@ nav.side .railhead{margin-top:10px}
       return '<div class="chipwrap"><button class="chip ' + (sel ? 'on' : '') + '" data-act="fopen" data-field="' + f + '">' + esc(keyLabel(f)) + (sel ? ' · ' + sel : '') + ' ▾</button>' + panel + '</div>';
     }).join('');
     var regs = Array.from(new Set(state.records.map(function (r) { return r.region || '(blank)'; }))).sort();
-    var myv = pocLocked() ? '<span class="myview">Your view <b>' + esc(pocScopeText()) + '</b> (set by your POC login)</span>' : '<label class="myview">Your view <select data-act="myregion"><option value="">All regions (all DCs)</option>' + regs.map(function (g) { return '<option value="' + esc(g) + '"' + (state.myRegion === g ? ' selected' : '') + '>' + esc(g) + ' (all DCs)</option>'; }).join('') + '</select></label>';
+    var myv = '<label class="myview">Your view <select data-act="myregion"><option value="">All regions (all DCs)</option>' + regs.map(function (g) { return '<option value="' + esc(g) + '"' + (state.myRegion === g ? ' selected' : '') + '>' + esc(g) + ' (all DCs)</option>'; }).join('') + '</select></label>';
     $('#filters').innerHTML = '<div class="filterbar"><div class="frow">' + myv +
       ('<label>Manifest_Type <select data-act="mt">' + ['DCH2', 'DC-DC', 'ALL'].map(function (m) { return '<option ' + (s.manifestType === m ? 'selected' : '') + ' value="' + m + '">' + m + '</option>'; }).join('') + '</select></label>') +
       '<label>Ageing from <input type="number" min="0" data-act="age" data-k="ageMin" placeholder="all" value="' + (s.ageMin === null ? '' : s.ageMin) + '" /></label>' +
@@ -2689,17 +2665,60 @@ nav.side .railhead{margin-top:10px}
 
   // ---------- tab: Forward Short Shipment Pendency View (DCH2 + DC-DC) ----------
   function renderFwd(view) {
-    var all = view.filtered, t = 'fwd', ag = ageGetFor(t), out = [tabHead(t)];
+    var all = view.filtered, t = 'fwd', ag = ageGetFor(t), out = [tabHead(t), kpiRow(view)];
     if (!activeDs()) return out.join('');
-    out.push('<div class="meta">Base ' + esc(state.ds.reportingDate || state.ds.day || '') + ' · ' + (state.myRegion ? 'region ' + esc(state.myRegion) + ' · ' : 'all regions · ') + 'ageing ' + (state.tabs.fwd.ageMin === null ? 'all' : state.tabs.fwd.ageMin) + '–' + (state.tabs.fwd.ageMax === null ? 'all' : state.tabs.fwd.ageMax) + ' · every table is sorted by grand total, high to low</div>');
-    var r1 = mtScope(all, state.tabs.fwd.manifestType === 'ALL' ? '' : 'DCH2');
-    out.push(section('Region wise pendency × ageing', 'Current_Location_Region. Pick a region in Your view above to see only that region.',
-      crossTable('fwd-reg', r1, 'region', ageCols(t, r1), ag, { mode: 'records' }), 'fwd-reg', true));
-    out.push(section('Forward DCH2 pendency — Current location (DC) × ageing', '',
+    var sF = state.tabs.fwd;
+    out.push('<div class="meta">Base ' + esc(state.ds.reportingDate || state.ds.day || '') + ' · ' + (state.myRegion ? 'region ' + esc(state.myRegion) + ' · ' : 'all regions · ') + 'ageing ' + (sF.ageMin === null ? 'all' : sF.ageMin) + '–' + (sF.ageMax === null ? 'all' : sF.ageMax) + ' · every table is sorted by grand total, high to low</div>');
+    // DCH2 and DC-DC together, whatever the Manifest_Type filter says (other filters still apply)
+    var allMT = V.applyFilters(V.tabRows(state.records, 'fwd', { manifestType: 'ALL', ageMin: sF.ageMin, ageMax: sF.ageMax }), sF);
+    if (state.myRegion) allMT = allMT.filter(function (r) { return (r.region || '(blank)') === state.myRegion; });
+    // a. overall region x ageing
+    out.push(section('Overall pendency — Region × ageing', 'DCH2 and DC-DC together, one number per region. Pick a region in Your view above to see only that region.',
+      crossTable('fwd-reg', allMT, 'region', ageCols(t, allMT), ag, { mode: 'records' }), 'fwd-reg', true));
+    // b. DCH2 vs DC-DC split by current location
+    var b = mtScope(allMT, state.tblMT['pend-loc'] || '');
+    out.push(section('DCH2 vs DC-DC pendency — Current location × ageing', 'Pick DCH2, DC-DC or overall under the heading.',
+      mtPicker('pend-loc') + crossTable('pend-loc', b, 'loc', ageCols(t, b), ag, { mode: 'records' }), 'pend-loc', true));
+    // c, d. DC-DC origin and destination
+    var r2 = mtScope(allMT, 'DC-DC');
+    out.push(section('DC-DC Manifest Origin × ageing wise pendency', '', crossTable('pend-origin', r2, 'origin', ageCols(t, r2), ag, { mode: 'records' }), 'pend-origin', true));
+    out.push(section('DC-DC Manifest Destination × ageing wise pendency', '', crossTable('pend-dest', top(r2, 'dest', 100), 'dest', ageCols(t, r2), ag, { mode: 'records' }), 'pend-dest', true));
+    // e. DCH2 current location wise
+    var r1 = mtScope(allMT, 'DCH2');
+    out.push(section('DCH2 pendency — Current location (DC) × ageing', '',
       crossTable('fwd-loc', r1, 'loc', ageCols(t, r1), ag, { mode: 'records' }), 'fwd-loc', true));
-    // 3 — category level misses: top destinations under each category, sorted by product value
+    // f, g, h. HOV (follows the page filters)
+    var h = all.filter(function (r) { return r.hov2; });
+    var tv = h.reduce(function (x, r) { return x + r.value; }, 0);
+    out.push('<div class="kpis">' + kpi('HOV pendency (AWB)', num(h.length), 'Product value ' + inr(C.hov2ValueThreshold) + ' and above') + kpi('HOV product value', inr(tv), 'Sum of Product_Value2') + kpi('DCs with HOV', num(new Set(h.map(function (r) { return r.loc; })).size), '') + '</div>');
+    out.push(section('HOV by Current location × ageing', '', mtPicker('hov-loc') + crossTable('hov-loc', mtScope(h, state.tblMT['hov-loc'] || ''), 'loc', ageCols(t, h), ag, { mode: 'records', noHov: true }), 'hov-loc', true));
+    out.push(section('HOV by Manifest destination × ageing (top 20)', '', crossTable('hov-dest', top(h, 'dest', 20), 'dest', ageCols(t, h), ag, { mode: 'records', noHov: true }), 'hov-dest', true));
+    var list = h.slice().sort(function (a, b) { return b.value - a.value; }).slice(0, 300);
+    out.push(section('HOV shipments — highest product value first', 'Top 300 by product value.',
+      tbl('hov-list', [
+        { h: 'AWB', v: function (r) { return r.awb; } }, { h: 'Current location', v: function (r) { return r.loc; } },
+        { h: 'Ageing (days)', num: true, noTotal: true, v: function (r) { return r.age === null ? -1 : r.age; } },
+        { h: 'Product value ₹', num: true, pend: true, money: true, v: function (r) { return r.value; }, f: function (r) { return inr(r.value); } },
+        { h: 'Product name', v: function (r) { return r.pname || 'NA'; } }, { h: 'Seller', v: function (r) { return r.seller; } },
+        { h: 'Manifest Destination', v: function (r) { return r.dest; } },
+        { h: 'Remark', noTotal: true, v: function (r) { return (state.remarks.get('H|' + r.awb) || { text: '' }).text; }, f: function (r) { return remarkInput('H|' + r.awb, 'Remark…'); } }
+      ], list, { select: false, limit: 300, sortForce: { i: 3, dir: -1 } }), 'hov-list', true));
+    // i. MM HOV table (moved from MM Liability)
+    // HOV table (product value 2,000 and above): DC-DC and DC-LM pendency together, header picks DCH2 / DC-DC / overall, ageing preset 3-15 or 3-20
+    var hAge = state.mmHovAge || 15;
+    var hvAll = V.applyFilters(V.tabRows(state.records, 'fwd', { manifestType: 'ALL', ageMin: 3, ageMax: hAge }), sF).filter(function (r) { return r.value >= C.hov2ValueThreshold && (!state.myRegion || (r.region || '(blank)') === state.myRegion); });
+    var hvRows = mtScope(hvAll, state.tblMT['mm-hov'] || '');
+    var hvCols = range(3, hAge).map(function (a) { return { key: String(a), label: String(a) }; });
+    var agePick = '<div class="subbox"><span class="meta">Ageing:</span>' + [15, 20].map(function (n) {
+      return '<label class="subopt"><input type="radio" name="mmhovage" data-act="mmhovage" data-val="' + n + '" ' + (hAge === n ? 'checked' : '') + ' /> 3–' + n + '</label>';
+    }).join('') + '</div>';
+    out.push(section('HOV table — product value ' + num(C.hov2ValueThreshold) + ' and above, by Current location × ageing', 'DC-DC and DC-LM pendency together. Pick DCH2, DC-DC or overall, and the ageing window.',
+      mtPicker('mm-hov') + agePick + crossTable('mm-hov', hvRows, 'loc', hvCols, function (r) { return r.age === null ? '(blank)' : String(r.age); }, { mode: 'records', noHov: true, noSpike: true }), 'mm-hov', true));
+
+    var r1c = r1;
+    // category level misses: top destinations under each category, sorted by product value
     var cg = new Map();
-    r1.forEach(function (r) {
+    all.forEach(function (r) {
       var cat = r.mainCat || 'Others', g = cg.get(cat);
       if (!g) { g = { key: cat, n: 0, value: 0, hov: 0, d: new Map() }; cg.set(cat, g); }
       g.n++; g.value += r.value; if (r.hov) g.hov++;
@@ -2723,48 +2742,6 @@ nav.side .railhead{margin-top:10px}
     out.push(exportBtns([{ kind: 'fwd_filtered', label: 'Forward short pendency (filtered)', n: all.length }]));
     return out.join('');
   }
-  function renderTop(view) {
-    var all = view.filtered, t = 'top', ag = ageGetFor(t), out = [tabHead(t)];
-    if (!activeDs()) return out.join('');
-    var r1 = mtScope(all, 'DCH2');
-    var hubRows = r1.filter(function (r) { return r.lmColl !== 'Short found'; });
-    out.push(section('Top 10 LM hubs (Manifest_Destination) × ageing', 'LM liability population: LM collated bucket “Short found” removed.',
-      crossTable('top-hub', top(hubRows, 'dest', 10), 'dest', ageCols(t, hubRows), ag, { mode: 'records' }), 'top-hub', true));
-    out.push(section('Top 10 PODs (POD_Mapping) × ageing', '',
-      crossTable('top-pod', top(r1, 'pod', 10), 'pod', ageCols(t, r1), ag, { mode: 'records' }), 'top-pod', true));
-    return out.join('');
-  }
-  function renderPend(view) {
-    var all = view.filtered, t = 'pend', ag = ageGetFor(t), out = [tabHead(t), kpiRow(view)];
-    if (!activeDs()) return out.join('');
-    var a = mtScope(all, state.tblMT['pend-loc'] || '');
-    out.push(section('Overall pendency — Current location × ageing', 'Pick DCH2, DC-DC or overall under the heading.',
-      mtPicker('pend-loc') + crossTable('pend-loc', a, 'loc', ageCols(t, a), ag, { mode: 'records' }), 'pend-loc', true));
-    var r2 = mtScope(all, 'DC-DC');
-    out.push(section('DC-DC Manifest Origin × ageing wise pendency', '', crossTable('pend-origin', r2, 'origin', ageCols(t, r2), ag, { mode: 'records' }), 'pend-origin', true));
-    out.push(section('DC-DC Manifest Destination × ageing wise pendency', '', crossTable('pend-dest', top(r2, 'dest', 100), 'dest', ageCols(t, r2), ag, { mode: 'records' }), 'pend-dest', true));
-    return out.join('');
-  }
-  function renderHov(view) {
-    var all = view.filtered, t = 'hov', ag = ageGetFor(t), out = [tabHead(t)];
-    if (!activeDs()) return out.join('');
-    var h = all.filter(function (r) { return r.hov2; });
-    var tv = h.reduce(function (x, r) { return x + r.value; }, 0);
-    out.push('<div class="kpis">' + kpi('HOV pendency (AWB)', num(h.length), 'Product value ' + inr(C.hov2ValueThreshold) + ' and above') + kpi('HOV product value', inr(tv), 'Sum of Product_Value2') + kpi('DCs with HOV', num(new Set(h.map(function (r) { return r.loc; })).size), '') + '</div>');
-    out.push(section('HOV by Current location × ageing', '', mtPicker('hov-loc') + crossTable('hov-loc', mtScope(h, state.tblMT['hov-loc'] || ''), 'loc', ageCols(t, h), ag, { mode: 'records', noHov: true }), 'hov-loc', true));
-    out.push(section('HOV by Manifest destination × ageing (top 20)', '', crossTable('hov-dest', top(h, 'dest', 20), 'dest', ageCols(t, h), ag, { mode: 'records', noHov: true }), 'hov-dest', true));
-    var list = h.slice().sort(function (a, b) { return b.value - a.value; }).slice(0, 300);
-    out.push(section('HOV shipments — highest product value first', 'Top 300 by product value.',
-      tbl('hov-list', [
-        { h: 'AWB', v: function (r) { return r.awb; } }, { h: 'Current location', v: function (r) { return r.loc; } },
-        { h: 'Ageing (days)', num: true, noTotal: true, v: function (r) { return r.age === null ? -1 : r.age; } },
-        { h: 'Product value ₹', num: true, pend: true, money: true, v: function (r) { return r.value; }, f: function (r) { return inr(r.value); } },
-        { h: 'Product name', v: function (r) { return r.pname || 'NA'; } }, { h: 'Seller', v: function (r) { return r.seller; } },
-        { h: 'Manifest Destination', v: function (r) { return r.dest; } },
-        { h: 'Remark', noTotal: true, v: function (r) { return (state.remarks.get('H|' + r.awb) || { text: '' }).text; }, f: function (r) { return remarkInput('H|' + r.awb, 'Remark…'); } }
-      ], list, { select: false, limit: 300, sortForce: { i: 3, dir: -1 } }), 'hov-list', true));
-    return out.join('');
-  }
 
   // ---------- tab: MM Liability ----------
   // Frequency = how many DIFFERENT ageing days a user carries MM liability on, inside the
@@ -2784,27 +2761,14 @@ nav.side .railhead{margin-top:10px}
     // 1 — collated-bucket analysis for whatever region / DC is filtered
     var aRows = mtScope(fwdAll, state.tblMT['mm-ana'] || '');
     var BK = ['Connected correctly', 'DC/XD miss', 'CCTV issue', 'WIP'];
-    var bcols = BK.concat(['Other']).map(function (k) { return { key: k, label: k === 'WIP' ? 'WIP (#N/A)' : k === 'Other' ? 'Other (seal mismatch, report issue, SDD, duplicate PTL)' : k }; });
-    out.push(section('DC level overall analysis view', '',
-      mtPicker('mm-ana') + crossTable('mm-ana', aRows, 'loc', bcols, function (r) { var k = r.mmColl || 'WIP'; return BK.indexOf(k) >= 0 ? k : 'Other'; }, { mode: 'records', noSpike: true, hovLast: true }), 'mm-ana', true));
-
-    // HOV table (product value 2,000 and above): DC-DC and DC-LM pendency together, header picks DCH2 / DC-DC / overall, ageing preset 3-15 or 3-20
-    var hAge = state.mmHovAge || 15;
-    var hvAll = V.applyFilters(V.tabRows(state.records, 'fwd', { manifestType: 'ALL', ageMin: 3, ageMax: hAge }), s0).filter(function (r) { return r.value >= C.hov2ValueThreshold && inScope(r); });
-    var hvRows = mtScope(hvAll, state.tblMT['mm-hov'] || '');
-    var hvCols = range(3, hAge).map(function (a) { return { key: String(a), label: String(a) }; });
-    var agePick = '<div class="subbox"><span class="meta">Ageing:</span>' + [15, 20].map(function (n) {
-      return '<label class="subopt"><input type="radio" name="mmhovage" data-act="mmhovage" data-val="' + n + '" ' + (hAge === n ? 'checked' : '') + ' /> 3–' + n + '</label>';
-    }).join('') + '</div>';
-    out.push(section('HOV table — product value ' + num(C.hov2ValueThreshold) + ' and above, by Current location × ageing', 'DC-DC and DC-LM pendency together. Pick DCH2, DC-DC or overall, and the ageing window.',
-      mtPicker('mm-hov') + agePick + crossTable('mm-hov', hvRows, 'loc', hvCols, function (r) { return r.age === null ? '(blank)' : String(r.age); }, { mode: 'records', noHov: true, noSpike: true }), 'mm-hov', true));
-
-    // 2, 3 — full DC-DC pendency (moved from the forward tab)
-    var r2 = mtScope(fwdAll, 'DC-DC');
-    out.push(section('DC-DC Manifest Origin × ageing wise pendency', '',
-      crossTable('mm-origin', r2, 'origin', ageCols('mm', r2), ageGet, {}), 'mm-origin', true));
-    out.push(section('DC-DC Manifest Destination × ageing wise pendency', '',
-      crossTable('mm-dest', top(r2, 'dest', 100), 'dest', ageCols('mm', r2), ageGet, {}), 'mm-dest', true));
+    var bcols = BK.concat(['Other']).map(function (k) { return { key: k, label: k === 'WIP' ? 'WIP (#N/A)' : k === 'DC/XD miss' ? 'DC/XD miss (incl. seal mismatch)' : k === 'Other' ? 'Other (report issue, SDD, duplicate PTL)' : k }; });
+    var sealN = aRows.filter(function (r) { return r.mmColl === 'Seal mismatch'; }), sealV = sealN.reduce(function (x, r) { return x + r.value; }, 0);
+    out.push(section('DC level overall analysis view', 'DC/XD miss includes seal mismatch. Of the DC/XD miss, <b>seal mismatch</b> is ' + num(sealN.length) + ' AWB · ' + inr(sealV) + '.',
+      mtPicker('mm-ana') + crossTable('mm-ana', aRows, 'loc', bcols, function (r) { var k = r.mmColl || 'WIP'; if (k === 'Seal mismatch') k = 'DC/XD miss'; return BK.indexOf(k) >= 0 ? k : 'Other'; }, { mode: 'records', noSpike: true, hovLast: true }), 'mm-ana', true));
+    // Seal mismatch table: the collated-bucket table cut to the seal bucket only
+    var sealRows = mtScope(fwdAll, state.tblMT['mm-seal'] || '').filter(function (r) { return r.mmColl === 'Seal mismatch'; });
+    out.push(section('Seal mismatch — Current location × ageing', 'Collated bucket “Seal mismatch” only: MM remark seal mismatch @ origin, GC created 2 bags for same manifest, and Landroval seal mismatch / possible seal mismatch (including duplicate PTL with Landroval seal mismatch).',
+      mtPicker('mm-seal') + crossTable('mm-seal', sealRows, 'loc', ageCols('mm', sealRows), ageGet, { mode: 'records' }), 'mm-seal', true));
 
     // 4 — DC/XD table with a remark checkbox (none ticked = overall; ticked = rows matching any ticked remark)
     var SEALK = 'Seal mismatch (combined: MM remark + Landroval check)';
@@ -3216,7 +3180,7 @@ nav.side .railhead{margin-top:10px}
   function loadTrends() {
     var tr = state.tr; tr.err = '';
     if (!tr.loaded) { tr.loading = 'Loading trends …'; renderBodyIfFwd(); }
-    var cached = !tr.loaded && store().remote && !state.poc ? kvGet('tr:boot').then(function (c) {
+    var cached = !tr.loaded && store().remote ? kvGet('tr:boot').then(function (c) {
       if (c && !tr.loaded) { applyTrends(c); tr.stale = true; renderHeader(); renderBodyIfFwd(); }
     }).catch(function () {}) : Promise.resolve();
     var fresh = store().remote && window.SYNC.boot
@@ -3230,10 +3194,8 @@ nav.side .railhead{margin-top:10px}
       var t = r[1];
       if (t.loginUrl !== undefined || t.clientId !== undefined) setupSignIn(t.clientId || '', t.loginUrl || '');
       applyTrends(t); tr.stale = false; tr.hubByDay = {};
-      if (store().remote && !state.poc) kvPut('tr:boot', { days: t.days, snaps: t.snaps, main: t.main, closure: t.closure, at: Date.now() }).catch(function () {});
-    }).catch(function (e) {
-      if (state.poc && /sign in|expired/i.test(e.message)) { pocSave(null); location.reload(); return; }
-      tr.loading = ''; tr.err = (tr.loaded ? 'Showing the last saved numbers — refresh failed: ' : 'Trends could not be loaded: ') + e.message; })
+      if (store().remote) kvPut('tr:boot', { days: t.days, snaps: t.snaps, main: t.main, closure: t.closure, at: Date.now() }).catch(function () {});
+    }).catch(function (e) { tr.loading = ''; tr.err = (tr.loaded ? 'Showing the last saved numbers — refresh failed: ' : 'Trends could not be loaded: ') + e.message; })
       .then(function () { renderHeader(); renderBodyIfFwd(); });
   }
   function ensureHub(days) {
@@ -3351,7 +3313,7 @@ nav.side .railhead{margin-top:10px}
     ds.schema = DS_SCHEMA; ds.expiresAt = Date.now() + 3650 * 86400000;
     if (!ds.reportingDate && ds.day) ds.reportingDate = TR.fmtDayLong(ds.day);
     state.ds = ds; state.records = V.ensureCategories(ds.records); state.expiredAt = null;
-    if (!state.poc) kvPut('active', ds).catch(function () {});
+    kvPut('active', ds).catch(function () {});
     reconcileRemarks(ds);
     renderAll();
   }
@@ -3479,7 +3441,7 @@ nav.side .railhead{margin-top:10px}
   function setupSignIn(clientId, loginUrl) {
     state.clientId = clientId; state.loginUrl = loginUrl || '';
     if (state.signInSetup) return;
-    state.signInSetup = true; pocRestore();
+    state.signInSetup = true;
     // Coming back from the Apps Script sign-in page: #uptoken=<pass>
     var m = /[#&]uptoken=([^&]+)/.exec(location.hash || '');
     if (m) {
@@ -3500,11 +3462,11 @@ nav.side .railhead{margin-top:10px}
   }
   function checkMe() {
     window.SYNC.whoami().then(function (r) {
-      state.me = r; if (!r.uploader) state.notice = r.email + ' is not on the access list. Use POC login, or ask an owner to add you.';
-      renderAll(); if (r.uploader) startData();
+      state.me = r; if (!r.uploader) state.notice = r.email + ' can view the dashboard but is not on the uploader list.';
+      renderAll();
     }).catch(function () { state.me = null; window.SYNC.setToken(''); try { localStorage.removeItem('dclm_tok'); } catch (e) {} renderHeader(); });
   }
-  function signOut() { state.me = null; window.SYNC.setToken(''); try { localStorage.removeItem('dclm_tok'); } catch (e) {} if (window.google) window.google.accounts.id.disableAutoSelect(); wipeCache().then(function () { location.reload(); }); }
+  function signOut() { state.me = null; window.SYNC.setToken(''); try { localStorage.removeItem('dclm_tok'); } catch (e) {} if (window.google) window.google.accounts.id.disableAutoSelect(); renderAll(); }
   function paintSignIn() {
     var el = document.getElementById('gsi-btn');
     if (el && window.google && window.google.accounts && !el.childNodes.length) window.google.accounts.id.renderButton(el, { theme: 'outline', size: 'medium', text: 'signin_with' });
@@ -3514,6 +3476,7 @@ nav.side .railhead{margin-top:10px}
   var SERIES = 8;
   function trScope() {
     var f = state.tabs.fwd.fields;
+    if (state.myRegion) return { regions: new Set([state.myRegion]), locs: null };
     return { regions: f.region && f.region.size ? f.region : null, locs: f.loc && f.loc.size ? f.loc : null };
   }
   function trRange(list) {
@@ -3858,32 +3821,8 @@ nav.side .railhead{margin-top:10px}
     }).catch(function (e) { state.busy = ''; state.error = 'Could not load the latest base: ' + e.message; renderAll(); });
   }
 
-  function renderPocAdmin() {
-    var a = state.pocAdmin;
-    var out = '<div class="tabhead"><h1>POC access</h1></div><section class="card"><p class="meta">POC list comes from the Google Sheet "MM Audit Escalation Matrix". Owners and central POCs see everything. A regional POC sees only rows whose Current_Location_Region is mapped to them, a site POC only rows whose Current_location is mapped to them. The backend enforces this on every read. Codes and the name map live in the POC_Access and POC_Map tabs of the dashboard index sheet. Share each code with its person yourself.</p>' +
-      '<p><button class="btn primary" data-act="pocsync"' + (a.busy ? ' disabled' : '') + '>Sync POCs from the escalation sheet and issue codes</button> <button class="btn" data-act="poclist">Reload list</button> ' + (a.busy ? '<span class="meta">Working …</span>' : '') + '</p>' + (a.msg ? '<div class="banner info">' + esc(a.msg) + '</div>' : '');
-    if (!a.rows) return out + '<p class="meta">Press Reload list.</p></section>';
-    var un = (a.map || []).filter(function (m) { return !m.base; });
-    out += '<h3>Names with no match in the base data (' + un.length + ')</h3>' + (un.length ? '<p class="meta">These logins see no data until the "Name in base data" cell is filled in the POC_Map tab (several names separated by ;). ' + esc(un.map(function (m) { return m.type + ': ' + m.sheet; }).join(' · ')) + '</p>' : '<p class="meta">Every DC and region is mapped.</p>');
-    if (a.base) out += '<p class="meta">Base DCs: ' + esc((a.base.locs || []).join('; ')) + '<br>Base regions: ' + esc((a.base.regions || []).join('; ')) + '</p>';
-    out += '<div class="tablewrap"><table class="tbl"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Region</th><th>DC</th><th>Access code</th><th></th></tr></thead><tbody>' + a.rows.map(function (r) {
-      return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.email) + '</td><td>' + esc(r.role) + '</td><td>' + esc(r.region) + '</td><td>' + esc(r.dc) + '</td><td>' + esc(r.code) + '</td><td><button class="btn ghost" data-act="pocreset" data-email="' + esc(r.email) + '">Reset code</button></td></tr>';
-    }).join('') + '</tbody></table></div></section>';
-    return out;
-  }
-  function pocLoad(sync) {
-    var a = state.pocAdmin; a.busy = true; a.msg = ''; renderBody();
-    (sync ? window.SYNC.pocSync() : window.SYNC.pocList()).then(function (r) { a.rows = r.rows || []; a.map = r.map || a.map; a.base = r.base || a.base; a.msg = sync ? 'Synced ' + (r.rows || []).length + ' POC rows. ' + (r.issued || 0) + ' new codes issued.' : ''; })
-      .catch(function (e) { a.msg = String(e.message || e); }).then(function () { a.busy = false; renderBody(); });
-  }
   function renderBody() {
     var body = $('#body');
-    if (store().remote && !state.poc && !(state.me && state.me.uploader)) {
-      secIdx = 0; if (!state.gateShown) { state.gateShown = true; state.pocForm = true; renderHeader(); }
-      body.innerHTML = '<section class="card empty-state"><h2>Sign in to view the dashboard</h2><p>Enter your email and access code above (POC login). Base-file uploaders use Uploader sign-in.</p></section>';
-      return;
-    }
-    if (state.tab === 'poc') { secIdx = 0; body.innerHTML = renderPocAdmin(); return; }
     if (state.tab === 'trend') {
       secIdx = 0;
       body.innerHTML = '<div class="tabhead"><h1>' + TAB_TITLE.trend + '</h1></div>' + renderTrends();
@@ -3899,7 +3838,7 @@ nav.side .railhead{margin-top:10px}
       return;
     }
     var t = state.tab, view = computeView(t); state.view = view; secIdx = 0;
-    var html = t === 'fwd' ? renderFwd(view) : t === 'pend' ? renderPend(view) : t === 'hov' ? renderHov(view) : t === 'top' ? renderTop(view) : t === 'mm' ? renderMM(view) : t === 'lh' ? renderLH(view) : renderLM(view);
+    var html = t === 'fwd' ? renderFwd(view) : t === 'mm' ? renderMM(view) : t === 'lh' ? renderLH(view) : renderLM(view);
     var isLiab = t === 'mm' || t === 'lh' || t === 'lm';
     body.innerHTML = (state.showFields ? renderPivot() : '') + (isLiab ? subTabs() : '') + html;
   }
@@ -4032,7 +3971,7 @@ nav.side .railhead{margin-top:10px}
       if (!el) { if (state.openFilter && !ev.target.closest('.fpanel')) { state.openFilter = null; renderFilters(); } return; }
       var act = el.getAttribute('data-act');
       if (el.tagName === 'INPUT' && el.type === 'checkbox') return;
-      if (act === 'tab') { closePopup(); state.tab = el.dataset.tab; state.openFilter = null; renderAll(); if (state.tab === 'poc' && !state.pocAdmin.rows) pocLoad(false); }
+      if (act === 'tab') { closePopup(); state.tab = (el.dataset.tab === 'trend' || TABS.indexOf(el.dataset.tab) >= 0) ? el.dataset.tab : 'fwd'; state.openFilter = null; renderAll(); }
       else if (act === 'fopen') { state.openFilter = state.openFilter === el.dataset.field ? null : el.dataset.field; state.filterSearch = ''; renderFilters(); ev.stopPropagation(); }
       else if (act === 'fall' || act === 'fnone') {
         var s = state.tabs[state.tab], f = el.dataset.field;
@@ -4098,16 +4037,6 @@ nav.side .railhead{margin-top:10px}
       else if (act === 'syncclose') { state.sync = null; renderSync(); }
       else if (act === 'signin') { state.showSignIn = !state.showSignIn; renderHeader(); setTimeout(paintSignIn, 50); }
       else if (act === 'signout') { ev.preventDefault(); signOut(); }
-      else if (act === 'poclogin') { state.pocForm = !state.pocForm; state.pocErr = ''; renderHeader(); }
-      else if (act === 'pocout') { ev.preventDefault(); pocSave(null); wipeCache().then(function () { location.reload(); }); }
-      else if (act === 'pocgo') {
-        var pe = ($('#pocE') || {}).value, pc = ($('#pocC') || {}).value;
-        window.SYNC.pocLogin(pe, pc).then(function (r) { pocSave(Object.assign({ pass: r.pass }, r.poc)); state.pocForm = false; state.pocErr = ''; return wipeCache().then(function () { renderAll(); startData(); }); })
-          .catch(function (e) { state.pocErr = String(e.message || e); renderHeader(); });
-      }
-      else if (act === 'pocsync') { pocLoad(true); }
-      else if (act === 'poclist') { pocLoad(false); }
-      else if (act === 'pocreset') { var em = el.dataset.email; if (em && confirm('Issue a new access code for ' + em + '? The old one stops working at once.')) { var ad = state.pocAdmin; ad.busy = true; renderBody(); window.SYNC.pocReset(em).then(function (r) { ad.rows = r.rows || []; ad.map = r.map || []; ad.base = r.base || null; ad.msg = 'New code issued for ' + em + '.'; }).catch(function (e) { ad.msg = String(e.message || e); }).then(function () { ad.busy = false; renderBody(); }); } }
       else if (act === 'apisave') {
         var inp = document.getElementById('apiurl');
         window.SYNC.setUrl(inp ? inp.value : '');
@@ -4129,7 +4058,7 @@ nav.side .railhead{margin-top:10px}
         renderFilters(); renderBody();
       }
       else if (act === 'loadday') { loadDay(el.value); }
-      else if (act === 'myregion') { state.myRegion = el.value; try { localStorage.setItem('dclm-myregion', el.value); } catch (e) {} renderAll(); }
+      else if (act === 'myregion') { state.myRegion = el.value; TABS.forEach(function (tb) { Object.assign(state.tabs[tb], { search: '', fields: {}, valueMin: null, valueMax: null }); }); state.openFilter = null; state.mmBk = {}; state.fwdRegion = ''; state.fwdLoc = null; try { localStorage.setItem('dclm-myregion', el.value); } catch (e) {} renderAll(); }
       else if (act === 'trfrom') { state.tr.from = el.value; renderBody(); }
       else if (act === 'trto') { state.tr.to = el.value; renderBody(); }
       else if (act === 'trclom') { state.tr.cfg['tr-clo'].metric = el.value; renderBody(); }
@@ -4197,10 +4126,9 @@ nav.side .railhead{margin-top:10px}
     document.addEventListener('mouseout', function (ev) { if (ev.target.classList && ev.target.classList.contains('lc-hit')) chartLeave(ev); });
   }
 
-  var dataStarted = false;
-  function startData() {
-    if (dataStarted) return; dataStarted = true;
-    (state.poc ? Promise.resolve() : loadActive()).then(function () {
+  function boot() {
+    bind(); renderAll();
+    loadActive().then(function () {
       renderAll();
       remarkAll().then(function (all) { all.forEach(function (e) { state.remarks.set(e.key, e); }); renderBody(); }).catch(function () {});
       if (store().remote) {
@@ -4211,15 +4139,6 @@ nav.side .railhead{margin-top:10px}
       }
       return loadTrends().then(loadLatest);
     });
-  }
-  function boot() {
-    bind(); renderAll();
-    if (store().remote) {   // nothing is read until someone is signed in
-      window.SYNC.ping().then(function (r) { setupSignIn(r.clientId || '', r.loginUrl || ''); })
-        .catch(function (e) { state.error = 'Backend not reachable: ' + e.message; renderAll(); });
-      return;
-    }
-    startData();
   }
   function loadDay(day) {
     if (!day || (state.ds && state.ds.day === day)) return;
