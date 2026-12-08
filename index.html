@@ -1378,7 +1378,8 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
       case 'mm': return pop.filter(function (r) { return r.mmCls === 'MM'; });
       // LH: MM liability removed, except the CCTV issue at DC / short at LM bucket, which stays in lanes.
       case 'lh': return pop.filter(function (r) { return (r.mmCls !== 'MM' || r.mmBucket === 'CCTV issue at DC- Short at Hub') && r.lane !== ''; });
-      case 'lm': return pop.filter(function (r) { return r.lmCls === 'LM_LIABILITY'; });
+      // LM view: LM liability only, with LM "Short found" and MM "DC/XD miss" left out (her rule, 08-12).
+      case 'lm': return pop.filter(function (r) { return r.lmCls === 'LM_LIABILITY' && r.lmColl !== 'Short found' && r.mmColl !== 'DC/XD miss'; });
       case 'dcdc': return pop;
       case 'overall': return pop;
       case 'fwd': return pop;
@@ -1650,6 +1651,8 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
       { h: 'MM_Collated_Bucket', get: function (r) { return r.mmColl; } },
       { h: 'LM_Collated_Bucket', get: function (r) { return r.lmColl; } },
       { h: 'Ageing_Bucket_20plus', get: function (r) { return ageBand(r.age); } },
+      { h: 'Actual_Manifest_ID', get: function (r) { return r.amid || ''; } },
+      { h: 'Wrongly_Connected_Manifest_Destination', get: function (r) { return r.wrongDest || ''; } },
       { h: 'Source_Row', get: function (r) { return r.rowNo; } }
     ];
   }
@@ -2131,7 +2134,7 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
 
   var state = {
     tab: 'fwd', ds: null, records: [], expiredAt: null, lastUploadAt: null,
-    remarks: new Map(), snaps: [], navMini: false, sort: {}, colW: {}, openFilter: null, filterSearch: '',
+    remarks: new Map(), snaps: [], navMini: false, sort: {}, colW: {}, openFilter: null, filterSearch: '', catKid: 'dest',
     mmSub: {}, mmBk: {}, podSel: {}, prodDim: 'pcat', missDim: 'loc', openSec: {}, tblMT: {}, tblMetric: {}, showFields: false, tblReg: {}, secTitles: {}, podOpen: {}, catOpen: {}, podPick: null,
     pivot: { scope: 'fwd', rows: ['Current_location'], cols: ['Ageing band (20+)'], filters: [], vals: [{ f: 'AWB (each row)', agg: 'count' }], fsel: {}, search: '' },
     navCollapsed: (function () { try { return localStorage.getItem('dclm-navcol') === '1'; } catch (e) { return false; } })(), filtersOpen: (function () { try { return localStorage.getItem('dclm-fopen') === '1'; } catch (e) { return false; } })(), fwdRegion: '', fwdLoc: null, myRegion: (function () { try { return localStorage.getItem('dclm-myregion') || ''; } catch (e) { return ''; } })(), backend: '', backendErr: '', showBackend: false, storageWarning: '', busy: '', error: '', notice: '', popup: null, view: null,
@@ -2272,7 +2275,14 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     var lanes = null, laneCat = null;
     if (t === 'lh') { lanes = V.analyzeLanes(V.applyFilters(base, noCat)); laneCat = {}; lanes.forEach(function (l) { laneCat[l.lane] = l.category; }); }
     var filtered = V.applyFilters(base, s, { laneCat: laneCat });
-    return { base: base, filtered: filtered, eligible: V.tabRows(recs, t, null), lanes: lanes, laneCat: laneCat, review: V.reviewRows(recs, t, baseFilters(t)) };
+    var out = { base: base, filtered: filtered, eligible: V.tabRows(recs, t, null), lanes: lanes, laneCat: laneCat, review: V.reviewRows(recs, t, baseFilters(t)) };
+    // LM "Thin but frequent" keeps LM Short found rows; only MM DC/XD miss is left out there (her rule, 08-12).
+    if (t === 'lm') {
+      var baseSF = V.population(recs, t, baseFilters(t)).filter(function (r) { return r.lmCls === 'LM_LIABILITY' && r.mmColl !== 'DC/XD miss'; });
+      if (state.myRegion) baseSF = baseSF.filter(function (r) { return (r.region || '(blank)') === state.myRegion; });
+      out.filteredKeepSF = V.applyFilters(baseSF, s, { laneCat: laneCat });
+    }
+    return out;
   }
   function filterOptions(t, field, view) {
     var counts = V.countBy(view.base, function (r) { return V.filterValue(r, field, { laneCat: view.laneCat }); });
@@ -2388,13 +2398,16 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
 
   // ---------- tables ----------
   var TCACHE = {}, TOPTS = {};
-  function totalsRow(cols, data) {
+  function totalsRow(cols, data, id) {
     return '<tr class="totrow">' + cols.map(function (c, i) {
       if (i === 0) return '<td><b>Grand total</b></td>';
       if (c.tot) return '<td class="num"><b>' + c.tot(data) + '</b></td>';
       if (!c.num || c.noTotal || !c.v) return '<td></td>';
       var sum = data.reduce(function (s, r) { var x = c.v(r); return s + (typeof x === 'number' ? x : 0); }, 0);
-      return '<td class="num"><b>' + (c.money ? inr(sum) : num(sum)) + '</b></td>';
+      var s = c.money ? inr(sum) : num(sum);
+      if (sum === 0) s = '<span class="zero">·</span>';
+      else if (c.drill && id) s = '<span class="drill" data-act="cdril" data-table="' + id + '" data-idx="-1" data-col="' + i + '">' + s + '</span>';
+      return '<td class="num"><b>' + s + '</b></td>';
     }).join('') + '</tr>';
   }
   function tbl(id, cols, data, opts) {
@@ -2440,8 +2453,10 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
       var custom = opts.rowAttrs ? opts.rowAttrs(row, ri) : '';
       var attrs = ' class="' + cls.trim() + '"' + (custom || (opts.select ? ' data-act="sel" data-table="' + id + '" data-idx="' + ri + '"' : ''));
       return '<tr' + attrs + '>' + cols.map(function (col, ci) {
-        var plain = col.v ? String(col.v(row)) : '';
+        var cval = col.v ? col.v(row) : '';
+        var plain = String(cval);
         var inner = col.f ? col.f(row) : esc(plain);
+        if (col.drill && ((typeof cval === 'number' && cval > 0) || (typeof cval !== 'number' && cval !== null && cval !== undefined && cval !== ''))) inner = '<span class="drill" data-act="cdril" data-table="' + id + '" data-idx="' + ri + '" data-col="' + ci + '">' + inner + '</span>';
         var ttl = (col.rca || col.num) ? '' : ' title="' + esc(plain) + '"';
         var cw = widths[ci] ? ' style="width:' + widths[ci] + 'px;min-width:' + widths[ci] + 'px;max-width:' + widths[ci] + 'px"' : '';
         var ccap = (ci === 0 && !widths[ci]) ? 'capfirst ' : '';
@@ -2450,7 +2465,8 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     }).join('');
     // A tree table must not add parent and child rows together.
     var totData = opts.totalFilter ? data.filter(opts.totalFilter) : data;
-    var tot = (opts.noTotal || !sorted.length) ? '' : totalsRow(cols, totData);
+    TOPTS[id].totData = totData;
+    var tot = (opts.noTotal || !sorted.length) ? '' : totalsRow(cols, totData, id);
     if (!sorted.length) body = '<tr><td colspan="' + cols.length + '" class="empty">No rows match the current filters.</td></tr>';
     var tools = '<div class="ttools"><span class="meta">' + (sorted.length > lim ? 'First ' + num(lim) + ' of ' + num(sorted.length) : '') + '</span>' +
       (opts.noCsv ? '' : '<button class="btn small" data-act="tcsv" data-table="' + id + '">Download CSV</button>') +
@@ -2478,10 +2494,11 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     var lab = { h: keyLabel(rowDim), v: function (o) { return o.key; }, f: function (o) { return '<span class="cellw">' + esc(o.key) + '</span>'; } };
     // Each table carries its own AWB / product-value selector under its heading.
     var money = (state.tblMetric[id] || 'awb') === 'value';
+    var grecs = function (o) { return rows.filter(function (r) { return V.KEYS[rowDim].get(r) === o.key; }); };
     var pend = money
-      ? { h: opts.pendLabel ? opts.pendLabel.replace(/\(AWB\)/, '₹') : 'Grand total ₹', num: true, pend: true, money: true, v: function (o) { return o.value; }, f: function (o) { return inr(o.value); } }
-      : { h: opts.pendLabel || 'Grand total', num: true, pend: true, v: function (o) { return o.n; }, f: function (o) { return num(o.n); } };
-    var hov = { h: 'HOV', num: true, v: function (o) { return o.hov; }, f: function (o) { return num(o.hov); } };
+      ? { h: opts.pendLabel ? opts.pendLabel.replace(/\(AWB\)/, '₹') : 'Grand total ₹', num: true, pend: true, money: true, v: function (o) { return o.value; }, f: function (o) { return inr(o.value); }, drill: function (o) { return grecs(o); } }
+      : { h: opts.pendLabel || 'Grand total', num: true, pend: true, v: function (o) { return o.n; }, f: function (o) { return num(o.n); }, drill: function (o) { return grecs(o); } };
+    var hov = { h: 'HOV', num: true, v: function (o) { return o.hov; }, f: function (o) { return num(o.hov); }, drill: function (o) { return grecs(o).filter(function (r) { return r.hov; }); } };
     var cell = function (o, k) { return (money ? o.cv[k] : o.cc[k]) || 0; };
     // Conditional formatting is scaled inside each row, so every DC reads against its own worst day.
     var heat = function (o, k) {
@@ -2495,9 +2512,10 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
       return { h: c.label, num: true, money: money,
         v: function (o) { return cell(o, c.key); },
         cls: function (o) { return (heat(o, c.key) + ' ' + (opts.noSpike ? '' : spikeClass(o, cols, ci, money))).trim(); },
-        f: function (o) { var x = cell(o, c.key); return x ? (money ? inr(x) : num(x)) : '<span class="zero">·</span>'; } };
+        f: function (o) { var x = cell(o, c.key); return x ? (money ? inr(x) : num(x)) : '<span class="zero">·</span>'; },
+        drill: function (o) { return grecs(o).filter(function (r) { return colGet(r) === c.key; }); } };
     });
-    var head = opts.freqLabel ? [lab, pend, { h: opts.freqLabel, num: true, v: function (o) { return o.freq; } }, hov] : (opts.noHov ? [lab, pend] : [lab, pend, hov]);
+    var head = opts.freqLabel ? [lab, pend, { h: opts.freqLabel, num: true, v: function (o) { return o.freq; }, drill: function (o) { return opts.countIf ? grecs(o).filter(opts.countIf) : grecs(o); } }, hov] : (opts.noHov ? [lab, pend] : [lab, pend, hov]);
     var cdefs = head.concat(ageC);
     return metricPicker(id) + tbl(id, cdefs, data, { select: opts.select !== false, rowClass: opts.rowClass, sort: opts.sort, limit: opts.limit || 300, pop: rows, dim: rowDim, mode: opts.mode, rcaDim: rowDim, rcaForce: opts.rcaForce, sortForce: opts.sortForce });
   }
@@ -2574,6 +2592,25 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     renderPopup();
   }
   function closePopup() { state.popup = null; var m = $('#modal'); m.classList.remove('show'); m.innerHTML = ''; }
+  // Cell drill: any number in a record-backed table opens the AWBs behind exactly that number.
+  function openCellPopup(tid, ci, ri) {
+    var o = TOPTS[tid] || {}, col = (o.cols || [])[ci];
+    if (!col || !col.drill) return;
+    var rows, label;
+    if (ri >= 0) {
+      var row = (TCACHE[tid] || [])[ri]; if (!row) return;
+      rows = col.drill(row);
+      label = row._title || row.label || row.key || row.awb || '';
+    } else {
+      rows = [];
+      (o.totData || []).forEach(function (rr) { var z = col.drill(rr); if (z && z.length) rows = rows.concat(z); });
+      label = 'Grand total';
+    }
+    if (!rows || !rows.length) return;
+    state.popup = { tid: tid, dim: 'loc', key: String(label), rows: rows, mode: 'records', tab: state.tab,
+      title: String(label) + ' · ' + col.h };
+    renderPopup();
+  }
   function popupRows() {
     var p = state.popup, o = TOPTS[p.tid];
     if (p.rows) return p.rows;
@@ -2585,6 +2622,20 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
       var first = function (f) { var x = g.rows.map(f).filter(function (v) { return v && v !== 'NA'; })[0]; return x || 'NA'; };
       return { mcode: g.keys[0], ship: first(function (r) { return na(r.shipInManifest); }), pend: g.pendency, amid: first(function (r) { return na(r.amid); }), wrong: first(function (r) { return na(r.wrongDest); }), value: g.value, hov: g.hovCount, dest: first(function (r) { return r.dest; }) };
     });
+  }
+  // Seal mismatch underlying view: one row per manifest, its AWBs listed, no seller.
+  function sealManiRows(rows) {
+    return V.pivot(rows, ['mcode']).map(function (g) {
+      var first = function (f) { var x = g.rows.map(f).filter(function (v) { return v && v !== 'NA' && v !== ''; })[0]; return x || 'NA'; };
+      return { mcode: g.keys[0], _title: g.keys[0],
+        awbs: g.rows.map(function (r) { return r.awb; }).filter(Boolean).join(', '),
+        ship: first(function (r) { return na(r.shipInManifest); }),
+        pend: g.pendency, value: g.value,
+        mmb: first(function (r) { return r.mmColl; }),
+        wrong: first(function (r) { return na(r.wrongDest); }),
+        amid: first(function (r) { return na(r.amid); }),
+        _rows: g.rows };
+    }).sort(function (a, b) { return b.pend - a.pend; });
   }
   function laneTreeHtml(rows, lane) {
     var ages = Array.from(new Set(rows.filter(function (r) { return r.age !== null; }).map(function (r) { return r.age; })))
@@ -2711,11 +2762,14 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     var money = { h: 'Product value ₹', num: true, money: true, v: function (r) { return r.value; }, f: function (r) { return Math.round(r.value || 0).toLocaleString('en-IN'); } };
     var c = {
       awb: { h: 'Awb_number', v: function (r) { return r.awb; } },
+      mcode: { h: 'Manifest_code', v: function (r) { return r.mcode; } },
       dest: { h: 'Manifest_Destination', v: function (r) { return r.dest; } },
       seller: { h: 'seller_name', v: function (r) { return r.seller; } },
       client: rawCol('Client', ['Client'], function (r) { return r.client; }),
       hov2: { h: 'HOV2', v: function (r) { return r.hov2 ? 'HOV' : 'NON'; } },
       mmb: { h: 'MM collated bucket', v: function (r) { return r.mmColl; } },
+      wrong: { h: 'Wrongly connected manifest destination', v: function (r) { return na(r.wrongDest); } },
+      amid: { h: 'Actual Manifest ID', v: function (r) { return na(r.amid); } },
       lmb: { h: 'LM collated bucket', v: function (r) { return r.lmColl; } },
       awbm: { h: 'awbs_in_manifest', v: function (r) { return na(r.shipInManifest); } },
       pend: rawCol('Pendency Count', ['Pendency Count']),
@@ -2738,8 +2792,8 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
       mfr: rawCol('manifest_received_time', ['manifest_received_time'], null, true)
     };
     var order = kind === 'lh'
-      ? ['awb', 'bag', 'lane', 'tert', 'dest', 'seller', 'client', 'hov2', 'money', 'mmb', 'lmb', 'awbm', 'pend', 'loc', 'veh', 'mmt', 'mmr', 'mfr', 'pay', 'age', 'pname', 'pcat', 'main', 'liq', 'au', 'pz', 'pod']
-      : ['awb', 'dest', 'seller', 'client', 'hov2', 'money', 'mmb', 'lmb', 'awbm', 'pend', 'loc', 'pay', 'age', 'pname', 'pcat', 'main', 'liq', 'au', 'pz', 'pod'];
+      ? ['awb', 'mcode', 'bag', 'lane', 'tert', 'dest', 'seller', 'client', 'hov2', 'money', 'mmb', 'wrong', 'amid', 'lmb', 'awbm', 'pend', 'loc', 'veh', 'mmt', 'mmr', 'mfr', 'pay', 'age', 'pname', 'pcat', 'main', 'liq', 'au', 'pz', 'pod']
+      : ['awb', 'mcode', 'dest', 'seller', 'client', 'hov2', 'money', 'mmb', 'wrong', 'amid', 'lmb', 'awbm', 'pend', 'loc', 'pay', 'age', 'pname', 'pcat', 'main', 'liq', 'au', 'pz', 'pod'];
     c.money = money;
     return order.map(function (k) { return c[k]; });
   }
@@ -2760,11 +2814,7 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
         (lobj ? '<div class="rcanote"><b>' + esc(lobj.category) + '</b> · ' + esc(laneNature(lobj)) + '<br>' + esc(laneRca(lobj)) + '</div>' : '') +
         '<h3>Lane tree: tertiary lanes → manifest destinations</h3>' +
         '<div class="meta">Ageing across the columns: AWB counts, then product value, then totals. Short validations = LM Short Found / Approved / Short validated.</div>' +
-        laneTreeHtml(rows, p.key) + '</section>' +
-        '<section class="card"><h3>Manifests in this lane</h3>' + tbl('pop-mani', [
-          { h: 'Manifest Code', v: function (x) { return x.mcode; } }, { h: 'Shipments in manifest', v: function (x) { return x.ship; } },
-          { h: 'Pendency count', num: true, v: function (x) { return x.pend; } }, { h: 'Actual Manifest ID', v: function (x) { return x.amid; } },
-          { h: 'Wrongly connected manifest destination', v: function (x) { return x.wrong; } }], manifestRows(rows), { limit: 300, noCsv: true }) + '</section>';
+        laneTreeHtml(rows, p.key) + '</section>';
     } else if (p.mode === 'seller') {
       var ages = V.countBy(rows, function (r) { return r.age === null ? '(blank)' : String(r.age); });
       var ageRows = Object.keys(ages).sort(function (a, b) { return (+a || 1e9) - (+b || 1e9); }).map(function (a) {
@@ -2788,6 +2838,18 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     if (p.tab === 'mm') {
       body = '<section class="card"><h3>Underlying manifest data</h3><div class="meta">MM Liability underlying view: manifest code, wrongly connected manifest destination, actual manifest ID, shipment/AWB in manifest, pendency count and product value.</div>' +
         tbl('pop-mani', maniCols(), manifestRows(rows), { limit: 500, noCsv: true, rcaDim: 'mcode', rcaVal: function (x) { return x.mcode; } }) + '</section>' + (p.mode === 'lane' ? body : '');
+    } else if (p.tid === 'mm-seal' && p.mode !== 'manifest') {
+      body += '<section class="card"><h3>Underlying data — manifest level</h3><div class="meta">One row per manifest, with its AWBs. Click the pendency count or product value to open that manifest\'s AWB rows.</div>' +
+        tbl('pop-mseal', [
+          { h: 'Manifest Code', v: function (x) { return x.mcode; }, drill: function (x) { return x._rows; } },
+          { h: 'AWBs', v: function (x) { return x.awbs; }, f: function (x) { return '<span class="cellw">' + esc(x.awbs) + '</span>'; } },
+          { h: 'Shipments in manifest', v: function (x) { return x.ship; } },
+          { h: 'Pendency count', num: true, v: function (x) { return x.pend; }, drill: function (x) { return x._rows; } },
+          { h: 'Product value ₹', num: true, money: true, v: function (x) { return x.value; }, f: function (x) { return inr(x.value); }, drill: function (x) { return x._rows; } },
+          { h: 'MM collated bucket', v: function (x) { return x.mmb; } },
+          { h: 'Wrongly connected manifest destination', v: function (x) { return x.wrong; } },
+          { h: 'Actual Manifest ID', v: function (x) { return x.amid; } }
+        ], sealManiRows(rows), { limit: 500, noCsv: true }) + '</section>';
     } else if (p.mode !== 'manifest') {
       body += '<section class="card"><h3>Underlying data</h3><div class="meta">The AWBs behind this row. The download button above and "Download pendency base" give every base column.</div>' +
         tbl('pop-awb', presetCols(p.tab), rows, { limit: 500, noCsv: true, rcaDim: 'awb', rcaVal: function (r) { return r.awb; } }) + '</section>';
@@ -2799,6 +2861,18 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
   function popupCsv() {
     var p = state.popup; if (!p) return;
     var rows = popupRows();
+    if (p.tid === 'mm-seal' && p.mode !== 'manifest') {
+      return download('Seal_mismatch_manifests_' + stamp() + '.csv', V.toCsv(sealManiRows(rows), [
+        { h: 'Manifest_Code', get: function (x) { return x.mcode; } },
+        { h: 'AWBs', get: function (x) { return x.awbs; } },
+        { h: 'Shipments_In_Manifest', get: function (x) { return x.ship; } },
+        { h: 'Pendency_Count', get: function (x) { return x.pend; } },
+        { h: 'Product_Value', get: function (x) { return Math.round(x.value || 0); } },
+        { h: 'MM_Collated_Bucket', get: function (x) { return x.mmb; } },
+        { h: 'Wrongly_Connected_Manifest_Destination', get: function (x) { return x.wrong; } },
+        { h: 'Actual_Manifest_ID', get: function (x) { return x.amid; } }
+      ]));
+    }
     download('Selection_' + p.tab + '_' + String(p.key).replace(/[^A-Za-z0-9]+/g, '_') + '_' + stamp() + '.csv', V.toCsv(rows, csvSrc()));
   }
 
@@ -2964,14 +3038,15 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     };
     var lab = { h: o.labelHead || 'Current location', v: function (g) { return g.label; },
       f: function (g) { return '<span class="cellw" style="padding-left:' + (g.lvl * 18) + 'px">' + (g.canOpen ? '<span class="treebtn">' + (g.open ? '&#9662;' : '&#9656;') + '</span> ' : (g.lvl ? '&nbsp;&nbsp;' : '')) + (g.lvl === 0 ? '<b>' + esc(g.label) + '</b>' : esc(g.label)) + '</span>'; } };
-    var pend = money ? { h: 'Grand total ₹', num: true, pend: true, money: true, v: function (g) { return g.value; }, f: function (g) { return inr(g.value); } }
-                     : { h: 'Grand total', num: true, pend: true, v: function (g) { return g.n; }, f: function (g) { return num(g.n); } };
+    var pend = money ? { h: 'Grand total ₹', num: true, pend: true, money: true, v: function (g) { return g.value; }, f: function (g) { return inr(g.value); }, drill: function (g) { return g._rows; } }
+                     : { h: 'Grand total', num: true, pend: true, v: function (g) { return g.n; }, f: function (g) { return num(g.n); }, drill: function (g) { return g._rows; } };
     var ageC = cols.map(function (c) {
       return { h: c.label, num: true, money: money, v: function (g) { return cell(g, c.key); }, cls: function (g) { return heat(g, c.key); },
-        f: function (g) { var x = cell(g, c.key); return x ? (money ? inr(x) : num(x)) : '<span class="zero">·</span>'; } };
+        f: function (g) { var x = cell(g, c.key); return x ? (money ? inr(x) : num(x)) : '<span class="zero">·</span>'; },
+        drill: function (g) { return g._rows.filter(function (r) { return colGet(r) === c.key; }); } };
     });
     var cdefs = [lab, pend].concat(o.extra || [], ageC);
-    return metricPicker(id) + tbl(id, cdefs, flat, { select: true, limit: o.limit || 600, pop: o.pop || [], dim: 'loc',
+    return (o.noMetric ? '' : metricPicker(id)) + tbl(id, cdefs, flat, { select: true, limit: o.limit || 600, pop: o.pop || [], dim: 'loc',
       treeParent: function (g) { return g.lvl === 0; }, treeGroup: function (g) { return g.gkey; }, treeKey: function (g) { return g.key; },
       last: function (g) { return g.last; }, totalFilter: function (g) { return g.lvl === 0; },
       rowAttrs: function (g, ri) {
@@ -3015,7 +3090,7 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     var all = view.filtered, t = 'fwd', ag = ageGetFor(t), out = [tabHead(t)];
     if (!activeDs()) return out.join('');
     var sF = state.tabs.fwd;
-    out.push('<div class="meta">Base ' + esc(state.ds.reportingDate || state.ds.day || '') + ' · ' + (state.myRegion ? 'region ' + esc(state.myRegion) + ' · ' : 'all regions · ') + 'ageing ' + (sF.ageMin === null ? 'all' : sF.ageMin) + '–' + (sF.ageMax === null ? 'all' : sF.ageMax) + ' · every table is sorted by grand total, high to low</div>');
+    out.push('<div class="meta">Base ' + esc(state.ds.reportingDate || state.ds.day || '') + ' · ' + (state.myRegion ? 'region ' + esc(state.myRegion) + ' · ' : 'all regions · ') + 'ageing ' + (sF.ageMin === null ? 'all' : sF.ageMin) + '–' + (sF.ageMax === null ? 'all' : sF.ageMax) + ' · every table is sorted by grand total, high to low · click any number for its underlying data</div>');
     var allMT = V.applyFilters(V.tabRows(state.records, 'fwd', { manifestType: 'ALL', ageMin: sF.ageMin, ageMax: sF.ageMax }), sF);
     if (state.myRegion) allMT = allMT.filter(function (r) { return (r.region || '(blank)') === state.myRegion; });
     var hv = function (id, rs) { return state.tblHov[id] ? rs.filter(function (r) { return r.hov2; }) : rs; };
@@ -3081,19 +3156,24 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     out.push(section('To focus on — AWBs above ₹5,000', 'AWBs with product value above ₹5,000, by POD Mapping and manifest destination. Click a destination to see the AWBs.',
       treeTable('fwd-focus', fNodes, ageCols(t, fRows), ag, { labelHead: 'POD Mapping / Manifest destination', pop: fRows }), 'fwd-focus', true));
 
-    // 5. Category level misses, ageing-wise (categories closed by default)
+    // 5. Category level misses, ageing-wise (categories closed by default); toggle switches what sits under each category.
     var cRows = hv('fwd-cat', all);
     var cValTot = {};
+    var cKid = state.catKid || 'dest';
+    var cKidFn = cKid === 'seller' ? function (r) { return r.seller || 'NA'; } : function (r) { return r.dest || '(blank)'; };
     var cNodes = Array.from(groupBy(cRows, function (r) { return r.mainCat || 'Others'; }).entries()).map(function (e) {
       var v = 0; e[1].forEach(function (r) { v += r.value; });
       return { key: 'cat|' + e[0], label: e[0], rows: e[1], _v: v, kids: function () {
-        return byCount(groupBy(e[1], function (r) { return r.dest || '(blank)'; })).map(function (d) {
+        return byCount(groupBy(e[1], cKidFn)).map(function (d) {
           var dv = 0; d[1].forEach(function (r) { dv += r.value; }); return { label: d[0], rows: d[1], _v: dv };
-        }).sort(function (x, y) { return y._v - x._v; }).slice(0, 10).map(function (d) { return { key: 'cat|' + e[0] + '|' + d.label, label: d.label, rows: d.rows, kids: null }; });
+        }).sort(function (x, y) { return y._v - x._v; }).slice(0, 10).map(function (d) { return { key: 'cat|' + e[0] + '|' + cKid + '|' + d.label, label: d.label, rows: d.rows, kids: null }; });
       } };
     }).sort(function (x, y) { return y._v - x._v; });
-    out.push(section('Category level misses — top destinations under each category', 'Categories sorted by product value; the 10 destinations with the most product value sit under each category. Open a category to see them. Ageing-wise, same filters as the tables above.',
-      '<div class="tmetric">' + hovPill('fwd-cat') + '</div>' + treeTable('fwd-cat', cNodes, ageCols(t, cRows), ag, { labelHead: 'Category / destination', pop: cRows }), 'fwd-cat', false));
+    var catSw = '<span class="subbox"><span class="meta">Under each category:</span>' + [['dest', 'Destinations'], ['seller', 'Sellers']].map(function (o) {
+      return '<button class="seg ' + (cKid === o[0] ? 'on' : '') + '" data-act="catkid" data-val="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</span>';
+    out.push(section(cKid === 'seller' ? 'Category level misses — top sellers under each category' : 'Category level misses — top destinations under each category',
+      'Categories sorted by product value. Under each category: the 10 ' + (cKid === 'seller' ? 'sellers (seller_name)' : 'destinations') + ' with the most product value. Open a category to see them. Ageing-wise, same filters as the tables above.',
+      metricPicker('fwd-cat').replace(/<\/div>$/, catSw + '<span class="hovgap"></span>' + hovPill('fwd-cat') + '</div>') + treeTable('fwd-cat', cNodes, ageCols(t, cRows), ag, { labelHead: (cKid === 'seller' ? 'Category / seller' : 'Category / destination'), pop: cRows, noMetric: true }), 'fwd-cat', false));
 
     // 6. MM HOV table (moved from MM Liability)
     var hAge = state.mmHovAge || 15;
@@ -3176,15 +3256,15 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     }).sort(function (a, b) { return b.freq - a.freq || b.n - a.n; });
     out.push(section('Action user trend', 'Source column <b>action_user</b>, ' + win +
       '. <b>Frequency</b> is the number of distinct ageing days on which that user carries MM liability — not the AWB count. ' +
-      'Action item: more than 4 → termination · 3 or 4 → training / written warning · 1 or 2 → verbal warning.',
+      'Action recommended: more than 4 → termination · 3 or 4 → training / written warning · 1 or 2 → verbal warning.',
       tbl('mm-au', [
         { h: 'Action user', v: function (x) { return x.key; } },
         { h: 'Current location', v: function (x) { return x.loc; } },
-        { h: 'Grand total MM liability (AWB)', num: true, pend: true, v: function (x) { return x.n; } },
+        { h: 'Grand total MM liability (AWB)', num: true, pend: true, v: function (x) { return x.n; }, drill: function (x) { return x._rows; } },
         { h: 'Frequency (distinct ageing days)', num: true, v: function (x) { return x.freq; } },
-        { h: 'Action item', v: function (x) { return x.act; }, f: function (x) { return '<span class="sev ' + x.cls + '">' + esc(x.act) + '</span>'; } },
+        { h: 'Action recommended', v: function (x) { return x.act; }, f: function (x) { return '<span class="sev ' + x.cls + '">' + esc(x.act) + '</span>'; } },
         { h: 'Ageing days hit', v: function (x) { return x.days; } },
-        { h: 'Product value ₹', num: true, money: true, v: function (x) { return x.value; }, f: function (x) { return inr(x.value); } }
+        { h: 'Product value ₹', num: true, money: true, v: function (x) { return x.value; }, f: function (x) { return inr(x.value); }, drill: function (x) { return x._rows; } }
       ], au, { select: true, pop: auRows, dim: 'actionUser', limit: 400, sortForce: { i: 3, dir: -1 } })));
 
     return out.join('');
@@ -3192,7 +3272,7 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
   function renderLMMM() {
     var vl = computeView('lm'), vm = computeView('mm');
     var out = [tabHead('lmmm')];
-    out.push(section('LM views', 'Open to see the LM tables. LM rule unchanged (MM liability and LM short found are left out).', renderLM(vl), 'grpLM', false));
+    out.push(section('LM views', 'Open to see the LM tables. LM rule unchanged (MM liability, LM short found and MM DC/XD miss are left out).', renderLM(vl), 'grpLM', false));
     out.push(section('MM views', 'Open to see the MM tables.', renderMM(vm), 'grpMM', false));
     return out.join('');
   }
@@ -3231,12 +3311,12 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
         { h: 'Category', v: function (l) { return l.category; },
           f: function (l) { return '<span class="cat ' + catClass(l.category) + '">' + esc(l.category) + '</span>'; } },
         { h: 'Lane type / signals', v: function (l) { return laneNature(l); } },
-        { h: 'AWB pendency', num: true, pend: true, v: function (l) { return l.pendency; } },
-        { h: 'Validated shorts', num: true, v: function (l) { return l.validated; } },
+        { h: 'AWB pendency', num: true, pend: true, v: function (l) { return l.pendency; }, drill: function (l) { return rows.filter(function (r) { return (r.lane || '(blank)') === l.lane; }); } },
+        { h: 'Validated shorts', num: true, v: function (l) { return l.validated; }, drill: function (l) { return rows.filter(function (r) { return (r.lane || '(blank)') === l.lane && r.lmShort; }); } },
         { h: 'Destinations', num: true, v: function (l) { return l.destinations; } },
         { h: 'Dominant destination', v: function (l) { return l.topDest + ' (' + Math.round(l.topDestShare * 100) + '%)'; } },
         { h: 'Dominant Connecting Bagging', v: function (l) { return l.domBag + ' (' + Math.round(l.domBagShare * 100) + '%)'; } },
-        { h: 'Product value ₹', num: true, money: true, v: function (l) { return l.value; }, f: function (l) { return inr(l.value); } },
+        { h: 'Product value ₹', num: true, money: true, v: function (l) { return l.value; }, f: function (l) { return inr(l.value); }, drill: function (l) { return rows.filter(function (r) { return (r.lane || '(blank)') === l.lane; }); } },
         { h: 'Why it is flagged', v: function (l) { return laneRca(l); } }
       ], lt, { select: true, pop: rows, dim: 'lane', mode: 'lane', limit: 200, sortForce: { i: 0, dir: 1 },
                rowClass: function (l) { return l.topConfirm ? 'lanetop' : ''; },
@@ -3282,8 +3362,8 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     var lmAge = ageCols('lm', rows);
     var hsC = function (g) { if (!g._hs) g._hs = hubStats(g.rows, g.label, ''); return g._hs; };
     var lmExtra = [
-      { h: 'High ageing (' + LM_HIGH_AGE + '+)', num: true, v: function (g) { return hsC(g).high; } },
-      { h: 'HOV2', num: true, v: function (g) { return hsC(g).hov2; } },
+      { h: 'High ageing (' + LM_HIGH_AGE + '+)', num: true, v: function (g) { return hsC(g).high; }, drill: function (g) { return g._rows.filter(function (r) { return r.age !== null && r.age >= LM_HIGH_AGE; }); } },
+      { h: 'HOV2', num: true, v: function (g) { return hsC(g).hov2; }, drill: function (g) { return g._rows.filter(function (r) { return r.hov2; }); } },
       { h: 'Why it needs focus', v: function (g) { return g.lvl === 2 ? hsC(g).why : ''; } }
     ];
     var zoneNodes = byCount(groupBy(focusRows, function (r) { return r.podZone || 'NA'; })).map(function (ze) {
@@ -3299,21 +3379,57 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
       'Short found removed · ' + num(focusRows.length) + ' AWBs. Open a POD_Zone to see its POD Mapping rows, and a POD Mapping to see its top 10 hubs (hub = Manifest_Destination). High ageing = ' + LM_HIGH_AGE + '+. "Why it needs focus" is shown on hub rows.',
       treeTable('lm-pod', zoneNodes, lmAge, ageGet, { labelHead: 'POD_Zone / POD Mapping / Hub', extra: lmExtra, pop: focusRows }), 'lm-pod', true));
 
+    // Thin but frequent destinations: per-ageing-day shorts below the cap (preset <3), on 5+ distinct ageing days, over Rs 10k product value.
+    // This table keeps LM "Short found" rows (only MM "DC/XD miss" is left out); the rest of the LM views drop both.
+    var fqRows = (view.filteredKeepSF || rows).filter(function (r) { return r.age !== null; });
+    var fqCap = state.fqCap === undefined ? 3 : state.fqCap;   // null = no per-day cap
+    var fqData = [];
+    groupBy(fqRows, function (r) { return r.dest || '(blank)'; }).forEach(function (rs, k) {
+      var byAge = {}; rs.forEach(function (r) { byAge[r.age] = (byAge[r.age] || 0) + 1; });
+      var days = Object.keys(byAge), val = 0, cc = {};
+      rs.forEach(function (r) { val += r.value; var c = ageGet(r); cc[c] = (cc[c] || 0) + 1; });
+      if (days.length >= 5 && (fqCap === null || days.every(function (a) { return byAge[a] < fqCap; })) && val > 10000) fqData.push({ key: k, n: rs.length, value: val, days: days.length, rows: rs, cc: cc });
+    });
+    fqData.sort(function (a, b) { return b.value - a.value; });   // tie-break inside the frequency sort: value first
+    var fqTop = state.fqTop || 10;
+    var fqCapPick = '<div class="subbox"><span class="meta">Shorts per ageing day:</span>' +
+      [[3, 'Below 3'], [5, 'Below 5'], [10, 'Below 10'], ['any', 'No cap']].map(function (o) {
+        return '<label class="subopt"><input type="radio" name="fqcap" data-act="fqcap" data-val="' + o[0] + '" ' + ((fqCap === null ? 'any' : fqCap) == o[0] ? 'checked' : '') + ' /> ' + o[1] + '</label>';
+      }).join('') +
+      '<span class="meta" style="margin-left:14px">Show:</span>' +
+      [[10, 'Top 10'], [15, 'Top 15']].map(function (o) {
+        return '<label class="subopt"><input type="radio" name="fqtop" data-act="fqtop" data-val="' + o[0] + '" ' + (fqTop == o[0] ? 'checked' : '') + ' /> ' + o[1] + '</label>';
+      }).join('') +
+      '<span class="meta" style="margin-left:10px">' + num(fqData.length) + ' qualify</span></div>';
+    var fqDefs = [
+      { h: 'Manifest Destination', v: function (o) { return o.key; }, f: function (o) { return '<span class="cellw">' + esc(o.key) + '</span>'; } },
+      { h: 'Frequency', num: true, pend: true, v: function (o) { return o.days; }, f: function (o) { return num(o.days); }, drill: function (o) { return o.rows; } },
+      { h: 'Grand total', num: true, v: function (o) { return o.n; }, f: function (o) { return num(o.n); }, drill: function (o) { return o.rows; } },
+      { h: 'Product value ₹', num: true, money: true, v: function (o) { return o.value; }, f: function (o) { return inr(o.value); }, drill: function (o) { return o.rows; } }
+    ].concat(ageCols('lm', fqRows).map(function (c) {
+      return { h: c.label, num: true, v: function (o) { return o.cc[c.key] || 0; },
+        f: function (o) { var x = o.cc[c.key] || 0; return x ? num(x) : '<span class="zero">·</span>'; },
+        drill: function (o) { return o.rows.filter(function (r) { return ageGet(r) === c.key; }); } };
+    }));
+    out.push(section('Thin but frequent — few shorts per ageing day, 5+ ageing days, over ₹10,000',
+      'Rows are destinations (hubs). A destination shows only when every ageing day it appears in stays below the per-day cap (preset: below 3 shorts), it appears on 5 or more distinct ageing days (the Frequency column), and its total product value is above ₹10,000. Unlike the other LM tables, LM short-found rows stay in this one; only MM DC/XD miss rows are left out. Sorted top first by frequency, then product value; the table shows the top 10 or 15 as picked. Ageing follows the page filter (3–15 by default).',
+      fqCapPick + tbl('lm-freq', fqDefs, fqData.slice(0, fqTop), { select: false, pop: fqRows, dim: 'dest', rcaDim: 'dest', limit: 300 }), 'lm-freq', false));
+
     var big = rows.filter(function (r) { return r.value > C.hovValueThreshold; });
     var crit = function (r) { return r.age !== null && r.age >= C.criticalAgeDays ? 'Critical (>5k and aged)' : 'High value (>5k)'; };
     out.push(section('Above ₹5,000 AWBs', 'Strictly above ₹5,000. Critical = above ₹5k and ageing ≥ ' + C.criticalAgeDays + ' days.',
       tbl('lm-5k', [
         { h: 'Criticality', v: function (r) { return crit(r); }, f: function (r) { var c = crit(r); return '<span class="cat ' + (c.indexOf('Critical') === 0 ? 'possible' : 'jit') + '">' + esc(c) + '</span>'; } },
-        { h: 'AWB', v: function (r) { return r.awb; } },
+        { h: 'AWB', v: function (r) { return r.awb; }, drill: function (r) { return [r]; } },
         { h: 'Current location', v: function (r) { return r.loc; } },
         { h: 'Manifest Destination', v: function (r) { return r.dest; } },
-        { h: 'Manifest Code', v: function (r) { return r.mcode; } },
-        { h: 'Shipments in manifest', v: function (r) { return na(r.shipInManifest); } },
+        { h: 'Manifest Code', v: function (r) { return r.mcode; }, drill: function (r) { return [r]; } },
+        { h: 'Shipments in manifest', num: true, v: function (r) { return r.shipInManifest || 0; }, f: function (r) { return na(r.shipInManifest); }, drill: function (r) { return [r]; } },
         { h: 'Product name', v: function (r) { return r.pname || 'NA'; } },
-        { h: 'Ageing (days)', num: true, v: function (r) { return r.age === null ? -1 : r.age; } },
+        { h: 'Ageing (days)', num: true, v: function (r) { return r.age === null ? -1 : r.age; }, drill: function (r) { return [r]; } },
         { h: 'MM collated bucket', v: function (r) { return r.mmColl; } },
         { h: 'LM collated bucket', v: function (r) { return r.lmColl; } },
-        { h: 'Product value ₹', num: true, money: true, v: function (r) { return r.value; }, f: function (r) { return inr(r.value); } }
+        { h: 'Product value ₹', num: true, money: true, v: function (r) { return r.value; }, f: function (r) { return inr(r.value); }, drill: function (r) { return [r]; } }
       ], big, { select: true, pop: rows, dim: 'awb', limit: 300, sort: { i: 10, dir: -1 },
                 rcaDim: 'awb', rcaForce: true, rcaVal: function (r) { return r.awb; } })));
     return out.join('');
@@ -4022,9 +4138,12 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
   }
 
   // Rows × dates (DoD) or rows × weeks (WoW) — one grand total per period for the ageing window.
+  var PDRILL = {};
   function periodTable(id, dimLabel, ser, days, opts) {
     opts = opts || {};
     var wow = state.tr.mode === 'wow', dates = days.map(function (d) { return d.d; });
+    var drl = opts.drill && !wow ? (opts.drill === true ? { dim: 'loc', hov2: true } : opts.drill) : null;
+    if (drl) PDRILL[id] = drl;
     var cols, rows;
     if (wow) {
       var wo = weekOf(ser, days, id);
@@ -4037,9 +4156,14 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     var n = cols.length;
     var defs = [{ h: dimLabel, v: function (o) { return o.key; } }].concat(cols.map(function (c) {
       return { h: c.label, num: true, money: money(id), v: function (o) { return o.cells[c.key] || 0; },
+        tot: drl ? function (data) {
+          var s2 = data.reduce(function (a, o) { return a + (o.cells[c.key] || 0); }, 0);
+          if (!s2) return '<span class="zero">·</span>';
+          return '<span class="drill" data-act="pdrill" data-tid="' + id + '" data-day="' + c.key + '" data-key="__all__">' + fmtM(id, s2) + '</span>';
+        } : undefined,
         f: function (o) {
           var x = o.cells[c.key]; if (!x) return '<span class="zero">·</span>';
-          return opts.drill ? '<span class="drill" data-act="hovdrill" data-day="' + c.key + '" data-loc="' + esc(o.key) + '">' + fmtM(id, x) + '</span>' : fmtM(id, x);
+          return drl ? '<span class="drill" data-act="pdrill" data-tid="' + id + '" data-day="' + c.key + '" data-key="' + esc(o.key) + '">' + fmtM(id, x) + '</span>' : fmtM(id, x);
         } };
     }));
     if (n > 1) defs.push({ h: wow ? 'Change vs previous week' : 'Change vs previous day', num: true, noTotal: false,
@@ -4142,7 +4266,7 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     // 1 — DC pendency trend (DCH2)
     var c1 = cfg('tr-dc'), f1 = { mt: 'D', regions: sc.regions, locs: sc.locs }, s1 = TR.series(days, 'L', f1, c1.lo, c1.hi);
     out.push(section('Fwd Short (DCH2) — DC pendency trend D' + c1.lo + '–D' + c1.hi, '',
-      cardBar('tr-dc') + subtitle('tr-dc', s1, days) + periodChart('tr-dc', s1, days, 'DC pendency trend') + periodTable('tr-dc', 'Current Location', s1, days) +
+      cardBar('tr-dc') + subtitle('tr-dc', s1, days) + periodChart('tr-dc', s1, days, 'DC pendency trend') + periodTable('tr-dc', 'Current Location', s1, days, { drill: { dim: 'loc', fixmt: 'D' } }) +
       (wow ? weekAgeTable('tr-dc', 'L', days, f1) : ''), 'tr-dc', true));
 
     // 2 — closures
@@ -4151,13 +4275,13 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     // 5 — client trend
     var c5 = cfg('tr-client'), f5 = { mt: c5.mt, regions: sc.regions }, s5 = TR.series(days, 'C', f5, c5.lo, c5.hi);
     out.push(section('Client type trend (client_flag_final) — D' + c5.lo + '–D' + c5.hi, '',
-      cardBar('tr-client') + subtitle('tr-client', s5, days) + periodChart('tr-client', s5, days, 'Client trend') + periodTable('tr-client', 'Client type', s5, days) +
+      cardBar('tr-client') + subtitle('tr-client', s5, days) + periodChart('tr-client', s5, days, 'Client trend') + periodTable('tr-client', 'Client type', s5, days, { drill: { dim: 'client' } }) +
       (wow ? weekAgeTable('tr-client', 'C', days, f5) : ''), 'tr-client', true));
 
     // 5b — seller trend (seller_name), top sellers stored per day
     var c5s = cfg('tr-seller'), f5s = { mt: c5s.mt, regions: sc.regions }, s5s = TR.series(days, 'S', f5s, c5s.lo, c5s.hi);
     out.push(section('Seller trend (seller_name) — D' + c5s.lo + '–D' + c5s.hi, '',
-      cardBar('tr-seller') + subtitle('tr-seller', s5s, days) + periodChart('tr-seller', s5s, days, 'Seller trend') + periodTable('tr-seller', 'Seller', s5s, days), 'tr-seller', true));
+      cardBar('tr-seller') + subtitle('tr-seller', s5s, days) + periodChart('tr-seller', s5s, days, 'Seller trend') + periodTable('tr-seller', 'Seller', s5s, days, { drill: { dim: 'seller' } }), 'tr-seller', true));
 
     // 6 — HOV2 count trend; click a cell for that DC's HOV2 AWBs on that date
     var c6 = cfg('tr-hov'), f6 = { mt: c6.mt, regions: sc.regions, locs: sc.locs }, s6raw = TR.series(days, 'L', f6, c6.lo, c6.hi), s6 = new Map();
@@ -4166,7 +4290,7 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     out.push(section('HOV2 count trend — D' + c6.lo + '–D' + c6.hi, '',
       '<div class="trbar">' + ageInputs('tr-hov') + mtSel('tr-hov') + '</div>' + subtitle('tr-hov', s6, days) + periodChart('tr-hov', s6, days, 'HOV2 trend') +
       (wow ? '' : '<div class="meta">Click a number to see that DC’s HOV2 AWBs on that date (all base columns).</div>') +
-      periodTable('tr-hov', 'Current Location', s6, days, { drill: !wow }), 'tr-hov', true));
+      periodTable('tr-hov', 'Current Location', s6, days, { drill: { dim: 'loc', hov2: true } }), 'tr-hov', true));
     return out.join('');
   }
 
@@ -4212,7 +4336,7 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     dates.forEach(function (dt) {
       defs.push({ h: TR.fmtDay(dt), num: true, v: function (o) { var d = o.by[dt]; return d && d.t ? (metric === 'pct' ? d.c / d.t : d.c) : -1; },
         cls: function (o) { var d = o.by[dt]; return metric === 'pct' && d && d.t ? pcls(d.c / d.t) : ''; },
-        f: function (o) { return cellOf(o.by[dt]) || '<span class="zero">·</span>'; },
+        f: function (o) { var s = cellOf(o.by[dt]); return s ? '<span class="drill" data-act="clodrill" data-day="' + dt + '" data-loc="' + esc(o.key) + '">' + s + '</span>' : '<span class="zero">·</span>'; },
         tot: function () { var t = totDay[dt]; return t && t.t ? (metric === 'pct' ? Math.round(t.c / t.t * 100) + '%' : num(t.c)) : '—'; } });
     });
     var totC = 0, totT = 0; rows.forEach(function (o) { totC += o.c; totT += o.t; });
@@ -4223,14 +4347,9 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
       chart + tbl('tr-clo', defs, shown, { limit: 300, select: false, sortForce: { i: 1, dir: -1 } });
   }
 
-  // HOV2 drill-down: that DC's HOV2 AWBs on that date, from the stored detailed copy of the date.
-  function hovDrill(day, loc) {
-    var c = cfg('tr-hov'), tr = state.tr;
-    var open = function (ds) {
-      var rows = ds.records.filter(function (r) { return r.loc === loc && r.hov2 && r.age !== null && r.age >= c.lo && r.age <= c.hi && (!c.mt || (c.mt === 'D' ? r.mt === 'DCH2' : c.mt === 'C' ? r.mt === 'DC-DC' : (r.mt !== 'DCH2' && r.mt !== 'DC-DC'))); });
-      state.popup = { tid: 'tr-hov', dim: 'loc', key: loc, rows: rows, mode: 'records', tab: 'fwd', title: 'HOV2 · ' + loc + ' · ' + TR.fmtDayLong(day) + ' · D' + c.lo + '–D' + c.hi };
-      renderPopup();
-    };
+  // Load the stored detailed copy of a date, then hand it to open(ds).
+  function withSnapshot(day, open) {
+    var tr = state.tr;
     if (state.ds && state.ds.day === day) return open(state.ds);
     if (tr.snapCache[day]) return open(tr.snapCache[day]);
     if (store().remote && tr.snaps.indexOf(day) < 0) { state.notice = 'The detailed copy for ' + TR.fmtDayLong(day) + ' is not stored (only the latest dates keep every column).'; renderHeader(); return; }
@@ -4241,6 +4360,45 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
       ds.records.forEach(function (r) { V.classifyRecord(r); });
       tr.snapCache[day] = ds; open(ds);
     }).catch(function (e) { state.busy = ''; state.error = e.message; renderHeader(); });
+  }
+  // Trend-cell drill: the AWBs behind one cell of a day-on-day trend table.
+  function periodDrill(id, key, day) {
+    var d = PDRILL[id] || { dim: 'loc' }, c = cfg(id);
+    var get = d.dim === 'client' ? function (r) { return r.client || '(blank)'; } : V.KEYS[d.dim].get;
+    var dimLab = d.dim === 'client' ? 'Client type' : keyLabel(d.dim);
+    withSnapshot(day, function (ds) {
+      var sc = trScope(), mt = d.fixmt !== undefined ? d.fixmt : c.mt;
+      var rows = ds.records.filter(function (r) {
+        if (key !== '__all__' && get(r) !== key) return false;
+        if (r.age === null || r.age < c.lo || r.age > c.hi) return false;
+        if (mt && !(mt === 'D' ? r.mt === 'DCH2' : mt === 'C' ? r.mt === 'DC-DC' : (r.mt !== 'DCH2' && r.mt !== 'DC-DC'))) return false;
+        if (d.hov2 && !r.hov2) return false;
+        if (sc.regions && !sc.regions.has(r.region || '(blank)')) return false;
+        if (sc.locs && !sc.locs.has(r.loc || '(blank)')) return false;
+        return true;
+      });
+      state.popup = { tid: id, dim: d.dim, key: key, rows: rows, mode: 'records', tab: 'fwd',
+        title: (key === '__all__' ? 'Grand total · all ' + dimLab.toLowerCase() : dimLab + ': ' + key) + ' · ' + TR.fmtDayLong(day) + ' · D' + c.lo + '–D' + c.hi + (d.hov2 ? ' · HOV2' : '') };
+      renderPopup();
+    });
+  }
+  // Closure-cell drill: AWBs aged 3-20 in that date's base at that site, missing from the next base.
+  function cloDrill(site, day) {
+    var tr = state.tr, sc = trScope();
+    var x = (tr.closure || []).filter(function (y) { return y.d === day; })[0];
+    if (!x) { state.notice = 'No closure pair is stored for ' + TR.fmtDayLong(day) + '.'; renderHeader(); return; }
+    withSnapshot(day, function (ds) {
+      withSnapshot(x.next, function (dn) {
+        var have = new Set(dn.records.map(function (r) { return r.awb; }));
+        var rows = ds.records.filter(function (r) {
+          return r.awb && (r.loc || '(blank)') === site && r.age !== null && r.age >= TR.CLOSE_MIN && r.age <= TR.CLOSE_MAX && !have.has(r.awb) &&
+            (!sc.regions || sc.regions.has(r.region || '(blank)')) && (!sc.locs || sc.locs.has(r.loc || '(blank)'));
+        });
+        state.popup = { tid: 'tr-clo', dim: 'loc', key: site, rows: rows, mode: 'records', tab: 'fwd',
+          title: 'Closed · ' + site + ' · base ' + TR.fmtDayLong(day) + ' (aged ' + TR.CLOSE_MIN + '–' + TR.CLOSE_MAX + ', missing from the ' + TR.fmtDay(x.next) + ' base)' };
+        renderPopup();
+      });
+    });
   }
   function trCopy(tid, btn) {
     var t = document.getElementById('tbl-' + tid); if (!t) return;
@@ -4472,6 +4630,7 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
       else if (act === 'xtog') { var xk = el.dataset.xk; state.xOpen[xk] = el.dataset.xd === '1' ? (state.xOpen[xk] === false) : !state.xOpen[xk]; renderBody(); }
       else if (act === 'hovtog') { state.tblHov[el.dataset.table] = !state.tblHov[el.dataset.table]; renderBody(); }
       else if (act === 'expby') { state.expBy = el.dataset.val; state.xOpen = {}; renderBody(); }
+      else if (act === 'catkid') { state.catKid = el.dataset.val; state.xOpen = {}; renderBody(); }
       else if (act === 'dcdcdim') { state.dcdcDim = el.dataset.val; renderBody(); }
       else if (act === 'anatog') { var bk = el.dataset.val; state.anaOff[bk] = !state.anaOff[bk]; renderBody(); }
       else if (act === 'anaage') { state.anaAge = !state.anaAge; renderBody(); }
@@ -4497,7 +4656,9 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
       else if (act === 'trreset') { state.tr.from = ''; state.tr.to = ''; renderBody(); }
       else if (act === 'trmt') { state.tr.cfg[el.dataset.card].mt = el.dataset.val; renderBody(); }
       else if (act === 'trcopy') { trCopy(el.dataset.tid, el); }
-      else if (act === 'hovdrill') { ev.stopPropagation(); hovDrill(el.dataset.day, el.dataset.loc); }
+      else if (act === 'cdril') { ev.stopPropagation(); openCellPopup(el.dataset.table, +el.dataset.col, +el.dataset.idx); }
+      else if (act === 'pdrill') { ev.stopPropagation(); periodDrill(el.dataset.tid, el.dataset.key, el.dataset.day); }
+      else if (act === 'clodrill') { ev.stopPropagation(); cloDrill(el.dataset.loc, el.dataset.day); }
       else if (act === 'upgo') confirmUpload();
       else if (act === 'upcancel') { state.pending = null; renderPending(); }
       else if (act === 'sync') openSync();
@@ -4538,6 +4699,8 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
       else if (act === 'trage') { var cc = state.tr.cfg[el.dataset.card], vv = parseInt(el.value, 10); if (!isNaN(vv)) { cc[el.dataset.end] = Math.max(0, Math.min(31, vv)); if (cc.lo > cc.hi) { var tmp = cc.lo; cc.lo = cc.hi; cc.hi = tmp; } } renderBody(); }
       else if (act === 'pdim') { state.prodDim = el.dataset.val; renderBody(); }
       else if (act === 'mmhovage') { state.mmHovAge = +el.dataset.val; renderBody(); }
+      else if (act === 'fqcap') { state.fqCap = el.dataset.val === 'any' ? null : +el.dataset.val; renderBody(); }
+      else if (act === 'fqtop') { state.fqTop = +el.dataset.val; renderBody(); }
       else if (act === 'tblmt') { state.tblMT[el.dataset.table] = el.dataset.val; renderBody(); }
       else if (act === 'missdim') { state.missDim = el.dataset.val; renderBody(); }
       else if (act === 'podpick') {
