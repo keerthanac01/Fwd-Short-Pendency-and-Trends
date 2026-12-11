@@ -764,6 +764,10 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
 #callsearch .calloverall{max-width:720px}
 #callsearch table.grid{max-width:780px}
 #callsearch .callsub{margin-top:14px}
+.callvert{display:inline-flex;gap:6px;align-items:center}
+.callvert .flab{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-right:2px}
+.callvert .seg{border:1px solid var(--line);background:var(--surface);color:var(--deep);padding:5px 11px;border-radius:999px;font-weight:600;font-size:11px;cursor:pointer}
+.callvert .seg.on{background:#1F6F45;color:#fff;border-color:#1F6F45}
 
 </style>
 </head>
@@ -1139,7 +1143,7 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
     ['pod', 'POD Mapping', true], ['podZone', 'POD_Zone', true], ['seller', 'seller_name', true], ['hov2', 'HOV2', true],
     ['shipInManifest', 'Shipment in Manifest', true], ['dcRemark', 'Remarks', true],
     ['awbInManifest', 'awbs_in_manifest', true], ['actionUser', 'action_user', true],
-    ['region', 'Current_Location_Region', true],
+    ['region', 'Current_Location_Region', true], ['vertical', 'Vertical', true],
     ['lastActionUser', 'last_action_user', true], ['pendencyCount', 'Pendency Count', true]
   ];
   // Product value: some bases fill product_value, others product_value_2 / Product_Value2.
@@ -1306,6 +1310,7 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
       shipInManifest: manifestCount(g('shipInManifest'), g('awbInManifest')),
       actionUser: isMissingCode(g('actionUser')) ? '' : txt(g('actionUser')),
       region: isMissingCode(g('region')) ? '' : txt(g('region')),
+      vertical: isMissing(g('vertical')) ? '' : txt(g('vertical')),
       client: isMissingCode(g('client')) ? '' : txt(g('client')),
       dcRemark: isMissing(g('dcRemark')) ? 'NA' : txt(g('dcRemark')),
       mmColl: mmCollated(g('mmRemarks'), g('landroval')),
@@ -4614,12 +4619,16 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
   }
 
   // ---- rows in scope
+  function callVert() { var c = callState(); return c.vert || 'self'; }
+  function isFranchise(r) { return /franch/i.test(String(r.vertical || '')); }
   function callRows() {
     var c = callState(), recs = state.records || [];
     var ok = function (r) { return r.age !== null && r.age >= CALL_LO && r.age <= CALL_HI; };
-    if (c.loc) return recs.filter(function (r) { return r.loc === c.loc && ok(r); });
-    if (c.region === '__all') return recs.filter(ok);
-    if (c.region) return recs.filter(function (r) { return callRegionOf(r.loc) === c.region && ok(r); });
+    var vf = function (r) { return callVert() === 'franchise' ? isFranchise(r) : !isFranchise(r); };
+    var okv = function (r) { return ok(r) && vf(r); };
+    if (c.loc) return recs.filter(function (r) { return r.loc === c.loc && okv(r); });
+    if (c.region === '__all') return recs.filter(okv);
+    if (c.region) return recs.filter(function (r) { return callRegionOf(r.loc) === c.region && okv(r); });
     return [];
   }
   function callGroups(rows, keyFn) {
@@ -4710,7 +4719,7 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
     if (!state.colW['cal-p1']) state.colW['cal-p1'] = { 4: 200, 9: 210 };
     out.push('<div class="tabhead"><h1>Calling</h1></div>');
     out.push('<div class="meta">Base <b>' + esc(TR.fmtDay(day)) + '</b> · ageing <b>' + CALL_LO + '–' + CALL_HI + '</b> · ' +
-      (c.loc ? 'current location <b>' + esc(c.loc) + '</b>' + (callRegionOf(c.loc) ? ' (' + esc(callRegionOf(c.loc)) + ')' : '') : c.region === '__all' ? 'all regions · top 10 destinations' : c.region ? 'region <b>' + esc(c.region) + '</b>' : 'nothing picked yet') +
+      (c.loc ? 'current location <b>' + esc(c.loc) + '</b>' + (callRegionOf(c.loc) ? ' (' + esc(callRegionOf(c.loc)) + ')' : '') : c.region === '__all' ? ('all regions · top 20 ' + (callVert() === 'franchise' ? 'franchise' : 'self') + ' hubs') : c.region ? 'region <b>' + esc(c.region) + '</b>' : 'nothing picked yet') +
       ' · every number is for the origin only · click any number for its AWBs</div>');
 
     var regs = CALL_REGION.regions();
@@ -4718,7 +4727,7 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
     out.push('<div class="callpick">' +
       '<span class="flab">Region</span><select data-act="callreg"><option value="">Select a region…</option>' +
       regs.map(function (g) { return '<option' + (c.region === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') +
-      '<option value="__all"' + (c.region === '__all' ? ' selected' : '') + '>All regions (top 10 destinations)</option></select>' +
+      '<option value="__all"' + (c.region === '__all' ? ' selected' : '') + '>All regions (top 20 per vertical)</option></select>' +
       '<span class="callsplit">or</span>' +
       '<span class="flab">Current location</span><select data-act="callloc"><option value="">Select a current location…</option>' +
       locs.map(function (g) { return '<option' + (c.loc === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select>' +
@@ -4738,7 +4747,7 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
     if (c.hov) rows = rows.filter(function (r) { return r.hov2; });
     var hubs = callGroups(rows, function (r) { return r.dest || ''; }).filter(function (o) { return o.n > CALL_HUB_MIN; })
       .sort(function (a, b) { return b.n - a.n || b.value - a.value; });
-    if (c.region === '__all') hubs = hubs.slice(0, 10);
+    if (c.region === '__all') hubs = hubs.slice(0, 20);
     var seal = callGroups(rows.filter(function (r) { return r.mmColl === 'Seal mismatch'; }), function (r) { return r.mcode || ''; })
       .sort(function (a, b) { return b.n - a.n || b.value - a.value; });
     var dcxd = callGroups(rows.filter(function (r) { return r.mmColl === 'DC/XD miss'; }), function (r) { return r.mcode || ''; })
@@ -4754,6 +4763,9 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
       '<label class="caller">Your name<input data-act="callcaller" value="' + esc(c.caller) + '" placeholder="who is calling"></label>' +
       ((state.me && state.me.email && String(c.caller).toLowerCase() !== String(state.me.email).toLowerCase()) ? '<span class="meta">signed in as ' + esc(state.me.email) + '</span>' : '') +
       '<span class="callgap"></span>' +
+      '<span class="callvert"><span class="flab">Vertical</span>' + [['self', 'Self hubs'], ['franchise', 'Franchises']].map(function (o) {
+        return '<button class="seg ' + (callVert() === o[0] ? 'on' : '') + '" data-act="callvert" data-val="' + o[0] + '">' + o[1] + '</button>';
+      }).join('') + '</span>' +
       '<span class="hovsw' + (c.hov ? ' on' : '') + '" data-act="callhov"><span class="swk"></span>HOV2 only</span>' +
       '<label class="callmt">Manifest type<select data-act="callmt">' + [['DCH2', 'DCH2'], ['', 'Overall'], ['DC-DC', 'DC-DC']].map(function (o) { return '<option value="' + o[0] + '"' + ((c.mt || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
       '<input class="callq" data-act="callq" value="' + esc(c.q) + '" placeholder="Search a hub or a manifest code">' +
@@ -4785,7 +4797,7 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
         f: function (o) { var s = callSeen(o.key, regs); return s ? (s.seen + ' of ' + s.of) : '<span class="zero">…</span>'; } },
       callRcaCol('hub', function (o) { return o.key; }, function (o) { return callMeta('Top destination', o); })
     ];
-    out.push(section('Hubs to call — destinations above ' + CALL_HUB_MIN + ' shorts', 'Rows are the destinations these bags are heading to. Shorts, HOV2 and product value count only bags whose Current location is the selected origin, never the whole destination pendency. "Seen in" counts the stored bases where this destination carried shorts in ' + esc(reg || 'this scope') + '. The RCA saves by itself when the box loses focus.', tbl('cal-hub', hubCols, hubs, { select: false, limit: 500, pop: rows, sort: { i: 2, dir: -1 } }), 'cal-hub', true));
+    out.push(section('Hubs to call — ' + (c.region === '__all' ? ('top 20 ' + (callVert() === 'franchise' ? 'franchise' : 'self') + ' hubs') : ('destinations above ' + CALL_HUB_MIN + ' shorts')), 'Rows are the destinations these bags are heading to. Shorts, HOV2 and product value count only bags whose Current location is the selected origin, never the whole destination pendency. "Seen in" counts the stored bases where this destination carried shorts in ' + esc(reg || 'this scope') + '. The RCA saves by itself when the box loses focus.', tbl('cal-hub', hubCols, hubs, { select: false, limit: 500, pop: rows, sort: { i: 2, dir: -1 } }), 'cal-hub', true));
 
     // 2 — P0 seal mismatch
     out.push(section('P0 — Seal mismatch bags to be closed', 'Manifests whose MM remark reads seal mismatch and Landroval has not confirmed the destination, sorted by short count high to low.', tbl('cal-p0', callManifestCols(seal, 'Seal mismatch'), seal, { select: false, limit: 500, pop: rows, sort: { i: 5, dir: -1 } }), 'cal-p0', true));
@@ -5083,6 +5095,7 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
         callSaveNote(newKey, oldText); callSaveNote(nk, '');
         state.notice = 'Caller name added to the ' + dday + ' remark.'; renderAll(); return;
       }
+      if (act0 === 'callvert') { state.call.vert = el.getAttribute('data-val'); renderBody(); return; }
       if (act0 === 'callhov') { state.call.hov = !state.call.hov; renderBody(); return; }
       if (act0 === 'callhist') { state.call.hist = !state.call.hist; renderBody(); var ch = document.querySelector('#callsearch'); if (ch) ch.scrollIntoView({ block: 'start' }); return; }
       if (act0 === 'callgo') { var qEl = document.querySelector('.callq'); if (qEl) state.call.q = qEl.value; renderBody(); var csx = document.querySelector('#callsearch'); if (csx) csx.scrollIntoView({ block: 'start' }); return; }
