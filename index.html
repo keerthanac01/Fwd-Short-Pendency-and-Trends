@@ -723,6 +723,27 @@ table.grid td.num:nth-child(n+3),table.grid th.num:nth-child(n+3){min-width:46px
 table.grid{width:100%!important}
 table.grid td.num:nth-child(n+3),table.grid th.num:nth-child(n+3){min-width:38px;width:auto}
 table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
+/* ---- Calling tab (v28) ---- */
+.callpick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:10px;padding:10px 12px;margin:10px 0}
+.callpick .flab{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.callpick select{font:600 13px/1.2 inherit;padding:7px 10px;border:1px solid var(--green);border-radius:8px;background:var(--surface);color:var(--deep);min-width:200px}
+.callsplit{font-weight:700;color:var(--muted);font-size:12px}
+.callbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0 2px}
+.callbar .caller{display:flex;gap:6px;align-items:center;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.callbar .caller input{font:600 12.5px/1.2 inherit;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:180px;text-transform:none;letter-spacing:0}
+.callbar .callq{flex:1;max-width:380px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font:13px/1.2 inherit;background:var(--surface);color:var(--ink)}
+.callgap{width:8px}
+.calllast{font-size:10px;color:var(--muted);margin-top:3px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.callprompt{padding:16px}
+.callprompt h2{font-size:15px}
+.callres{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.callres table.grid{font-size:12px}
+td .rank{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:6px;background:var(--deep);color:#fff;font-weight:700;font-size:11px}
+.callbar .callmt{display:flex;gap:6px;align-items:center;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.callbar .callmt select{font:600 12.5px/1.2 inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);text-transform:none;letter-spacing:0}
+section[data-sec^="calling|"] td.rcacell{min-width:190px}
+section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
+
 </style>
 </head>
 <body>
@@ -1049,6 +1070,7 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     tabs: {
       overall: { label: 'DCH Overall Pendency', manifestType: 'DCH2',  ageMin: 3, ageMax: 15 },
       fwd:  { label: 'Forward Pendency', manifestType: 'ALL', ageMin: 3, ageMax: 15 },
+      calling: { label: 'Calling', manifestType: 'ALL', ageMin: 3, ageMax: 20 },
       mm:   { label: 'MM Liability',        manifestType: 'DCH2',  ageMin: 3, ageMax: 15 },
       lh:   { label: 'LH Liability',        manifestType: 'DCH2',  ageMin: 3, ageMax: 30 },
       lm:   { label: 'LM Liability',        manifestType: 'DCH2',  ageMin: 3, ageMax: 15 },
@@ -2101,9 +2123,9 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
 (function () {
   'use strict';
   var V = window.VIS, C = V.CONFIG;
-  var TABS = ['fwd', 'lmmm', 'lh'];
-  var TAB_SHORT = { lmmm: 'LMMM', pend: 'PEND', hov: 'HOV', top: 'TOP', fwd: 'FWD', mm: 'MM', lh: 'LH', lm: 'LM', liab: 'LIAB', trend: 'TREND' };
-  var TAB_TITLE = { fwd: 'Forward Pendency', lmmm: 'LM MM views', mm: 'MM Liability', lh: 'Lane level (LH liability)', lm: 'LM Liability', liab: 'Liability', trend: 'Forward short trends' };
+  var TABS = ['fwd', 'lmmm', 'lh', 'calling'];
+  var TAB_SHORT = { lmmm: 'LMMM', pend: 'PEND', hov: 'HOV', top: 'TOP', fwd: 'FWD', mm: 'MM', lh: 'LH', lm: 'LM', liab: 'LIAB', trend: 'TREND', calling: 'CALL' };
+  var TAB_TITLE = { fwd: 'Forward Pendency', lmmm: 'LM MM views', mm: 'MM Liability', lh: 'Lane level (LH liability)', lm: 'LM Liability', liab: 'Liability', trend: 'Forward short trends', calling: 'Calling' };
   var TAB_FIELDS = {
     fwd: ['loc', 'region', 'dest', 'lane', 'pod', 'podZone', 'origin', 'seller', 'mainCat', 'mmColl', 'lmColl', 'hov2', 'mcode'],
     pend: ['loc', 'region', 'dest', 'lane', 'pod', 'podZone', 'origin', 'seller', 'mainCat', 'mmColl', 'lmColl', 'hov2', 'mcode'],
@@ -2144,7 +2166,7 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     pivot: { scope: 'fwd', rows: ['Current_location'], cols: ['Ageing band (20+)'], filters: [], vals: [{ f: 'AWB (each row)', agg: 'count' }], fsel: {}, search: '' },
     navCollapsed: (function () { try { return localStorage.getItem('dclm-navcol') === '1'; } catch (e) { return false; } })(), filtersOpen: (function () { try { return localStorage.getItem('dclm-fopen') === '1'; } catch (e) { return false; } })(), fwdRegion: '', fwdLoc: null, myRegion: (function () { try { return localStorage.getItem('dclm-myregion') || ''; } catch (e) { return ''; } })(), backend: '', backendErr: '', showBackend: false, storageWarning: '', busy: '', error: '', notice: '', popup: null, view: null,
     tabs: {},
-    me: null, pending: null, sync: null, clientId: '',
+    me: null, pending: null, sync: null, clientId: '', call: { region: '', loc: '', q: '', caller: '' },
     tr: { loaded: false, loading: '', err: '', days: [], snaps: [], main: [], closure: [], hubByDay: {}, hubLoading: false,
           mode: 'dod', from: '', to: '', slots: {}, snapCache: {},
           cfg: { 'tr-dc': { lo: 3, hi: 20 }, 'tr-pod': { lo: 3, hi: 20, mt: 'D' }, 'tr-hub': { lo: 3, hi: 20, mt: 'D' },
@@ -2349,7 +2371,7 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
 
   function renderNav() {
     var nav = $('#nav'); nav.classList.remove('mini');
-    var groups = [['Views', ['fwd', 'lmmm', 'lh']], ['Trends', ['trend']]];
+    var groups = [['Views', ['fwd', 'lmmm', 'lh']], ['Trends', ['trend']], ['Calling', ['calling']]];
     var ncol = !!state.navCollapsed; nav.classList.toggle('collapsed', ncol); document.body.classList.toggle('navcol', ncol);
     nav.innerHTML = '<button class="navtog" data-act="navcoll" title="' + (ncol ? 'Show menu' : 'Hide menu') + '">' + (ncol ? '&raquo;' : '&laquo; Hide menu') + '</button>' + (ncol ? '' : groups.map(function (g) {
       return '<div class="railhead">' + g[0] + '</div>' + g[1].map(function (t) {
@@ -2362,6 +2384,7 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
   // ---------- filters ----------
   function renderFilters() {
     var t = state.tab, s = state.tabs[t], cfg = C.tabs[t];
+    if (t === 'calling') { $('#filters').innerHTML = ''; return; }
     if (t === 'trend') {
       var rg = Array.from(new Set(state.records.map(function (r) { return r.region || '(blank)'; }))).sort();
       $('#filters').innerHTML = rg.length ? '<div class="filterbar"><div class="frow"><label class="myview">Your view <select data-act="myregion"><option value="">All regions (all DCs)</option>' + rg.map(function (g) { return '<option value="' + esc(g) + '"' + (state.myRegion === g ? ' selected' : '') + '>' + esc(g) + ' (all DCs)</option>'; }).join('') + '</select></label></div></div>' : '';
@@ -3833,7 +3856,7 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     }).catch(function (e) { tr.err = 'Hub trend could not be loaded: ' + e.message; })
       .then(function () { tr.hubLoading = false; renderBodyIfFwd(); });
   }
-  function renderBodyIfFwd() { if (state.tab === 'trend') renderBody(); }
+  function renderBodyIfFwd() { if (state.tab === 'trend' || state.tab === 'calling') renderBody(); }
 
   // ================================================================== ingesting a base
   function parseBase(buf, name) {
@@ -4494,6 +4517,290 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
   }
   try { if (window.ResizeObserver) { var stObs = new ResizeObserver(function () { updateSticky(); }); document.addEventListener('DOMContentLoaded', function () { var f = document.querySelector('#filters'); if (f) stObs.observe(f); var b = document.querySelector('#body'); if (b) stObs.observe(b); }); } } catch (e) {}
   window.addEventListener('resize', function () { updateSticky(); });
+  // ================================================================== Calling tab (v28)
+  // DC to region comes from her "DC Liability - Region Mapping" file (Mapping tab, 12-12-2026).
+  // Regenerate this table when she edits that file; nothing else here depends on it.
+  var CALL_REGION_ROWS = [["BBI_DC_FMRTS", "East"], ["Bhubneshwar DC", "East"], ["CCU_Large DC", "East"], ["CDL_DC_FMRTS", "East"], ["DGU_DC_FMRTS", "East"], ["Dibrugarh DC", "East"], ["Guwahati DC", "East"], ["HYD_DC_FMRTS", "East"], ["Hyderabad DC", "East"], ["Hyderabad REV DC", "East"], ["KRV_DC_FMRTS", "East"], ["Karimnagar DC", "East"], ["Kolkata 2 DC", "East"], ["Kolkata DC", "East"], ["Kolkata XD DC", "East"], ["Malda DC", "East"], ["Rajahmundry DC", "East"], ["Ranchi DC", "East"], ["SIL_DC_FMRTS", "East"], ["Sambalpur DC", "East"], ["Silchar DC", "East"], ["Siliguri DC", "East"], ["VGA_DC_FMRTS", "East"], ["Vijayawada DC", "East"], ["Visakhapatnam DC", "East"], ["Akola DC", "MAH/MP/CG"], ["Aurangabad DC", "MAH/MP/CG"], ["Bhopal DC", "MAH/MP/CG"], ["DNG_DC_FMRTS", "MAH/MP/CG"], ["IDR_DC_FMRTS", "MAH/MP/CG"], ["Indore DC", "MAH/MP/CG"], ["Jabalpur DC", "MAH/MP/CG"], ["Jodhpur DC", "MAH/MP/CG"], ["MDC_DC_FMRTS", "MAH/MP/CG"], ["Mumbai DC", "MAH/MP/CG"], ["Nagpur DC", "MAH/MP/CG"], ["PUN_DC_FMRTS", "MAH/MP/CG"], ["Pune DC", "MAH/MP/CG"], ["RPR_DC_FMRTS", "MAH/MP/CG"], ["Raipur DC", "MAH/MP/CG"], ["Sagar DC", "MAH/MP/CG"], ["Udaipur DC", "MAH/MP/CG"], ["BSP_DC_FMRTS", "NCR"], ["NB2_DC_FMRTS", "NCR"], ["NBP_DC_FMRTS", "NCR"], ["NCR Bamnoli DC", "NCR"], ["NCR Bilaspur DC", "NCR"], ["NCR Tauru DC", "NCR"], ["NCR_Bamnoli_Large DC", "NCR"], ["NCR_Tauru_Large DC", "NCR"], ["NTL_DC_FMRTS", "NCR"], ["OneNCR DC", "NCR"], ["TAU_DC_FMRTS", "NCR"], ["TwoNCR DC", "NCR"], ["Chandigarh DC", "North"], ["DLD_DC_FMRTS", "North"], ["DLU_DC_FMRTS", "North"], ["Gorakhpur DC", "North"], ["Jammu DC", "North"], ["Kanpur DC", "North"], ["Lucknow DC", "North"], ["Ludhiana DC", "North"], ["Moradabad DC", "North"], ["PAT_DC_FMRTS", "North"], ["Patna DC", "North"], ["Purnia DC", "North"], ["Srinagar DC", "North"], ["Varanasi DC", "North"], ["BDL_DC_FMRTS", "South"], ["BLR_DC_FMRTS", "South"], ["BXD_DC_FMRTS", "South"], ["Bangalore DC", "South"], ["Bangalore XD DC", "South"], ["CHN_DC_FMRTS", "South"], ["CJB_DC_FMRTS", "South"], ["Chennai DC", "South"], ["Coimbatore DC", "South"], ["DMD_DC_FMRTS", "South"], ["DMY_DC_FMRTS", "South"], ["HBX_DC_FMRTS", "South"], ["Hubli DC", "South"], ["KOC_DC_FMRTS", "South"], ["Kochi DC", "South"], ["Kozhikode DC", "South"], ["Madurai DC", "South"], ["Mysore DC", "South"], ["Trichy DC", "South"], ["AMD_DC_FMRTS", "West"], ["Ahmedabad DC", "West"], ["JPR_DC_FMRTS", "West"], ["Jaipur DC", "West"], ["OneAMD DC", "West"], ["OneRJT DC", "West"], ["OneSRT DC", "West"], ["SRT_DC_FMRTS", "West"], ["Surat DC", "West"]];
+  var CALL_REGION = (function () {
+    var exact = {}, loose = {};
+    var k1 = function (s) { return String(s === null || s === undefined ? '' : s).toLowerCase().replace(/[^a-z0-9]/g, ''); };
+    var k2 = function (s) { return k1(String(s).toLowerCase().replace(/\b(dc|xd)\b/g, '')); };
+    CALL_REGION_ROWS.forEach(function (r) {
+      var a = exact[k1(r[0])] || (exact[k1(r[0])] = []); if (a.indexOf(r[1]) < 0) a.push(r[1]);
+      var b = loose[k2(r[0])] || (loose[k2(r[0])] = []); if (b.indexOf(r[1]) < 0) b.push(r[1]);
+    });
+    return {
+      of: function (loc) {
+        var a = exact[k1(loc)]; if (a && a.length === 1) return a[0];
+        var b = loose[k2(loc)]; if (b && b.length === 1) return b[0];
+        return '';
+      },
+      regions: function () { var s = {}; CALL_REGION_ROWS.forEach(function (r) { s[r[1]] = 1; }); return Object.keys(s).sort(); }
+    };
+  })();
+  var CALL_LO = 3, CALL_HI = 20, CALL_HUB_MIN = 8, CALL_MANI_MIN = 3;
+
+  function callState() {
+    if (!state.call) state.call = { region: '', loc: '', q: '', caller: '', mt: 'DCH2' };
+    if (state.call.mt === undefined) state.call.mt = 'DCH2';
+    var c = state.call;
+    if (!c.callerLoaded) { c.callerLoaded = true; try { c.caller = localStorage.getItem('dclm-caller') || ''; } catch (e) {} }
+    return c;
+  }
+  function callDay() { return (state.ds && state.ds.day) || (state.tr.days.length ? state.tr.days[state.tr.days.length - 1].day : ''); }
+  function callRegionOf(loc) { return CALL_REGION.of(loc); }
+  function callScopeRegion() { var c = callState(); return c.loc ? callRegionOf(c.loc) : c.region; }
+
+  // ---- remarks: R|calling|<base date>|<hub|mcode>|<value>|<caller>
+  function callKey(level, value) {
+    var c = callState();
+    return 'R|calling|' + callDay() + '|' + level + '|' + String(value === null || value === undefined ? '' : value) + '|' + (c.caller || '');
+  }
+  function callText(key) { var e = state.remarks.get(key); return e ? e.text : ''; }
+  function callParsed() {
+    var out = [];
+    state.remarks.forEach(function (e) {
+      if (!e || !e.key || e.key.indexOf('R|calling|') !== 0) return;
+      var p = e.key.split('|');
+      if (p.length < 6) return;
+      var v = String(e.text || '').trim(); if (!v) return;
+      out.push({ key: e.key, day: p[2], level: p[3], value: p.slice(4, p.length - 1).join('|'), caller: p[p.length - 1], text: e.text || '', at: e.updatedAt || 0 });
+    });
+    return out;
+  }
+  function callFor(level, value) {
+    return callParsed().filter(function (x) { return x.level === level && x.value === String(value); })
+      .sort(function (a, b) { return a.day === b.day ? (b.at - a.at) : (a.day < b.day ? 1 : -1); });
+  }
+  function callRcaCol(level, valFn) {
+    return { h: 'RCA', rca: true, noTotal: true,
+      v: function (o) { return callText(callKey(level, valFn(o))); },
+      f: function (o) {
+        var val = valFn(o), key = callKey(level, val), mine = callText(key), hist = callFor(level, val);
+        var last = hist.length ? hist[0] : null;
+        var note = (last && last.key !== key) ? '<div class="calllast" title="' + esc(last.text) + '">last ' + esc(TR.fmtDay(last.day)) + ' · ' + esc(last.caller || 'not named') + '</div>' : '';
+        return '<div style="width:170px"><textarea class="remark rca" rows="1" data-act="remark" data-key="' + esc(key) + '" placeholder="RCA…">' + esc(mine) + '</textarea>' + note + '</div>';
+      } };
+  }
+
+  // ---- rows in scope
+  function callRows() {
+    var c = callState(), recs = state.records || [];
+    var ok = function (r) { return r.age !== null && r.age >= CALL_LO && r.age <= CALL_HI; };
+    if (c.loc) return recs.filter(function (r) { return r.loc === c.loc && ok(r); });
+    if (c.region) return recs.filter(function (r) { return callRegionOf(r.loc) === c.region && ok(r); });
+    return [];
+  }
+  function callGroups(rows, keyFn) {
+    var m = new Map();
+    rows.forEach(function (r) {
+      var k = keyFn(r); if (k === '' || k === null || k === undefined) return;
+      var o = m.get(k);
+      if (!o) { o = { key: k, recs: [], n: 0, hov: 0, value: 0, ageMax: -1, ageMin: 999, dests: {}, locs: {}, amid: '', wrong: '', mcodes: {} }; m.set(k, o); }
+      o.recs.push(r); o.n++; if (r.hov2) o.hov++; o.value += (r.value || 0);
+      if (r.age !== null) { if (r.age > o.ageMax) o.ageMax = r.age; if (r.age < o.ageMin) o.ageMin = r.age; }
+      if (r.dest) o.dests[r.dest] = 1;
+      if (r.loc) o.locs[r.loc] = 1;
+      if (r.mcode) o.mcodes[r.mcode] = 1;
+      if (!o.amid && r.amid) o.amid = r.amid;
+      if (!o.wrong && r.wrongDest) o.wrong = r.wrongDest;
+    });
+    return Array.from(m.values());
+  }
+  function callHistRegions() {
+    var c = callState(), set = {}, any = false;
+    (state.records || []).forEach(function (r) {
+      if (!r.loc) return;
+      var inScope = c.loc ? (r.loc === c.loc) : (c.region ? callRegionOf(r.loc) === c.region : false);
+      if (inScope) { set[r.region || '(blank)'] = 1; any = true; }
+    });
+    return any ? set : null;
+  }
+  function callSeen(hub, regs) {
+    var days = (state.tr.days || []).slice(-7); if (!days.length) return null;
+    if (days.some(function (d) { return !state.tr.hubByDay[d.day]; })) return null;
+    var seen = 0;
+    days.forEach(function (d) {
+      var n = 0;
+      ((state.tr.hubByDay[d.day] || {}).H || []).forEach(function (r) {
+        if (String(r[0]) !== String(hub)) return;
+        if (regs && !regs[String(r[1])]) return;
+        for (var k in r[3]) { var a = +k; if (a >= CALL_LO && a <= CALL_HI) n += r[3][k]; }
+      });
+      if (n > 0) seen++;
+    });
+    return { seen: seen, of: days.length };
+  }
+
+  // ---- the tab
+  function renderCalling() {
+    var c = callState(), out = [], day = callDay();
+    // Default column widths so the origin and the RCA box stay readable; her own drags are kept.
+    if (!state.colW['cal-hub']) state.colW['cal-hub'] = { 1: 230, 7: 210 };
+    if (!state.colW['cal-p0']) state.colW['cal-p0'] = { 4: 200, 9: 210 };
+    if (!state.colW['cal-p1']) state.colW['cal-p1'] = { 4: 200, 9: 210 };
+    out.push('<div class="tabhead"><h1>Calling</h1></div>');
+    out.push('<div class="meta">Base <b>' + esc(TR.fmtDay(day)) + '</b> · ageing <b>' + CALL_LO + '–' + CALL_HI + '</b> · ' +
+      (c.loc ? 'current location <b>' + esc(c.loc) + '</b>' + (callRegionOf(c.loc) ? ' (' + esc(callRegionOf(c.loc)) + ')' : '') : c.region ? 'region <b>' + esc(c.region) + '</b>' : 'nothing picked yet') +
+      ' · every number is for the origin only · click any number for its AWBs</div>');
+
+    var regs = CALL_REGION.regions();
+    var locs = Array.from(new Set((state.records || []).map(function (r) { return r.loc; }).filter(Boolean))).sort();
+    out.push('<div class="callpick">' +
+      '<span class="flab">Region</span><select data-act="callreg"><option value="">Select a region…</option>' +
+      regs.map(function (g) { return '<option' + (c.region === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select>' +
+      '<span class="callsplit">or</span>' +
+      '<span class="flab">Current location</span><select data-act="callloc"><option value="">Select a current location…</option>' +
+      locs.map(function (g) { return '<option' + (c.loc === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select>' +
+      (c.region || c.loc ? '<button class="btn small ghost" data-act="callclr">Clear</button>' : '') +
+      '</div>');
+
+    if (!c.region && !c.loc) {
+      out.push('<section class="card callprompt"><h2>Pick a region or a current location</h2><p class="meta">A POC calling region wise uses region; one calling location wise uses current location. Nothing is listed until one of them is picked, and the choice filters on Current location, the origin: a bag sitting at OneNCR counts under OneNCR only, never under the destination\'s total.</p></section>');
+      return out.join('');
+    }
+    if (!state.tr.loaded && !state.tr.loading && window.SYNC && window.SYNC.configured()) loadTrends();
+    var histDays = (state.tr.days || []).slice(-7).map(function (d) { return { d: d.day }; });
+    if (histDays.length && histDays.some(function (d) { return !state.tr.hubByDay[d.d]; }) && !state.tr.hubLoading) ensureHub(histDays);
+
+    var rows = callRows();
+    if (c.mt) rows = rows.filter(function (r) { return r.mt === c.mt; });
+    var hubs = callGroups(rows, function (r) { return r.dest || ''; }).filter(function (o) { return o.n > CALL_HUB_MIN; })
+      .sort(function (a, b) { return b.n - a.n || b.value - a.value; });
+    var seal = callGroups(rows.filter(function (r) { return r.mmColl === 'Seal mismatch'; }), function (r) { return r.mcode || ''; })
+      .sort(function (a, b) { return b.n - a.n || b.value - a.value; });
+    var dcxd = callGroups(rows.filter(function (r) { return r.mmColl === 'DC/XD miss'; }), function (r) { return r.mcode || ''; })
+      .filter(function (o) { return o.n > CALL_MANI_MIN; })
+      .sort(function (a, b) { return b.n - a.n || b.value - a.value || b.ageMax - a.ageMax; });
+    seal.forEach(function (o, i) { o.rank = i + 1; });
+    dcxd.forEach(function (o, i) { o.rank = i + 1; });
+
+    var totN = 0, totHov = 0, totVal = 0;
+    rows.forEach(function (r) { totN++; if (r.hov2) totHov++; totVal += (r.value || 0); });
+
+    out.push('<div class="callbar">' +
+      '<label class="caller">Your name<input data-act="callcaller" value="' + esc(c.caller) + '" placeholder="who is calling"></label>' +
+      ((state.me && state.me.email && String(c.caller).toLowerCase() !== String(state.me.email).toLowerCase()) ? '<span class="meta">signed in as ' + esc(state.me.email) + '</span>' : '') +
+      '<span class="callgap"></span>' +
+      '<label class="callmt">Manifest type<select data-act="callmt">' + [['DCH2', 'DCH2'], ['', 'Overall'], ['DC-DC', 'DC-DC']].map(function (o) { return '<option value="' + o[0] + '"' + ((c.mt || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
+      '<input class="callq" data-act="callq" value="' + esc(c.q) + '" placeholder="Search a hub or a manifest code">' +
+      '<button class="btn small" data-act="callgo">Search</button>' +
+      '</div>');
+
+    out.push('<div class="kpis">' +
+      kpi('Hubs to call', num(hubs.length), 'destinations above ' + CALL_HUB_MIN + ' shorts') +
+      kpi('Shorts in the calling bucket', num(totN), 'ageing ' + CALL_LO + '–' + CALL_HI) +
+      kpi('HOV2 shorts', num(totHov), '₹2,000 and above') +
+      kpi('P0 · seal mismatch manifests', num(seal.length), 'to be closed, by shorts') +
+      kpi('P1 · DC/XD manifests', num(dcxd.length), 'above ' + CALL_MANI_MIN + ' shorts in one manifest') +
+      kpi('Remarks today', num(callParsed().filter(function (x) { return x.day === day; }).length), 'saved by every POC') +
+      '</div>');
+
+    // 1 — hubs
+    var regs = callHistRegions();
+    var reg = callScopeRegion();
+    var hubCols = [
+      { h: 'Manifest destination', v: function (o) { return o.key; } },
+      { h: 'Current location (origin)', v: function (o) { return Object.keys(o.locs).sort().join(', '); } },
+      { h: 'Shorts', num: true, v: function (o) { return o.n; }, f: function (o) { return num(o.n); }, drill: function (o) { return o.recs; } },
+      { h: 'HOV2', num: true, v: function (o) { return o.hov; }, f: function (o) { return o.hov ? num(o.hov) : '<span class="zero">·</span>'; }, drill: function (o) { return o.recs.filter(function (r) { return r.hov2; }); } },
+      { h: 'Product value ₹', num: true, v: function (o) { return o.value; }, f: function (o) { return o.value ? inr(o.value) : '<span class="zero">·</span>'; }, drill: function (o) { return o.recs; } },
+      { h: 'Oldest ageing', num: true, v: function (o) { return o.ageMax; }, f: function (o) { return o.ageMax >= 0 ? o.ageMax : '<span class="zero">·</span>'; }, drill: function (o) { return o.recs.filter(function (r) { return r.age === o.ageMax; }); } },
+      { h: 'Seen in', num: true, noTotal: true, v: function (o) { var s = callSeen(o.key, regs); return s ? s.seen : -1; },
+        f: function (o) { var s = callSeen(o.key, regs); return s ? (s.seen + ' of ' + s.of) : '<span class="zero">…</span>'; } },
+      callRcaCol('hub', function (o) { return o.key; })
+    ];
+    out.push(section('Hubs to call — destinations above ' + CALL_HUB_MIN + ' shorts', 'Rows are the destinations these bags are heading to. Shorts, HOV2 and product value count only bags whose Current location is the selected origin, never the whole destination pendency. "Seen in" counts the stored bases where this destination carried shorts in ' + esc(reg || 'this scope') + '. The RCA saves by itself when the box loses focus.', tbl('cal-hub', hubCols, hubs, { select: false, limit: 500, pop: rows, sort: { i: 2, dir: -1 } }), 'cal-hub', true));
+
+    // 2 — P0 seal mismatch
+    out.push(section('P0 — Seal mismatch bags to be closed', 'Manifests whose MM remark reads seal mismatch and Landroval has not confirmed the destination, sorted by short count high to low.', tbl('cal-p0', callManifestCols(seal), seal, { select: false, limit: 500, pop: rows, sort: { i: 5, dir: -1 } }), 'cal-p0', true));
+
+    // 3 — P1 wrong connections
+    out.push(section('P1 — Wrong connections · DC/XD miss', 'Manifests above ' + CALL_MANI_MIN + ' shorts whose MM remark reads DC/XD miss, in calling order: most shorts first, then highest product value, then oldest ageing.', tbl('cal-p1', callManifestCols(dcxd), dcxd, { select: false, limit: 500, pop: rows, sort: { i: 5, dir: -1 } }), 'cal-p1', true));
+
+    // 4 — search result
+    out.push(callSearch(rows));
+    return out.join('');
+  }
+
+  function callManifestCols(rows) {
+    return [
+      { h: 'Call order', num: true, v: function (o) { return o.rank || 0; }, f: function (o) { return '<span class="rank">' + (o.rank || '') + '</span>'; } },
+      { h: 'Manifest destination', v: function (o) { return Object.keys(o.dests).join(', '); } },
+      { h: 'Manifest code', v: function (o) { return o.key; } },
+      { h: 'Actual manifest ID', v: function (o) { return o.amid || '—'; } },
+      { h: 'Wrongly connected destination', v: function (o) { return o.wrong || '—'; } },
+      { h: 'Shorts', num: true, v: function (o) { return o.n; }, f: function (o) { return num(o.n); }, drill: function (o) { return o.recs; } },
+      { h: 'HOV2', num: true, v: function (o) { return o.hov; }, f: function (o) { return o.hov ? num(o.hov) : '<span class="zero">·</span>'; }, drill: function (o) { return o.recs.filter(function (r) { return r.hov2; }); } },
+      { h: 'Product value ₹', num: true, v: function (o) { return o.value; }, f: function (o) { return o.value ? inr(o.value) : '<span class="zero">·</span>'; }, drill: function (o) { return o.recs; } },
+      { h: 'Ageing', num: true, v: function (o) { return o.ageMax; }, f: function (o) { return o.ageMin === o.ageMax ? String(o.ageMax) : (o.ageMin + '–' + o.ageMax); }, drill: function (o) { return o.recs; } },
+      callRcaCol('mcode', function (o) { return o.key; })
+    ];
+  }
+
+  function callSearch(rows) {
+    var c = callState(), q = String(c.q || '').trim();
+    if (!q) return '';
+    var ql = q.toLowerCase();
+    var hubHit = null, hubNames = {};
+    (state.records || []).forEach(function (r) { if (r.dest) hubNames[r.dest] = 1; });
+    Object.keys(hubNames).sort().forEach(function (h) { if (!hubHit && h.toLowerCase().indexOf(ql) >= 0) hubHit = h; });
+    var mcodeHit = null, mcodes = {};
+    (state.records || []).forEach(function (r) { if (r.mcode) mcodes[r.mcode] = 1; });
+    Object.keys(mcodes).sort().forEach(function (m) { if (!mcodeHit && m.toLowerCase().indexOf(ql) >= 0) mcodeHit = m; });
+
+    var out = ['<section class="card"><div class="ch"><h2>Search result — “' + esc(q) + '”</h2></div>'];
+    if (!hubHit && !mcodeHit) {
+      out.push('<div class="meta">No hub or manifest code matches “' + esc(q) + '”.</div></section>');
+      return out.join('');
+    }
+    var regs = callHistRegions();
+    var reg = callScopeRegion();
+    if (hubHit) {
+      var hist = callHubHistory(hubHit, regs);
+      var seen = hist.filter(function (x) { return x.n > 0; }).length;
+      var total = hist.reduce(function (s, x) { return s + x.n; }, 0);
+      var last = hist.length ? hist[hist.length - 1].n : 0;
+      var verdict = seen >= 4 ? 'Keeps coming back' : seen >= 2 ? 'Comes back some days' : 'Not a repeat hub';
+      out.push('<div class="meta" style="margin:4px 0 8px"><b>Hub ' + esc(hubHit) + '</b> · in the calling bucket on <b>' + seen + ' of ' + hist.length + '</b> stored bases · ' + num(total) + ' shorts across them · latest base ' + num(last) + ' · <b>' + verdict + '</b>' + (reg ? ' · counted in ' + esc(reg) : '') + '</div>');
+      out.push('<div class="callres"><div style="flex:1;min-width:360px">' +
+        '<div class="meta" style="margin-bottom:4px"><b>Pendency history</b></div>' +
+        '<table class="grid"><thead><tr><th>Base</th><th class="num">Shorts in the calling bucket</th></tr></thead><tbody>' +
+        hist.map(function (x) { return '<tr><td>' + esc(TR.fmtDay(x.day)) + '</td><td class="num">' + num(x.n) + '</td></tr>'; }).join('') +
+        '</tbody></table></div>' +
+        '<div style="flex:1;min-width:360px">' + callRemarkList('hub', hubHit) + '</div></div>');
+    }
+    if (mcodeHit) {
+      var mine = rows.filter(function (r) { return r.mcode === mcodeHit; });
+      var g = callGroups(mine, function (r) { return r.mcode; })[0];
+      out.push('<div class="meta" style="margin:10px 0 8px"><b>Manifest ' + esc(mcodeHit) + '</b> · ' + (g ? num(g.n) + ' shorts in this scope · ' + inr(g.value) + ' · destination ' + esc(Object.keys(g.dests).join(', ') || '—') + ' · ageing ' + g.ageMin + '–' + g.ageMax : 'no shorts in this scope') + '</div>');
+      out.push(callRemarkList('mcode', mcodeHit));
+    }
+    out.push('</section>');
+    return out.join('');
+  }
+
+  function callHubHistory(hub, regs) {
+    var days = (state.tr.days || []).slice(-7);
+    return days.map(function (d) {
+      var n = 0;
+      ((state.tr.hubByDay[d.day] || {}).H || []).forEach(function (r) {
+        if (String(r[0]) !== String(hub)) return;
+        if (regs && !regs[String(r[1])]) return;
+        for (var k in r[3]) { var a = +k; if (a >= CALL_LO && a <= CALL_HI) n += r[3][k]; }
+      });
+      return { day: d.day, n: n };
+    });
+  }
+  function callRemarkList(level, value) {
+    var list = callFor(level, value);
+    if (!list.length) return '<div class="meta"><b>Remarks</b> · none yet on this ' + (level === 'hub' ? 'hub' : 'manifest') + '.</div>';
+    return '<div class="meta" style="margin-bottom:4px"><b>Remarks</b> · ' + list.length + ', newest first, every POC</div>' +
+      '<table class="grid"><thead><tr><th>Date</th><th>Caller</th><th>What was checked</th></tr></thead><tbody>' +
+      list.map(function (x) { return '<tr><td>' + esc(TR.fmtDay(x.day)) + '</td><td>' + esc(x.caller || '—') + '</td><td style="white-space:normal">' + esc(x.text) + '</td></tr>'; }).join('') +
+      '</tbody></table>';
+  }
+
   function renderBody() {
     var body = $('#body');
     if (state.tab === 'trend') {
@@ -4510,6 +4817,7 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
       body.innerHTML = empty;
       return;
     }
+    if (state.tab === 'calling') { secIdx = 0; state.tblReg = {}; state.secTitles = {}; body.innerHTML = renderCalling(); updateSticky(); return; }
     var t = state.tab, view = computeView(t); state.view = view; secIdx = 0; state.tblReg = {}; state.secTitles = {};
     var html = t === 'fwd' ? renderFwd(view) : t === 'lmmm' ? renderLMMM() : t === 'mm' ? renderMM(view) : t === 'lh' ? renderLH(view) : renderLM(view);
     var isLiab = t === 'mm' || t === 'lh' || t === 'lm';
@@ -4655,6 +4963,9 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     document.addEventListener('click', function (ev) {
       if (rzMoved) { rzMoved = false; return; }
       var el = ev.target.closest('[data-act]');
+      var act0 = el && el.getAttribute('data-act');
+      if (act0 === 'callclr') { state.call.region = ''; state.call.loc = ''; state.call.q = ''; renderBody(); return; }
+      if (act0 === 'callgo') { var qEl = document.querySelector('.callq'); if (qEl) state.call.q = qEl.value; renderBody(); return; }
       if (!el) { if (state.pvOpen && !ev.target.closest('.fpanel')) { state.pvOpen = null; renderBody(); } if (state.openFilter && !ev.target.closest('.fpanel')) { state.openFilter = null; renderFilters(); } return; }
       var act = el.getAttribute('data-act');
       if (el.tagName === 'INPUT' && el.type === 'checkbox') return;
@@ -4762,6 +5073,11 @@ table.grid th:first-child,table.grid td:first-child{width:1%;white-space:nowrap}
     });
     document.addEventListener('change', function (ev) {
       var el = ev.target, act = el.getAttribute && el.getAttribute('data-act');
+      if (act === 'callreg') { state.call.region = el.value; state.call.loc = ''; state.call.q = ''; renderBody(); return; }
+      if (act === 'callloc') { state.call.loc = el.value; state.call.region = ''; state.call.q = ''; renderBody(); return; }
+      if (act === 'callcaller') { var cs = callState(); cs.caller = String(el.value || '').trim(); try { localStorage.setItem('dclm-caller', cs.caller); } catch (e) {} renderBody(); return; }
+      if (act === 'callq') { state.call.q = el.value; renderBody(); return; }
+      if (act === 'callmt') { state.call.mt = el.value; renderBody(); return; }
       if (act === 'ftoggle') {
         var s = state.tabs[state.tab], f = el.dataset.field, v = el.dataset.val;
         if (!s.fields[f]) s.fields[f] = new Set();
