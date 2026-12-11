@@ -743,6 +743,11 @@ td .rank{display:inline-grid;place-items:center;min-width:22px;height:22px;paddi
 .callbar .callmt select{font:600 12.5px/1.2 inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);text-transform:none;letter-spacing:0}
 section[data-sec^="calling|"] td.rcacell{min-width:190px}
 section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
+.callask{position:fixed;inset:0;background:rgba(15,25,20,.35);display:none;align-items:center;justify-content:center;z-index:80}
+.callaskbox{background:var(--surface);border:1px solid var(--green);border-radius:12px;padding:16px 18px;width:360px;box-shadow:0 12px 34px rgba(0,0,0,.25)}
+.callaskbox h3{margin:0 0 4px;font-size:15px;color:var(--deep)}
+.callaskbox input{width:100%;margin:10px 0 12px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:13px/1.2 inherit;background:var(--surface);color:var(--ink)}
+.callaskbtns{display:flex;gap:8px}
 
 </style>
 </head>
@@ -4544,27 +4549,36 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
     if (!state.call) state.call = { region: '', loc: '', q: '', caller: '', mt: 'DCH2' };
     if (state.call.mt === undefined) state.call.mt = 'DCH2';
     var c = state.call;
-    if (!c.callerLoaded) { c.callerLoaded = true; try { c.caller = localStorage.getItem('dclm-caller') || ''; } catch (e) {} }
+    if (!c.callerLoaded) { c.callerLoaded = true; try { c.caller = sessionStorage.getItem('dclm-caller') || ''; } catch (e) {} }
     return c;
   }
   function callDay() { return (state.ds && state.ds.day) || (state.tr.days.length ? state.tr.days[state.tr.days.length - 1].day : ''); }
   function callRegionOf(loc) { return CALL_REGION.of(loc); }
-  function callScopeRegion() { var c = callState(); return c.loc ? callRegionOf(c.loc) : c.region; }
+  function callScopeRegion() { var c = callState(); return c.loc ? callRegionOf(c.loc) : (c.region === '__all' ? '' : c.region); }
 
   // ---- remarks: R|calling|<base date>|<hub|mcode>|<value>|<caller>
-  function callKey(level, value) {
-    var c = callState();
-    return 'R|calling|' + callDay() + '|' + level + '|' + String(value === null || value === undefined ? '' : value) + '|' + (c.caller || '');
+  function callKey(level, value, meta) {
+    var c = callState(), m = meta || {};
+    return ['R', 'calling', callDay(), level, String(value === null || value === undefined ? '' : value), c.caller || '', m.kind || '', m.region || '', m.loc || '', m.dest || ''].join('|');
+  }
+  function callParse(key) {
+    var p = String(key || '').split('|');
+    if (p[0] !== 'R' || p[1] !== 'calling' || p.length < 5) return null;
+    return { key: key, day: p[2], level: p[3], value: p[4] || '', caller: p[5] || '', kind: p[6] || '', region: p[7] || '', loc: p[8] || '', dest: p[9] || '' };
   }
   function callText(key) { var e = state.remarks.get(key); return e ? e.text : ''; }
+  function callSaveNote(key, text) {
+    var e = state.remarks.get(key) || { key: key, entity: 'rca', ref: key.slice(2), text: '', history: [], matched: true };
+    e.text = text; e.updatedAt = Date.now(); state.remarks.set(key, e);
+    if (window.SYNC && window.SYNC.configured()) window.SYNC.saveRca(key, text);
+  }
   function callParsed() {
     var out = [];
     state.remarks.forEach(function (e) {
       if (!e || !e.key || e.key.indexOf('R|calling|') !== 0) return;
-      var p = e.key.split('|');
-      if (p.length < 6) return;
       var v = String(e.text || '').trim(); if (!v) return;
-      out.push({ key: e.key, day: p[2], level: p[3], value: p.slice(4, p.length - 1).join('|'), caller: p[p.length - 1], text: e.text || '', at: e.updatedAt || 0 });
+      var o = callParse(e.key); if (!o) return;
+      o.text = e.text || ''; o.at = e.updatedAt || 0; out.push(o);
     });
     return out;
   }
@@ -4572,11 +4586,11 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
     return callParsed().filter(function (x) { return x.level === level && x.value === String(value); })
       .sort(function (a, b) { return a.day === b.day ? (b.at - a.at) : (a.day < b.day ? 1 : -1); });
   }
-  function callRcaCol(level, valFn) {
+  function callRcaCol(level, valFn, metaFn) {
     return { h: 'RCA', rca: true, noTotal: true,
-      v: function (o) { return callText(callKey(level, valFn(o))); },
+      v: function (o) { return callText(callKey(level, valFn(o), metaFn ? metaFn(o) : null)); },
       f: function (o) {
-        var val = valFn(o), key = callKey(level, val), mine = callText(key), hist = callFor(level, val);
+        var val = valFn(o), key = callKey(level, val, metaFn ? metaFn(o) : null), mine = callText(key), hist = callFor(level, val);
         var last = hist.length ? hist[0] : null;
         var note = (last && last.key !== key) ? '<div class="calllast" title="' + esc(last.text) + '">last ' + esc(TR.fmtDay(last.day)) + ' · ' + esc(last.caller || 'not named') + '</div>' : '';
         return '<div style="width:170px"><textarea class="remark rca" rows="1" data-act="remark" data-key="' + esc(key) + '" placeholder="RCA…">' + esc(mine) + '</textarea>' + note + '</div>';
@@ -4588,6 +4602,7 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
     var c = callState(), recs = state.records || [];
     var ok = function (r) { return r.age !== null && r.age >= CALL_LO && r.age <= CALL_HI; };
     if (c.loc) return recs.filter(function (r) { return r.loc === c.loc && ok(r); });
+    if (c.region === '__all') return recs.filter(ok);
     if (c.region) return recs.filter(function (r) { return callRegionOf(r.loc) === c.region && ok(r); });
     return [];
   }
@@ -4611,7 +4626,7 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
     var c = callState(), set = {}, any = false;
     (state.records || []).forEach(function (r) {
       if (!r.loc) return;
-      var inScope = c.loc ? (r.loc === c.loc) : (c.region ? callRegionOf(r.loc) === c.region : false);
+      var inScope = c.loc ? (r.loc === c.loc) : (c.region === '__all' ? true : (c.region ? callRegionOf(r.loc) === c.region : false));
       if (inScope) { set[r.region || '(blank)'] = 1; any = true; }
     });
     return any ? set : null;
@@ -4632,6 +4647,44 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
     return { seen: seen, of: days.length };
   }
 
+
+  // Ask who is calling the first time someone writes a calling remark without a name.
+  function callAskName(key, text) {
+    var wrap = document.getElementById('callask');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'callask';
+      wrap.className = 'callask';
+      wrap.innerHTML = '<div class="callaskbox"><h3>Who is calling?</h3>' +
+        '<p class="meta">Your name is saved with this remark and reused for the rest of this session.</p>' +
+        '<input id="callaskname" placeholder="your name">' +
+        '<div class="callaskbtns"><button class="btn primary" id="callasksave">Save remark</button><button class="btn ghost" id="callaskcancel">Cancel</button></div></div>';
+      document.body.appendChild(wrap);
+      document.addEventListener('click', function (ev) {
+        var t = ev.target;
+        if (t && t.id === 'callasksave') {
+          var nm = String((document.getElementById('callaskname') || {}).value || '').trim();
+          if (!nm) { var f = document.getElementById('callaskname'); if (f) f.focus(); return; }
+          var box = document.getElementById('callask');
+          state.call.caller = nm;
+          try { sessionStorage.setItem('dclm-caller', nm); } catch (e) {}
+          var k = box.getAttribute('data-key') || '', tx = box.getAttribute('data-text') || '';
+          var p = k.split('|'); p[5] = nm;
+          callSaveNote(p.join('|'), tx);
+          box.style.display = 'none';
+          renderBody();
+        } else if (t && t.id === 'callaskcancel') {
+          document.getElementById('callask').style.display = 'none';
+        }
+      }, true);
+    }
+    wrap.setAttribute('data-key', key);
+    wrap.setAttribute('data-text', text);
+    wrap.style.display = 'flex';
+    var inp = document.getElementById('callaskname');
+    if (inp) { inp.value = ''; setTimeout(function () { inp.focus(); }, 30); }
+  }
+
   // ---- the tab
   function renderCalling() {
     var c = callState(), out = [], day = callDay();
@@ -4641,14 +4694,15 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
     if (!state.colW['cal-p1']) state.colW['cal-p1'] = { 4: 200, 9: 210 };
     out.push('<div class="tabhead"><h1>Calling</h1></div>');
     out.push('<div class="meta">Base <b>' + esc(TR.fmtDay(day)) + '</b> · ageing <b>' + CALL_LO + '–' + CALL_HI + '</b> · ' +
-      (c.loc ? 'current location <b>' + esc(c.loc) + '</b>' + (callRegionOf(c.loc) ? ' (' + esc(callRegionOf(c.loc)) + ')' : '') : c.region ? 'region <b>' + esc(c.region) + '</b>' : 'nothing picked yet') +
+      (c.loc ? 'current location <b>' + esc(c.loc) + '</b>' + (callRegionOf(c.loc) ? ' (' + esc(callRegionOf(c.loc)) + ')' : '') : c.region === '__all' ? 'all regions · top 10 destinations' : c.region ? 'region <b>' + esc(c.region) + '</b>' : 'nothing picked yet') +
       ' · every number is for the origin only · click any number for its AWBs</div>');
 
     var regs = CALL_REGION.regions();
     var locs = Array.from(new Set((state.records || []).map(function (r) { return r.loc; }).filter(Boolean))).sort();
     out.push('<div class="callpick">' +
       '<span class="flab">Region</span><select data-act="callreg"><option value="">Select a region…</option>' +
-      regs.map(function (g) { return '<option' + (c.region === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select>' +
+      regs.map(function (g) { return '<option' + (c.region === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') +
+      '<option value="__all"' + (c.region === '__all' ? ' selected' : '') + '>All regions (top 10 destinations)</option></select>' +
       '<span class="callsplit">or</span>' +
       '<span class="flab">Current location</span><select data-act="callloc"><option value="">Select a current location…</option>' +
       locs.map(function (g) { return '<option' + (c.loc === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select>' +
@@ -4667,6 +4721,7 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
     if (c.mt) rows = rows.filter(function (r) { return r.mt === c.mt; });
     var hubs = callGroups(rows, function (r) { return r.dest || ''; }).filter(function (o) { return o.n > CALL_HUB_MIN; })
       .sort(function (a, b) { return b.n - a.n || b.value - a.value; });
+    if (c.region === '__all') hubs = hubs.slice(0, 10);
     var seal = callGroups(rows.filter(function (r) { return r.mmColl === 'Seal mismatch'; }), function (r) { return r.mcode || ''; })
       .sort(function (a, b) { return b.n - a.n || b.value - a.value; });
     var dcxd = callGroups(rows.filter(function (r) { return r.mmColl === 'DC/XD miss'; }), function (r) { return r.mcode || ''; })
@@ -4686,6 +4741,8 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
       '<input class="callq" data-act="callq" value="' + esc(c.q) + '" placeholder="Search a hub or a manifest code">' +
       '<button class="btn small" data-act="callgo">Search</button>' +
       '</div>');
+
+    out.push(callSearch(rows));
 
     out.push('<div class="kpis">' +
       kpi('Hubs to call', num(hubs.length), 'destinations above ' + CALL_HUB_MIN + ' shorts') +
@@ -4708,22 +4765,28 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
       { h: 'Oldest ageing', num: true, v: function (o) { return o.ageMax; }, f: function (o) { return o.ageMax >= 0 ? o.ageMax : '<span class="zero">·</span>'; }, drill: function (o) { return o.recs.filter(function (r) { return r.age === o.ageMax; }); } },
       { h: 'Seen in', num: true, noTotal: true, v: function (o) { var s = callSeen(o.key, regs); return s ? s.seen : -1; },
         f: function (o) { var s = callSeen(o.key, regs); return s ? (s.seen + ' of ' + s.of) : '<span class="zero">…</span>'; } },
-      callRcaCol('hub', function (o) { return o.key; })
+      callRcaCol('hub', function (o) { return o.key; }, function (o) { return callMeta('Hub level', o); })
     ];
     out.push(section('Hubs to call — destinations above ' + CALL_HUB_MIN + ' shorts', 'Rows are the destinations these bags are heading to. Shorts, HOV2 and product value count only bags whose Current location is the selected origin, never the whole destination pendency. "Seen in" counts the stored bases where this destination carried shorts in ' + esc(reg || 'this scope') + '. The RCA saves by itself when the box loses focus.', tbl('cal-hub', hubCols, hubs, { select: false, limit: 500, pop: rows, sort: { i: 2, dir: -1 } }), 'cal-hub', true));
 
     // 2 — P0 seal mismatch
-    out.push(section('P0 — Seal mismatch bags to be closed', 'Manifests whose MM remark reads seal mismatch and Landroval has not confirmed the destination, sorted by short count high to low.', tbl('cal-p0', callManifestCols(seal), seal, { select: false, limit: 500, pop: rows, sort: { i: 5, dir: -1 } }), 'cal-p0', true));
+    out.push(section('P0 — Seal mismatch bags to be closed', 'Manifests whose MM remark reads seal mismatch and Landroval has not confirmed the destination, sorted by short count high to low.', tbl('cal-p0', callManifestCols(seal, 'P0 seal mismatch'), seal, { select: false, limit: 500, pop: rows, sort: { i: 5, dir: -1 } }), 'cal-p0', true));
 
     // 3 — P1 wrong connections
-    out.push(section('P1 — Wrong connections · DC/XD miss', 'Manifests above ' + CALL_MANI_MIN + ' shorts whose MM remark reads DC/XD miss, in calling order: most shorts first, then highest product value, then oldest ageing.', tbl('cal-p1', callManifestCols(dcxd), dcxd, { select: false, limit: 500, pop: rows, sort: { i: 5, dir: -1 } }), 'cal-p1', true));
+    out.push(section('P1 — Wrong connections · DC/XD miss', 'Manifests above ' + CALL_MANI_MIN + ' shorts whose MM remark reads DC/XD miss, in calling order: most shorts first, then highest product value, then oldest ageing.', tbl('cal-p1', callManifestCols(dcxd, 'P1 wrong connections'), dcxd, { select: false, limit: 500, pop: rows, sort: { i: 5, dir: -1 } }), 'cal-p1', true));
 
-    // 4 — search result
-    out.push(callSearch(rows));
     return out.join('');
   }
 
-  function callManifestCols(rows) {
+  function callMeta(kind, o) {
+    var c = callState();
+    var region = c.loc ? callRegionOf(c.loc) : (c.region === '__all' ? '' : (c.region || ''));
+    var loc = c.loc || Object.keys(o.locs || {}).sort().join('; ');
+    var dest = (o && o._dest) ? o._dest : ((o && o.key) ? o.key : '');
+    return { kind: kind + ((o && o.hov) ? ' · HOV2' : ''), region: region, loc: loc, dest: dest };
+  }
+  function callManifestCols(rows, kind) {
+    rows.forEach(function (o) { o._kind = kind; o._dest = Object.keys(o.dests || {}).sort().join('; '); });
     return [
       { h: 'Call order', num: true, v: function (o) { return o.rank || 0; }, f: function (o) { return '<span class="rank">' + (o.rank || '') + '</span>'; } },
       { h: 'Manifest destination', v: function (o) { return Object.keys(o.dests).join(', '); } },
@@ -4734,48 +4797,63 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
       { h: 'HOV2', num: true, v: function (o) { return o.hov; }, f: function (o) { return o.hov ? num(o.hov) : '<span class="zero">·</span>'; }, drill: function (o) { return o.recs.filter(function (r) { return r.hov2; }); } },
       { h: 'Product value ₹', num: true, v: function (o) { return o.value; }, f: function (o) { return o.value ? inr(o.value) : '<span class="zero">·</span>'; }, drill: function (o) { return o.recs; } },
       { h: 'Ageing', num: true, v: function (o) { return o.ageMax; }, f: function (o) { return o.ageMin === o.ageMax ? String(o.ageMax) : (o.ageMin + '–' + o.ageMax); }, drill: function (o) { return o.recs; } },
-      callRcaCol('mcode', function (o) { return o.key; })
+      callRcaCol('mcode', function (o) { return o.key; }, function (o) { return callMeta(o._kind || 'Manifest level', o); })
     ];
   }
 
-  function callSearch(rows) {
+  function callSearch() {
     var c = callState(), q = String(c.q || '').trim();
     if (!q) return '';
     var ql = q.toLowerCase();
-    var hubHit = null, hubNames = {};
-    (state.records || []).forEach(function (r) { if (r.dest) hubNames[r.dest] = 1; });
-    Object.keys(hubNames).sort().forEach(function (h) { if (!hubHit && h.toLowerCase().indexOf(ql) >= 0) hubHit = h; });
-    var mcodeHit = null, mcodes = {};
-    (state.records || []).forEach(function (r) { if (r.mcode) mcodes[r.mcode] = 1; });
-    Object.keys(mcodes).sort().forEach(function (m) { if (!mcodeHit && m.toLowerCase().indexOf(ql) >= 0) mcodeHit = m; });
+    var recs = (state.records || []).filter(function (r) {
+      if (r.age === null || r.age < CALL_LO || r.age > CALL_HI) return false;
+      if (c.mt && r.mt !== c.mt) return false;
+      return true;
+    });
+    var hubSeen = {}, mSeen = {};
+    (state.records || []).forEach(function (r) { if (r.dest) hubSeen[r.dest] = 1; if (r.mcode) mSeen[r.mcode] = 1; });
+    var hubHit = null, mcodeHit = null;
+    Object.keys(hubSeen).sort().forEach(function (h) { if (!hubHit && h.toLowerCase().indexOf(ql) >= 0) hubHit = h; });
+    Object.keys(mSeen).sort().forEach(function (m) { if (!mcodeHit && m.toLowerCase().indexOf(ql) >= 0) mcodeHit = m; });
 
-    var out = ['<section class="card"><div class="ch"><h2>Search result — “' + esc(q) + '”</h2></div>'];
+    var out = ['<section class="card" id="callsearch"><div class="ch"><h2>Search result — “' + esc(q) + '”</h2></div>'];
+    out.push('<div class="meta">Search ignores the region and current location picked above: it counts every origin in the base.</div>');
     if (!hubHit && !mcodeHit) {
-      out.push('<div class="meta">No hub or manifest code matches “' + esc(q) + '”.</div></section>');
+      out.push('<div class="meta">No hub or manifest code in today\'s base matches “' + esc(q) + '”.</div></section>');
       return out.join('');
     }
-    var regs = callHistRegions();
-    var reg = callScopeRegion();
-    if (hubHit) {
-      var hist = callHubHistory(hubHit, regs);
-      var seen = hist.filter(function (x) { return x.n > 0; }).length;
-      var total = hist.reduce(function (s, x) { return s + x.n; }, 0);
-      var last = hist.length ? hist[hist.length - 1].n : 0;
-      var verdict = seen >= 4 ? 'Keeps coming back' : seen >= 2 ? 'Comes back some days' : 'Not a repeat hub';
-      out.push('<div class="meta" style="margin:4px 0 8px"><b>Hub ' + esc(hubHit) + '</b> · in the calling bucket on <b>' + seen + ' of ' + hist.length + '</b> stored bases · ' + num(total) + ' shorts across them · latest base ' + num(last) + ' · <b>' + verdict + '</b>' + (reg ? ' · counted in ' + esc(reg) : '') + '</div>');
-      out.push('<div class="callres"><div style="flex:1;min-width:360px">' +
-        '<div class="meta" style="margin-bottom:4px"><b>Pendency history</b></div>' +
-        '<table class="grid"><thead><tr><th>Base</th><th class="num">Shorts in the calling bucket</th></tr></thead><tbody>' +
-        hist.map(function (x) { return '<tr><td>' + esc(TR.fmtDay(x.day)) + '</td><td class="num">' + num(x.n) + '</td></tr>'; }).join('') +
+
+    var block = function (level, value, sub) {
+      var g = callGroups(sub, function () { return value; })[0];
+      var byOrigin = callGroups(sub, function (r) { return r.loc || '(blank)'; }).sort(function (a, b) { return b.n - a.n || b.value - a.value; });
+      var html = '';
+      if (level === 'hub') {
+        var hist = callHubHistory(value, null);
+        var seen = hist.filter(function (x) { return x.n > 0; }).length;
+        var verdict = seen >= 4 ? 'Keeps coming back' : seen >= 2 ? 'Comes back some days' : 'Not a repeat hub';
+        html += '<div class="meta" style="margin:6px 0 8px"><b>Hub ' + esc(value) + '</b> · in the calling bucket on <b>' + seen + ' of ' + hist.length + '</b> stored bases · <b>' + verdict + '</b></div>';
+      } else {
+        html += '<div class="meta" style="margin:6px 0 8px"><b>Manifest ' + esc(value) + '</b></div>';
+      }
+      html += '<div class="callres"><div style="flex:1;min-width:430px">' +
+        '<div class="meta" style="margin-bottom:4px"><b>Overall</b> · ' + (g ? num(g.n) + ' shorts · ' + inr(g.value) + ' · HOV2 ' + num(g.hov) + ' · ageing ' + g.ageMin + '–' + g.ageMax : 'no shorts in the calling bucket') + '</div>' +
+        '<table class="grid"><thead><tr><th>Current location (origin)</th><th class="num">Shorts</th><th class="num">Product value ₹</th><th class="num">HOV2</th><th class="num">Oldest ageing</th></tr></thead><tbody>' +
+        byOrigin.map(function (o) {
+          return '<tr><td>' + esc(o.key) + '</td><td class="num">' + num(o.n) + '</td><td class="num">' + inr(o.value) + '</td><td class="num">' + (o.hov ? num(o.hov) : '·') + '</td><td class="num">' + o.ageMax + '</td></tr>';
+        }).join('') +
         '</tbody></table></div>' +
-        '<div style="flex:1;min-width:360px">' + callRemarkList('hub', hubHit) + '</div></div>');
-    }
-    if (mcodeHit) {
-      var mine = rows.filter(function (r) { return r.mcode === mcodeHit; });
-      var g = callGroups(mine, function (r) { return r.mcode; })[0];
-      out.push('<div class="meta" style="margin:10px 0 8px"><b>Manifest ' + esc(mcodeHit) + '</b> · ' + (g ? num(g.n) + ' shorts in this scope · ' + inr(g.value) + ' · destination ' + esc(Object.keys(g.dests).join(', ') || '—') + ' · ageing ' + g.ageMin + '–' + g.ageMax : 'no shorts in this scope') + '</div>');
-      out.push(callRemarkList('mcode', mcodeHit));
-    }
+        '<div style="flex:1;min-width:340px">' + callRemarkList(level, value) + '</div></div>';
+      if (level === 'hub') {
+        html += '<div class="meta" style="margin:12px 0 4px"><b>Pendency history</b> · last ' + hist.length + ' stored bases</div>' +
+          '<table class="grid" style="max-width:420px"><thead><tr><th>Base</th><th class="num">Shorts in the calling bucket</th></tr></thead><tbody>' +
+          hist.map(function (x) { return '<tr><td>' + esc(TR.fmtDay(x.day)) + '</td><td class="num">' + num(x.n) + '</td></tr>'; }).join('') +
+          '</tbody></table>';
+      }
+      return html;
+    };
+
+    if (hubHit) out.push(block('hub', hubHit, recs.filter(function (r) { return r.dest === hubHit; })));
+    if (mcodeHit) out.push(block('mcode', mcodeHit, recs.filter(function (r) { return r.mcode === mcodeHit; })));
     out.push('</section>');
     return out.join('');
   }
@@ -4796,8 +4874,13 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
     var list = callFor(level, value);
     if (!list.length) return '<div class="meta"><b>Remarks</b> · none yet on this ' + (level === 'hub' ? 'hub' : 'manifest') + '.</div>';
     return '<div class="meta" style="margin-bottom:4px"><b>Remarks</b> · ' + list.length + ', newest first, every POC</div>' +
-      '<table class="grid"><thead><tr><th>Date</th><th>Caller</th><th>What was checked</th></tr></thead><tbody>' +
-      list.map(function (x) { return '<tr><td>' + esc(TR.fmtDay(x.day)) + '</td><td>' + esc(x.caller || '—') + '</td><td style="white-space:normal">' + esc(x.text) + '</td></tr>'; }).join('') +
+      '<table class="grid"><thead><tr><th>Date</th><th>Hub / manifest</th><th>Called for</th><th>Caller</th><th>Region / location</th><th>What was checked</th></tr></thead><tbody>' +
+      list.map(function (x) {
+        var who = x.caller ? esc(x.caller) : '<input class="callname" data-act="callname" data-key="' + esc(x.key) + '" placeholder="add name" style="width:104px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;font:11.5px/1.2 inherit;background:var(--surface);color:var(--ink)"> <button class="btn small" data-act="callnamesave" data-key="' + esc(x.key) + '">Save</button>';
+        var where = [x.region, x.loc].filter(Boolean).join(' · ') || '—';
+        var about = x.level === 'hub' ? x.value : ((x.dest ? x.dest + ' · ' : '') + x.value);
+        return '<tr><td>' + esc(TR.fmtDay(x.day)) + '</td><td>' + esc(about || '—') + '</td><td>' + esc(x.kind || '—') + '</td><td>' + who + '</td><td>' + esc(where) + '</td><td style="white-space:normal">' + esc(x.text) + '</td></tr>';
+      }).join('') +
       '</tbody></table>';
   }
 
@@ -4965,7 +5048,20 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
       var el = ev.target.closest('[data-act]');
       var act0 = el && el.getAttribute('data-act');
       if (act0 === 'callclr') { state.call.region = ''; state.call.loc = ''; state.call.q = ''; renderBody(); return; }
-      if (act0 === 'callgo') { var qEl = document.querySelector('.callq'); if (qEl) state.call.q = qEl.value; renderBody(); return; }
+      if (act0 === 'callnamesave') {
+        var nk = el.getAttribute('data-key') || '';
+        var inp = document.querySelector('[data-act="callname"][data-key="' + nk.replace(/"/g, '\"') + '"]');
+        var nm = inp ? String(inp.value || '').trim() : '';
+        if (!nm) { state.notice = 'Type the caller name first.'; renderHeader(); return; }
+        var pp = nk.split('|'), dday = pp[2];
+        pp[5] = nm;
+        var newKey = pp.join('|');
+        if (callText(newKey)) { state.notice = 'A remark by that name already exists on ' + dday + ' - nothing changed.'; renderHeader(); return; }
+        var oldText = callText(nk);
+        callSaveNote(newKey, oldText); callSaveNote(nk, '');
+        state.notice = 'Caller name added to the ' + dday + ' remark.'; renderAll(); return;
+      }
+      if (act0 === 'callgo') { var qEl = document.querySelector('.callq'); if (qEl) state.call.q = qEl.value; renderBody(); var csx = document.querySelector('#callsearch'); if (csx) csx.scrollIntoView({ block: 'start' }); return; }
       if (!el) { if (state.pvOpen && !ev.target.closest('.fpanel')) { state.pvOpen = null; renderBody(); } if (state.openFilter && !ev.target.closest('.fpanel')) { state.openFilter = null; renderFilters(); } return; }
       var act = el.getAttribute('data-act');
       if (el.tagName === 'INPUT' && el.type === 'checkbox') return;
@@ -5075,8 +5171,8 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
       var el = ev.target, act = el.getAttribute && el.getAttribute('data-act');
       if (act === 'callreg') { state.call.region = el.value; state.call.loc = ''; state.call.q = ''; renderBody(); return; }
       if (act === 'callloc') { state.call.loc = el.value; state.call.region = ''; state.call.q = ''; renderBody(); return; }
-      if (act === 'callcaller') { var cs = callState(); cs.caller = String(el.value || '').trim(); try { localStorage.setItem('dclm-caller', cs.caller); } catch (e) {} renderBody(); return; }
-      if (act === 'callq') { state.call.q = el.value; renderBody(); return; }
+      if (act === 'callcaller') { var cs = callState(); cs.caller = String(el.value || '').trim(); try { sessionStorage.setItem('dclm-caller', cs.caller); } catch (e) {} renderBody(); return; }
+      if (act === 'callq') { state.call.q = el.value; renderBody(); var csy = document.querySelector('#callsearch'); if (csy) csy.scrollIntoView({ block: 'start' }); return; }
       if (act === 'callmt') { state.call.mt = el.value; renderBody(); return; }
       if (act === 'ftoggle') {
         var s = state.tabs[state.tab], f = el.dataset.field, v = el.dataset.val;
@@ -5149,7 +5245,7 @@ section[data-sec^="calling|"] td.rcacell textarea{width:170px;min-width:170px}
       }
       else if (act === 'fsearch') { state.filterSearch = el.value; renderFilters(); var inp = document.querySelector('.fsearch'); if (inp) { inp.focus(); inp.setSelectionRange(el.value.length, el.value.length); } }
     });
-    document.addEventListener('focusout', function (ev) { var el = ev.target; if (el.getAttribute && el.getAttribute('data-act') === 'remark') saveRemark(el.dataset.key, el.value); });
+    document.addEventListener('focusout', function (ev) { var el = ev.target; if (!el.getAttribute || el.getAttribute('data-act') !== 'remark') return; var k = el.dataset.key || ''; if (k.indexOf('R|calling|') === 0) { var pr = k.split('|'); if (!pr[5] && String(el.value || '').trim()) { callAskName(k, el.value); return; } } saveRemark(k, el.value); });
     // Typing in an RCA box must not trigger a re-render, or the box would lose focus mid-word.
     document.addEventListener('keydown', function (ev) { if (ev.target && ev.target.classList && ev.target.classList.contains('remark') && ev.key === 'Escape') { ev.stopPropagation(); ev.target.blur(); } }, true);
     document.addEventListener('keydown', function (ev) {
